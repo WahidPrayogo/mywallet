@@ -4,11 +4,14 @@ function renderAgStat(){
   document.querySelectorAll('[data-agt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.agt==AG.tab));
   $('#ag-kat').classList.toggle('hidden',!kat);$('#ag-stat').classList.toggle('hidden',kat);
   if(kat)return;
+  if(AG.cat&&!CATS.expense.includes(AG.cat))AG.cat='';
+const cats=AG.cat?[AG.cat]:CATS.expense;
+$('#ascat').innerHTML='<option value="">Semua kategori</option>'+CATS.expense.map(c=>`<option value="${esc(c)}"${AG.cat==c?' selected':''}>${esc(c)}</option>`).join('');
   const rows=[];for(let i=5;i>=0;i--){const m=new Date(base.getFullYear(),base.getMonth()-i,1),m2=new Date(m.getFullYear(),m.getMonth()+1,0),sp={};
     S.tx.forEach(x=>{if(x.t=='expense'&&x.d>=m&&x.d<=m2&&cnt(x))sp[x.c]=(sp[x.c]||0)+x.a});
-    let tb=0,ts=0;CATS.expense.forEach(c=>{const b=BG[bkey(m,c)]||0;if(b){tb+=b;ts+=sp[c]||0}});rows.push({m,tb,ts,o:tb>0&&ts>tb})}
-  $('#as-sub').textContent='Anggaran dan realisasi 6 bulan hingga '+dl(base,{month:'long',year:'numeric'});
-  if(!rows.some(r=>r.tb>0)){$('#as-chart').innerHTML='<p class="py-8 text-center text-body text-muted">Belum ada anggaran pada 6 bulan ini.</p>';$('#as-list').innerHTML='';$('#as-sum').textContent='';return}
+    let tb=0,ts=0;CATS.forEach(c=>{const b=BG[bkey(m,c)]||0;if(b){tb+=b;ts+=sp[c]||0}});rows.push({m,tb,ts,o:tb>0&&ts>tb})}
+ $('#as-sub').textContent=(AG.cat||'Semua kategori')+' · anggaran dan realisasi 6 bulan hingga '+dl(base,{month:'long',year:'numeric'});
+  if(!rows.some(r=>r.tb>0)){$('#as-chart').innerHTML='<p class="py-8 text-center text-body text-muted">Belum ada anggaran'+(AG.cat?' untuk '+esc(AG.cat):'')+' pada 6 bulan ini.</p>';$('#as-list').innerHTML='';$('#as-sum').textContent='';return}
   const W=320,H=170,L=42,B=26,T=10,Rr=4,ih=H-T-B,mx=nice(Math.max(1,...rows.flatMap(r=>[r.tb,r.ts]))),step=(W-L-Rr)/6,bw=Math.min(18,step*.34),ak=rows.map(r=>r.tb+':'+r.ts).join(),an=ak!==AG._ak;AG._ak=ak;
   let sv=`<svg viewBox="0 0 ${W} ${H}" class="w-full" role="img" aria-label="Grafik anggaran dan realisasi per bulan">`;
   [0,.5,1].forEach(f=>{const y=T+ih*(1-f);sv+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#EAEAE7"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#5F6A71">${f?cmp(mx*f):0}</text>`});
@@ -45,3 +48,4 @@ function copyBudget(){
   CATS.expense.forEach(c=>{const v=BG[bkey(pm,c)];if(v&&!BG[bkey(m,c)]){BG[bkey(m,c)]=v;API.budget(m,c,v);n++}});
   renderAg();toast(n?`${n} anggaran disalin dari bulan lalu`:'Tidak ada anggaran baru untuk disalin');
 }
+document.addEventListener('change',e=>{if(e.target.id=='ascat'){AG.cat=e.target.value;AG._ak=null;renderAgStat()}});
