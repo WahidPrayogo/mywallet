@@ -1,0 +1,58 @@
+/* View Home (#v-home): hero, daftar hari ini, notifikasi, dasbor, menu profil/notifikasi. */
+document.getElementById('uav').src=MASCOT.cool;
+const dayLabel=d=>{const n=Math.round((today-d)/864e5);return n==0?'Hari ini':n==1?'Kemarin':d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})};
+const mask='Rp ••••••';
+function renderHero(){renderDash();
+  const h=S.hide,tot=inTot().reduce((s,w)=>s+w.b,0),from=ago(30);
+  const sum=t=>S.tx.filter(x=>x.t==t&&x.d>=from&&cnt(x)).reduce((s,x)=>s+x.a,0);
+  requestAnimationFrame(fitAll);$('#total').textContent=h?mask:rp(tot);
+  $('#count').textContent=inTot().length<act().length?`${inTot().length} dari ${act().length} wallet digabung`:`${act().length} wallet digabung`;
+  $('#kin').textContent=h?mask:rp(sum('income'));$('#kout').textContent=h?mask:rp(sum('expense'));
+  $('#wallets').innerHTML=stripWallets().map(w=>`<li class="min-w-[148px] shrink-0"><a href="#wallet-${w.id}" class="on-ink block rounded-card bg-ink-soft p-3"><p class="text-caption text-muted-onink">${esc(w.n)}</p><p class="mt-1 text-body font-medium num">${h?mask:rp(w.b)}</p>${w.sh===false?'<p class="mt-0.5 text-micro text-muted-onink">Tidak masuk total</p>':''}</a></li>`).join('');
+  $('#eye').innerHTML=ic(h?'eyeoff':'eye');$('#eye').setAttribute('aria-pressed',h);$('#eye').setAttribute('aria-label',h?'Tampilkan saldo':'Sembunyikan saldo');
+}
+function renderList(){
+  const t=S.tab,rows=S.tx.filter(x=>x.t==t&&+x.d==+today).sort((a,b)=>b.d-a.d);
+  $('#sumlabel').textContent=t=='expense'?'Total pengeluaran hari ini':'Total pemasukan hari ini';
+  $('#sum').textContent=rp(rows.reduce((s,x)=>s+x.a,0));
+  $('#list').setAttribute('aria-labelledby','tab-'+t);
+  $('#list').innerHTML=rows.length?rows.map(x=>{const w=S.wallets.find(w=>w.id==x.w);return `<li class="border-b border-line last:border-0"><a href="#detail-${x.id}" class="flex items-center gap-3 rounded-xl py-3 hover:bg-chip/60${(S.flash||[]).includes(x.id)?' flash':''}"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile bg-chip text-muted-soft">${ic(CI[x.c]||'wallet',18)}</span><div class="min-w-0 flex-1"><p class="truncate text-body font-medium">${esc(x.i||x.c)}</p><p class="text-micro text-muted">${x.c} · ${dayLabel(x.d)} · ${esc(w.n)}</p></div><p class="num text-body font-medium">${t=='income'?'+':'−'}${rp(x.a)}</p></a></li>`}).join(''):`<li class="py-8 text-center"><p class="text-body font-medium">Belum ada ${t=='expense'?'pengeluaran':'pemasukan'} hari ini</p><p class="mt-1 text-caption text-muted">Tekan tombol + untuk mencatat transaksi pertama.</p></li>`;
+}
+function notifs(){
+  const out=[],m=new Date(today.getFullYear(),today.getMonth(),1),m2=new Date(today.getFullYear(),today.getMonth()+1,0),sp={};
+  S.tx.forEach(x=>{if(x.t=='expense'&&x.d>=m&&x.d<=m2&&cnt(x))sp[x.c]=(sp[x.c]||0)+x.a});
+  CATS.expense.forEach(c=>{const b=BG[bkey(m,c)]||0,v=sp[c]||0;if(!b)return;
+    if(v>b)out.push({lv:2,h:'#anggaran',i:'zap',t:`Anggaran ${c} terlampaui`,d:`Terpakai ${rp(v)} dari ${rp(b)}, lebih ${rp(v-b)}.`});
+    else if(v/b>=.8)out.push({lv:1,h:'#anggaran',i:'zap',t:`Anggaran ${c} hampir habis`,d:`Terpakai ${Math.round(v/b*100)}%, sisa ${rp(b-v)}.`})});
+  GL.forEach(g=>{const rem=g.t-gs(g);if(!(rem>0)||!g.d)return;const dy=Math.ceil((g.d-today)/864e5),fmt=dl(g.d,{day:'numeric',month:'short',year:'numeric'});
+    if(dy<0)out.push({lv:2,h:'#target',i:'target',t:`Target ${g.n} melewati tenggat`,d:`Kurang ${rp(rem)}. Tenggat ${fmt}.`});
+    else if(dy<=30)out.push({lv:1,h:'#target',i:'target',t:dy?`Target ${g.n} tinggal ${dy} hari`:`Target ${g.n} jatuh tempo hari ini`,d:`Kurang ${rp(rem)} dari ${rp(g.t)}.`})});
+  S.wallets.forEach(w=>{if(!w.ar&&w.b<0)out.push({lv:2,h:'#wallet-'+w.id,i:'wallet',t:`Saldo ${w.n} minus`,d:`Saldo saat ini ${bal(w.b)}.`})});
+  return out.sort((a,b)=>b.lv-a.lv)}
+function renderNotif(){
+  const l=notifs();$('#ndot').hidden=!l.length;$('#nbtn').setAttribute('aria-label',l.length?`Notifikasi, ${l.length} pengingat`:'Notifikasi, tidak ada pengingat');
+  $('#ncount').textContent=l.length?l.length+' pengingat':'';
+  $('#nlist').innerHTML=l.length?l.map(n=>`<li><a href="${n.h}" class="flex gap-3 rounded-xl p-3 hover:bg-chip"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-tile ${n.lv==2?'bg-[#FBEDEB] text-danger':'bg-chip text-ink'}">${ic(n.i,18)}</span><span class="min-w-0"><span class="block text-body font-medium">${esc(n.t)}</span><span class="block text-caption text-muted">${esc(n.d)}</span></span></a></li>`).join(''):'<li class="px-3 py-6 text-center text-body text-muted">Semua aman. Tidak ada pengingat saat ini.</li>'}
+function renderDash(){renderNotif();
+  const y=today.getFullYear(),m=today.getMonth(),all=S.tx.filter(cnt);
+  const d=[...Array(6)].map((_,i)=>{const a=new Date(y,m-5+i,1),b=new Date(y,m-5+i+1,0);return{i:sumR(all,'income',a,b),o:sumR(all,'expense',a,b),l:MON[a.getMonth()]}});
+  const dk=JSON.stringify(d),dr=dk!==renderDash.k;renderDash.k=dk;const mx=nice(Math.max(1,...d.flatMap(x=>[x.i,x.o]))),W=320,H=150,L=34,T=10,B=22,ih=H-T-B,X=i=>(L+(W-L-8)*i/5).toFixed(1),Y=v=>(T+ih*(1-v/mx)).toFixed(1),pts=k=>d.map((x,i)=>`${X(i)},${Y(x[k])}`).join(' ');
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="w-full" role="img" aria-label="Pemasukan dan pengeluaran 6 bulan terakhir">';
+  [0,.5,1].forEach(f=>{const yy=T+ih*(1-f);s+=`<line x1="${L}" x2="${W-8}" y1="${yy}" y2="${yy}" stroke="#EAEAE7"/><text x="${L-6}" y="${yy+3}" text-anchor="end" font-size="9" fill="#737C83">${f?cmp(mx*f):0}</text>`});
+  d.forEach((x,i)=>{s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="9" fill="${i==5?'#1A262E':'#737C83'}"${i==5?' font-weight="600"':''}>${x.l}</text>`});
+  s+=`<polygon points="${X(0)},${Y(0)} ${pts('i')} ${X(5)},${Y(0)}" fill="#F1F3E6"/><polyline${dr?' class="draw" pathLength="1"':''} points="${pts('i')}" fill="none" stroke="#1A262E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><polyline${dr?' class="draw" pathLength="1"':''} points="${pts('o')}" fill="none" stroke="#8E85C6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(5)}" cy="${Y(d[5].i)}" r="3.5" fill="#1A262E"/><circle cx="${X(5)}" cy="${Y(d[5].o)}" r="3.5" fill="#8E85C6"/></svg>`;
+  $('#dflow').innerHTML=s;$('#dnet').textContent=`${sgn(d[5].i-d[5].o)} selisih bulan ini`;
+  const a=new Date(y,m,1),b=new Date(y,m+1,0),bc={};all.filter(x=>x.t=='expense'&&x.d>=a&&x.d<=b).forEach(x=>bc[x.c]=(bc[x.c]||0)+x.a);
+  let cs=Object.entries(bc).sort((p,q)=>q[1]-p[1]);if(cs.length>5)cs=[...cs.slice(0,4),['Lainnya',cs.slice(4).reduce((t,x)=>t+x[1],0)]];
+  $('#dbar').innerHTML=cs.length?cs.map(([n,v],i)=>`<span class="grow-x rounded-[3px]" style="flex:${v};background:${SER[i]}"></span>`).join(''):'<span class="flex-1 rounded-[3px] bg-track"></span>';
+  $('#dleg').innerHTML=cs.length?cs.map(([n,v],i)=>`<li class="flex h-[30px] items-center justify-between text-body"><span class="flex items-center gap-3 text-muted"><i class="h-2 w-2 rounded-full" style="background:${SER[i]}"></i>${n}</span><span class="num font-medium">${rp(v)}</span></li>`).join(''):'<li class="py-2 text-body text-muted">Belum ada pengeluaran bulan ini.</li>';
+  const bd=CATS.expense.map(c=>[BG[bkey(a,c)]||0,bc[c]||0]),tb=bd.reduce((t,x)=>t+x[0],0),ts=bd.filter(x=>x[0]).reduce((t,x)=>t+x[1],0);
+  $('#dbud').innerHTML=tb?`<div class="flex justify-between text-caption"><span class="text-muted">Anggaran bulanan</span><a href="#anggaran" class="num font-medium">Rp ${cmp(ts)} / Rp ${cmp(tb)}</a></div><div class="mt-3 h-1.5 rounded-full bg-track"><div class="grow-x h-full rounded-full ${ts>tb?'bg-danger':'bg-ink'}" style="width:${Math.min(100,ts/tb*100)}%"></div></div>`:'<a href="#anggaran" class="text-caption font-medium">Atur anggaran bulanan \u2192</a>';
+}
+const hr=new Date().getHours();
+$('#greet').textContent=['Halo','Hai','Hei'][Math.floor(Date.now()/864e5)%3];
+{const M=[['#pbtn','#pmenu'],['#nbtn','#nmenu']].map(([b,m])=>({b:$(b),m:$(m)})),show=(x,o)=>{x.m.hidden=!o;x.b.setAttribute('aria-expanded',o)},closeAll=()=>M.forEach(x=>show(x,false));
+M.forEach(x=>x.b.addEventListener('click',()=>{const o=x.m.hidden;closeAll();show(x,o);if(o)(x.m.querySelector('a,button')||x.b).focus()}));
+document.addEventListener('click',e=>M.forEach(x=>{if(x.m.hidden)return;if(e.target.closest('#'+x.m.id+' a')||(!e.target.closest('#'+x.m.id)&&!e.target.closest('#'+x.b.id)))show(x,false)}));
+document.addEventListener('keydown',e=>{if(e.key=='Escape')M.forEach(x=>{if(!x.m.hidden){show(x,false);x.b.focus()}})});
+window.addEventListener('hashchange',closeAll)}

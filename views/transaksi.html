@@ -1,0 +1,40 @@
+<div id="v-tx" class="hidden">
+  <header class="rounded-b-hero bg-ink px-6 pb-7 pt-[calc(24px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-6">
+    <div class="flex items-center gap-3">
+      <a href="#" class="icon-btn on-ink" aria-label="Kembali ke ringkasan"><i data-i="back"></i></a>
+      <h1 class="text-h1">Semua transaksi</h1>
+    </div>
+    <div class="seg-d mt-5 flex rounded-full bg-ink-soft p-1" role="tablist" aria-label="Periode transaksi">
+      <button role="tab" aria-selected="false" data-tg="week">Mingguan</button><button role="tab" aria-selected="true" data-tg="month">Bulanan</button><button role="tab" aria-selected="false" data-tg="year">Tahunan</button>
+    </div>
+    <div class="mt-4 flex items-center justify-between gap-2">
+      <button id="tprev" class="icon-btn on-ink shrink-0 disabled:pointer-events-none disabled:opacity-40" aria-label="Periode sebelumnya"><i data-i="back"></i></button>
+      <p id="tlabel" class="min-w-0 text-center text-title" aria-live="polite"></p>
+      <button id="tnext" class="icon-btn on-ink shrink-0 disabled:pointer-events-none disabled:opacity-40" aria-label="Periode berikutnya"><i data-i="next"></i></button>
+    </div>
+    <div class="mt-6 grid grid-cols-2 border-t border-white/10 pt-5">
+      <div><p class="text-caption text-muted-onink">Pemasukan</p><p id="rin" data-fit="22-10" class="kpi-h num text-accent"></p></div>
+      <div class="border-l border-white/10 pl-5"><p class="text-caption text-muted-onink">Pengeluaran</p><p id="rout" data-fit="22-10" class="kpi-h num"></p></div>
+    </div>
+    <p id="rnet" class="mt-3 text-caption text-muted-onink" aria-live="polite"></p>
+  </header>
+  <div class="mx-5 mt-5 space-y-5 md:mx-0 lg:grid lg:grid-cols-[340px_1fr] lg:items-start lg:gap-5 lg:space-y-0">
+    <section class="card" aria-labelledby="h-f">
+      <div class="mb-5"><label for="tq" class="sr-only">Cari transaksi</label><div class="flex items-center gap-3 rounded-xl bg-chip pl-4 pr-1 text-muted"><svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="Cari nama, kategori, atau wallet" class="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"><button id="tqx" type="button" class="hidden h-11 w-11 shrink-0 place-items-center rounded-full text-muted" aria-label="Hapus pencarian"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
+      <div id="tcat" class="mb-5 hidden"></div>
+      <h2 class="text-title">Wallet</h2>
+      <label for="tfws" class="sr-only">Pilih wallet</label><select id="tfws" class="field sel mt-3"></select>
+      <h2 id="h-f" class="mt-6 border-t border-line pt-5 text-title">Rentang tanggal</h2>
+      <p class="mt-1 text-caption text-muted">Pilih tanggal sendiri untuk rentang kustom.</p>
+      <div class="mt-4 grid grid-cols-2 gap-3">
+        <div><label for="dfrom" class="text-caption font-medium text-muted">Dari</label><input id="dfrom" type="date" class="field mt-1"></div>
+        <div><label for="dto" class="text-caption font-medium text-muted">Sampai</label><input id="dto" type="date" class="field mt-1"></div>
+      </div>
+      <p id="derr" class="mt-1 min-h-4 text-caption text-danger" role="alert"></p>
+      <div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Jenis transaksi">
+        <button role="tab" aria-selected="true" data-rt="all">Semua</button><button role="tab" aria-selected="false" data-rt="expense">Keluar</button><button role="tab" aria-selected="false" data-rt="income">Masuk</button><button role="tab" aria-selected="false" data-rt="transfer">Transfer</button>
+      </div>
+    </section>
+    <div id="tlist" class="space-y-5"></div>
+  </div>
+</div>

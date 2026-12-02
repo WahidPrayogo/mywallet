@@ -1,0 +1,29 @@
+<div id="v-wd" class="hidden">
+  <header class="rounded-b-hero bg-ink px-6 pb-7 pt-[calc(24px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-6">
+    <div class="flex items-center justify-between">
+      <button id="wback" class="icon-btn on-ink" aria-label="Kembali"><i data-i="back"></i></button>
+      <h1 class="text-title">Detail wallet</h1>
+      <button id="wdedit" class="icon-btn on-ink" aria-label="Ubah wallet"><i data-i="edit"></i></button>
+    </div>
+    <div class="mt-6 flex flex-col items-center text-center">
+      <span id="wdicon" class="grid h-14 w-14 place-items-center rounded-full bg-ink-soft text-accent"></span>
+      <p id="wdname" class="mt-3 text-title"></p>
+      <span id="wdtype" class="mt-2 inline-flex h-7 items-center rounded-full bg-ink-soft px-3 text-caption text-muted-onink"></span>
+      <p id="wdnote" class="mt-3 hidden max-w-[300px] text-body text-muted-onink"></p>
+      <p class="mt-5 text-caption text-muted-onink">Saldo saat ini</p>
+      <p id="wdbal" data-fit="40-16" class="whitespace-nowrap text-display num"></p>
+    </div>
+    <div class="mt-6 grid grid-cols-2 border-t border-white/10 pt-5">
+      <div><p class="text-caption text-muted-onink">Pemasukan</p><p id="wdin" data-fit="22-10" class="kpi-h num text-accent"></p><p class="text-micro text-muted-onink">7 hari terakhir</p></div>
+      <div class="border-l border-white/10 pl-5"><p class="text-caption text-muted-onink">Pengeluaran</p><p id="wdout" data-fit="22-10" class="kpi-h num"></p><p class="text-micro text-muted-onink">7 hari terakhir</p></div>
+    </div>
+  </header>
+  <div class="mx-5 mt-5 space-y-5 md:mx-0 lg:grid lg:grid-cols-[360px_1fr] lg:items-start lg:gap-5 lg:space-y-0">
+    <section class="card" aria-labelledby="h-wb">
+      <h2 id="h-wb" class="text-title">Arus kas 7 hari</h2>
+      <div class="mt-3 flex gap-4 text-caption text-muted"><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-ink"></i>Pemasukan</span><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-iris"></i>Pengeluaran</span></div>
+      <div id="wdbars" class="mt-4 flex" role="img"></div>
+    </section>
+    <div><h2 class="mb-3 text-title">Transaksi 7 hari terakhir</h2><div id="wdlist" class="space-y-5"></div></div>
+  </div>
+</div>

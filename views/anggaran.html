@@ -1,0 +1,33 @@
+<div id="v-ag" class="hidden">
+  <header class="rounded-b-hero bg-ink px-6 pb-7 pt-[calc(24px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-6">
+    <h1 class="text-h1">Anggaran</h1>
+    <div class="mt-4 flex items-center justify-between">
+      <button id="aprev" class="icon-btn on-ink" aria-label="Bulan sebelumnya"><i data-i="back"></i></button>
+      <p id="amonth" class="text-title" aria-live="polite"></p>
+      <button id="anext" class="icon-btn on-ink disabled:pointer-events-none disabled:opacity-40" aria-label="Bulan berikutnya"><i data-i="next"></i></button>
+    </div>
+    <p id="alabel" class="mt-6 text-body text-muted-onink"></p>
+    <p id="asisa" class="text-display num"></p>
+    <div class="mt-3 h-1.5 rounded-full bg-ink-soft"><div id="abar" class="grow-x h-full rounded-full bg-accent" style="width:0"></div></div>
+    <p id="atext" class="mt-2 text-caption text-muted-onink"></p>
+    <p id="anote" class="mt-1 text-micro text-muted"></p>
+  </header>
+  <div class="mx-5 mt-5 space-y-5 md:mx-0 lg:mx-auto lg:max-w-3xl">
+    <div class="seg flex rounded-full bg-chip p-1" role="tablist" aria-label="Tampilan anggaran"><button role="tab" aria-selected="true" data-agt="kat">Per kategori</button><button role="tab" aria-selected="false" data-agt="stat">Statistik bulanan</button></div>
+    <section id="ag-kat" class="card" aria-labelledby="h-ag">
+      <div class="flex items-center justify-between gap-3"><h2 id="h-ag" class="text-title">Per kategori</h2><button id="acopy" class="inline-flex h-9 items-center rounded-full bg-chip px-3 text-caption font-medium">Salin dari bulan lalu</button></div>
+      <ul id="alist" class="mt-2"></ul>
+      <p id="aextra" class="mt-3 text-caption text-muted"></p>
+    </section>
+    <section id="ag-stat" class="card hidden" aria-labelledby="h-as">
+      <h2 id="h-as" class="text-title">Statistik anggaran</h2>
+      <p id="as-sub" class="mt-1 text-caption text-muted"></p>
+        <label for="ascat" class="sr-only">Kategori</label>
+        <select id="ascat" class="field sel mt-3"></select>
+      <div id="as-chart" class="mt-4"></div>
+      <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted"><span class="flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full" style="background:#8E85C6"></i>Anggaran</span><span class="flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full" style="background:#1A262E"></i>Terpakai</span><span class="flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full" style="background:#B4443C"></i>Melebihi anggaran</span></div>
+      <ul id="as-list" class="mt-3"></ul>
+      <p id="as-sum" class="mt-3 text-caption text-muted"></p>
+    </section>
+  </div>
+</div>
