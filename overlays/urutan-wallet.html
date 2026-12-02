@@ -1,0 +1,10 @@
+<div id="osheet" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="o-title">
+  <div class="absolute inset-0 bg-ink/50" data-oclose></div>
+  <div class="absolute inset-x-0 bottom-0 flex max-h-[90dvh] flex-col rounded-t-hero bg-surface pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
+    <div class="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-track lg:hidden"></div>
+    <div class="flex shrink-0 items-center justify-between px-5 pt-3"><h2 id="o-title" class="text-title">Urutan wallet di Home</h2><button type="button" class="grid h-11 w-11 place-items-center rounded-full bg-chip text-muted" aria-label="Tutup" data-oclose><i data-i="x"></i></button></div>
+    <p class="shrink-0 px-5 text-caption text-muted">Urutan ini dipakai pada deretan wallet di bagian atas Home. Pakai tombol panah untuk memindahkan.</p>
+    <ul id="o-list" class="mt-3 min-h-0 flex-1 overflow-y-auto px-3"></ul>
+    <div class="shrink-0 px-5 pt-3"><button id="o-save" type="button" class="btn-dark w-full">Simpan urutan</button><button id="o-reset" type="button" class="btn mt-2 w-full bg-chip text-ink">Kembalikan ke urutan otomatis</button></div>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+<div id="wsheet" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="ws-title">
+  <div class="absolute inset-0 bg-ink/50" data-wclose></div>
+  <div id="wpanel" class="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
+    <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-track lg:hidden"></div>
+    <div class="flex items-center justify-between"><h2 id="ws-title" class="text-title">Tambah wallet</h2><button class="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted" aria-label="Tutup" data-wclose><i data-i="x"></i></button></div>
+    <label for="wname" class="mt-4 block text-caption font-medium text-muted">Nama wallet</label>
+    <input id="wname" class="field mt-1" maxlength="30" placeholder="Mis. Bank BCA" autocomplete="off">
+    <p class="mt-4 text-caption font-medium text-muted" id="lwt">Tipe</p>
+    <div id="wtype" class="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="lwt"></div>
+    <p class="mt-4 text-caption font-medium text-muted" id="lwi">Ikon</p>
+    <div id="wicons" class="mt-2 grid grid-cols-6 gap-2" role="group" aria-labelledby="lwi"></div>
+    <label for="wbal" class="mt-4 block text-caption font-medium text-muted">Saldo awal</label>
+    <div class="flex items-baseline gap-2"><span class="text-kpi text-muted-soft">Rp</span><input id="wbal" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full bg-transparent text-kpi num outline-none placeholder:text-track"></div>
+    <p class="mt-1 text-caption text-muted">Saldo saat ini dihitung dari saldo awal ditambah semua transaksi wallet ini.</p>
+    <label for="wnote" class="mt-4 block text-caption font-medium text-muted">Catatan (opsional)</label>
+    <textarea id="wnote" rows="2" maxlength="200" class="field mt-1 !h-auto min-h-[72px] resize-none py-3" placeholder="Mis. termasuk uang titipan Rp 500.000 dan uang receh"></textarea>
+    <p class="mt-1 text-caption text-muted">Berguna kalau saldo wallet ini bercampur dengan uang yang bukan milik sendiri.</p>
+    <label for="wshow" class="mt-4 flex min-h-[44px] cursor-pointer items-center justify-between gap-4 rounded-xl bg-chip px-4 py-3">
+      <span class="min-w-0"><span class="block text-body font-medium">Tampilkan di Total saldo</span><span class="block text-caption text-muted">Hitung saldo wallet ini dalam Total saldo semua wallet.</span></span>
+      <input id="wshow" type="checkbox" role="switch" class="peer sr-only" checked>
+      <span aria-hidden="true" class="relative h-7 w-12 shrink-0 rounded-full bg-muted-soft transition-colors after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-ink peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-ink peer-focus-visible:ring-offset-2"></span>
+    </label>
+    <p id="werr" class="mt-2 min-h-4 text-caption text-danger" role="alert"></p>
+    <button id="wsave" class="btn-dark mt-3 w-full">Simpan wallet</button>
+    <button id="warch" class="btn mt-2 hidden w-full bg-chip text-ink"></button>
+    <button id="wdel" class="btn mt-2 hidden w-full bg-danger text-white hover:brightness-95"></button>
+  </div>
+</div>

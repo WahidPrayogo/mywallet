@@ -1,0 +1,30 @@
+<div id="sheet" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <div id="scrim" class="absolute inset-0 bg-ink/50"></div>
+  <div id="panel" class="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
+    <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-track lg:hidden"></div>
+    <div class="flex items-center justify-between"><h2 id="sh-title" class="text-title">Tambah transaksi</h2><button id="close" class="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted" aria-label="Tutup"><i data-i="x"></i></button></div>
+    <div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Tipe">
+      <button role="tab" aria-selected="true" data-f="expense">Pengeluaran</button><button role="tab" aria-selected="false" data-f="income">Pemasukan</button><button role="tab" aria-selected="false" data-f="transfer">Transfer</button>
+    </div>
+    <div id="bubble" class="mt-4 flex items-center gap-3 rounded-card p-3"><span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-surface"><img id="mimg" alt="" width="48" height="48" class="h-12 w-12 object-contain"></span><div class="relative min-w-0 flex-1 rounded-2xl bg-surface px-4 py-2.5"><span aria-hidden="true" class="absolute -left-1 top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 bg-surface"></span><p id="btag" class="text-micro font-semibold tracking-wide"></p><p id="btxt" class="text-body font-medium"></p></div></div>
+    <label for="amt" class="mt-5 block text-caption font-medium text-muted">Nominal</label>
+    <div class="flex items-baseline gap-2"><span class="text-kpi text-muted-soft">Rp</span><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full bg-transparent text-display num outline-none placeholder:text-track" aria-describedby="err"></div>
+    <p id="err" class="min-h-4 text-caption text-danger" role="alert"></p>
+    <p class="mt-2 text-caption font-medium text-muted" id="lw">Wallet</p>
+    <select id="fw" class="field sel mt-2" aria-labelledby="lw"></select>
+    <p class="mt-4 text-caption font-medium text-muted" id="lc">Kategori</p>
+    <select id="fc" class="field sel mt-2" aria-labelledby="lc"></select>
+    <div id="ftwrap" class="hidden"><p class="mt-4 text-caption font-medium text-muted" id="ltw">Ke wallet</p><select id="ftw" class="field sel mt-2" aria-labelledby="ltw"></select></div>
+    <div id="ffeewrap" class="hidden">
+      <label for="ffee" class="mt-4 block text-caption font-medium text-muted">Biaya admin (opsional)</label>
+      <div class="mt-2 flex items-center gap-2 rounded-xl bg-chip px-4"><span class="text-body text-muted">Rp</span><input id="ffee" inputmode="numeric" autocomplete="off" placeholder="0" class="num h-12 w-full bg-transparent text-[16px] outline-none"></div>
+      <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Biaya admin cepat"><button type="button" class="chipbtn" data-fee="1000" aria-pressed="false">1.000</button><button type="button" class="chipbtn" data-fee="2500" aria-pressed="false">2.500</button><button type="button" class="chipbtn" data-fee="6500" aria-pressed="false">6.500</button></div>
+      <p id="ffeehint" class="mt-2 text-caption text-muted">Dicatat sebagai pengeluaran terpisah di kategori Langganan Aplikasi, diambil dari wallet asal.</p>
+    </div>
+    <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_160px]">
+      <input id="item" class="field" placeholder="Nama barang, mis. Bensin" aria-label="Nama barang" maxlength="60">
+      <input id="date" type="date" class="field" aria-label="Tanggal">
+    </div>
+    <button id="save" class="btn-dark mt-5 w-full">Simpan transaksi</button>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+/* View Target (#v-tg): daftar target, form target, setoran. */
+function renderTg(){
+  const tot=GL.reduce((s,g)=>s+gs(g),0),tt=GL.reduce((s,g)=>s+g.t,0);
+  $('#tgsaved').textContent=rp(tot);$('#tgbar').style.width=(tt?Math.min(100,Math.round(tot/tt*100)):0)+'%';
+  $('#tgsub').textContent=GL.length?`dari ${rp(tt)} pada ${GL.length} target`:'Belum ada target';
+  $('#tglist').innerHTML=GL.length?GL.map(g=>{
+    const s=gs(g),p=Math.max(0,Math.min(1,s/g.t)),pc=Math.round(p*100),rem=Math.max(0,g.t-s);let st='Target tercapai.';
+    if(s<g.t){st=`Tinggal ${rp(rem)} lagi.`;if(g.d){const ml=(g.d.getFullYear()-today.getFullYear())*12+g.d.getMonth()-today.getMonth();st+=ml>0?` Perlu ${rp(Math.ceil(rem/ml/1000)*1000)} per bulan sampai tenggat.`:' Tenggat sudah dekat atau terlewat.'}}
+    return `<li class="rounded-card bg-lavender p-5"><div class="flex items-start justify-between gap-2"><h2 class="text-title">${esc(g.n)}</h2><button data-gedit="${g.id}" aria-label="Ubah ${esc(g.n)}" class="-m-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/50">${ic('edit',18)}</button></div><div class="mt-3 flex items-center gap-5"><div class="relative h-[78px] w-[78px] shrink-0"><svg viewBox="0 0 78 78" class="-rotate-90" role="img" aria-label="Progres ${pc} persen"><circle cx="39" cy="39" r="35" fill="none" stroke="#D3CEE3" stroke-width="8"/><circle cx="39" cy="39" r="35" fill="none" stroke="#1A262E" stroke-width="8" stroke-linecap="round" class="ring" stroke-dasharray="219.9" stroke-dashoffset="${(219.9*(1-p)).toFixed(1)}"/></svg><span class="absolute inset-0 grid place-items-center text-[20px] font-semibold">${pc}%</span></div><div class="min-w-0"><p class="text-micro text-muted">${g.d?'Target: '+dl(g.d,{month:'long',year:'numeric'}):'Tanpa tenggat'}</p><p class="mt-1 text-kpi num">Rp ${cmp(s)}</p><p class="text-caption text-muted">dari Rp ${cmp(g.t)}</p></div></div><p class="mt-4 text-caption">${st}</p><div class="mt-4 grid grid-cols-2 gap-3"><a href="#target-${g.id}" class="btn bg-white/60 text-ink hover:bg-white/80">Rincian</a><button data-gadd="${g.id}" class="btn-dark">Setor</button></div></li>`}).join(''):`<li class="card py-10 text-center md:col-span-2 lg:col-span-3"><p class="text-body font-medium">Belum ada target</p><p class="mt-1 text-caption text-muted">Buat target pertama, misalnya dana darurat atau liburan.</p></li>`;
+}
+function goalForm(g,btn){
+  openG({title:g?'Ubah target':'Tambah target',fields:[{k:'n',l:'Nama target',t:'text',v:g?g.n:'',ph:'Mis. Liburan ke Bali'},{k:'t',l:'Nominal target',t:'money',v:g?g.t:0},{k:'d',l:'Tanggal target (opsional)',t:'date',v:g?ymd2(g.d):''}],ok:g?'Simpan perubahan':'Simpan target',del:g?'Hapus target':null,
+    save:v=>{if(!v.n)return 'Isi nama target.';if(v.t<=0)return 'Isi nominal target lebih dari 0.';const d=pdate(v.d);if(d&&d<today&&!(g&&g.d&&+g.d==+d))return 'Tanggal target tidak boleh sudah lewat.';
+      if(g){Object.assign(g,{n:v.n,t:v.t,d})}else GL.push({id:crypto.randomUUID(),n:v.n,t:v.t,d});API.goal(g||GL[GL.length-1]);renderTg();renderGd();toast(g?'Target diperbarui':'Target ditambahkan')},
+    remove:()=>{API.goalDel(g.id);S.tx.forEach(x=>{if(x.g===g.id)delete x.g});GL.splice(GL.indexOf(g),1);renderTg();if(location.hash.startsWith('#target-'))location.hash='target';toast('Target dihapus')}},btn);
+}
+function setor(g,btn){
+  openG({title:'Setor ke '+g.n,sub:`Sisa target ${rp(Math.max(0,g.t-gs(g)))}`,fields:[{k:'a',l:'Nominal setoran',t:'money',v:0},{k:'w',l:'Dari wallet',t:'chips',opts:act().map(w=>[w.id,w.n]),v:act()[0].id}],ok:'Setor',
+    save:v=>{if(v.a<=0)return 'Isi nominal lebih dari 0.';const x={id:crypto.randomUUID(),t:'expense',a:v.a,w:v.w,c:'Tabungan',i:'Setoran '+g.n,d:today,g:g.id};S.tx.unshift(x);fx(x,1);API.tx(x);renderTg();renderGd();renderHero();renderList();toast('Setoran tersimpan')}},btn);
+}

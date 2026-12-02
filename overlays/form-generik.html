@@ -1,0 +1,13 @@
+<div id="gsheet" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <div class="absolute inset-0 bg-ink/50" data-gclose></div>
+  <div id="gpanel" class="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
+    <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-track lg:hidden"></div>
+    <div class="flex items-center justify-between"><h2 id="g-title" class="text-title"></h2><button class="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted" aria-label="Tutup" data-gclose><i data-i="x"></i></button></div>
+    <p id="g-sub" class="text-caption text-muted"></p>
+    <div id="g-fields" class="mt-4 space-y-4"></div>
+    <p id="g-err" class="mt-2 min-h-4 text-caption text-danger" role="alert"></p>
+    <button id="g-ok" class="btn-dark mt-3 w-full"></button>
+    <button id="g-del" class="btn mt-2 hidden w-full bg-chip text-danger"></button>
+    <button id="g-del2" class="btn mt-2 hidden w-full bg-chip text-danger"></button>
+  </div>
+</div>
