@@ -1,3 +1,13 @@
+const SESSION_MAX_MS=12*60*60*1000; // ganti sesuai kebutuhan, mis. 7*24*60*60*1000
+const LOGIN_KEY='wl_login_at';
+async function expireIfOld(){
+  const at=+localStorage.getItem(LOGIN_KEY)||0;
+  if(at&&Date.now()-at<=SESSION_MAX_MS)return false;
+  localStorage.removeItem(LOGIN_KEY);
+  await db.auth.signOut();
+  authMsg('Sesi berakhir, silakan masuk lagi.');
+  return true;
+}
 /* View Masuk/Daftar (#authv), sesi, dan boot aplikasi. */
 let signup=false;
 const authMsg=(t,ok)=>{const m=$('#auth-msg');m.textContent=t||'';m.className='mt-2 min-h-4 text-caption '+(ok?'text-success':'text-danger')};
@@ -10,6 +20,7 @@ async function authGo(){
   $('#auth-go').disabled=false;
   if(r.error){authMsg(r.error.message);return}
   if(!r.data.session){authMode(false);authMsg('Pendaftaran berhasil. Cek email untuk konfirmasi, lalu masuk.',true);return}
+  localStorage.setItem(LOGIN_KEY,Date.now());
   await start(r.data.session.user);
 }
 async function start(user){
@@ -19,13 +30,14 @@ async function start(user){
   }catch(e){console.error(e);document.body.classList.add('authing');authMsg('Gagal memuat data: '+(e.message||e)+'. Pastikan schema.sql sudah dijalankan di Supabase.')}
 }
 async function boot(){
-  const b=document.body;
-  if(!db){b.classList.remove('booting');authMsg('Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js terlebih dahulu.');$('#auth-go').disabled=true;return}
-  db.auth.onAuthStateChange(ev=>{if(ev=='SIGNED_OUT'){UID=null;S.wallets=[];S.tx=[];GL.length=0;location.hash='';b.classList.add('authing');authMode(false)}});
   const r=await db.auth.getSession();b.classList.remove('booting');
-  if(r.data.session)await start(r.data.session.user);
+  if(r.data.session){
+  if(await expireIfOld())return;
+  await start(r.data.session.user);
+  }
 }
 $('#auth-go').addEventListener('click',authGo);
 $('#auth-switch').addEventListener('click',()=>authMode(!signup));
 $('#auth-pass').addEventListener('keydown',e=>{if(e.key=='Enter')authGo()});
 $('#logout').addEventListener('click',()=>db.auth.signOut());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&UID)expireIfOld()});
