@@ -16,7 +16,7 @@ function renderForm(){
   renderBubble()
 }
 function renderBubble(){
-  const t=F.t,ed=!!EDIT,k={expense:['PENGELUARAN','text-danger','bg-[#FBEDEB]','worry','Jangan boros-boros ya...'],income:['PEMASUKAN','text-success','bg-accent-tint','happy','Horeee caiir!'],transfer:['TRANSFER','text-iris-deep','bg-lavender','questioned','']}[t],dn=(S.wallets.find(w=>w.id==F.tw)||{}).n;
+  const t=F.t,ed=!!EDIT,k={expense:['PENGELUARAN','text-danger','bg-[#FBEDEB]','worry','Jangan boros-boros ya...'],income:['PEMASUKAN','text-success','bg-accent-tint','happy','Horeee caiir!'],transfer:['TRANSFER','text-info','bg-info-soft','questioned',''],}[t],dn=(S.wallets.find(w=>w.id==F.tw)||{}).n;
   $('#bubble').className='mt-4 flex items-center gap-3 rounded-card p-3 '+k[2];
   $('#btag').className='text-micro font-semibold tracking-wide '+k[1];
   $('#btag').textContent=(ed?'UBAH ':'')+k[0];

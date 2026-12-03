@@ -22,8 +22,10 @@ function notifs(){
   const out=[],m=new Date(today.getFullYear(),today.getMonth(),1),m2=new Date(today.getFullYear(),today.getMonth()+1,0),sp={};
   S.tx.forEach(x=>{if(x.t=='expense'&&x.d>=m&&x.d<=m2&&cnt(x))sp[x.c]=(sp[x.c]||0)+x.a});
   CATS.expense.forEach(c=>{const b=BG[bkey(m,c)]||0,v=sp[c]||0;if(!b)return;
-    if(v>b)out.push({lv:2,h:'#anggaran',i:'zap',t:`Anggaran ${c} terlampaui`,d:`Terpakai ${rp(v)} dari ${rp(b)}, lebih ${rp(v-b)}.`});
-    else if(v/b>=.8)out.push({lv:1,h:'#anggaran',i:'zap',t:`Anggaran ${c} hampir habis`,d:`Terpakai ${Math.round(v/b*100)}%, sisa ${rp(b-v)}.`})});
+        const r=v/b,pc=Math.round(r*100);
+    if(r>1)out.push({lv:2,bg:'d',h:'#anggaran',i:'zap',t:`Anggaran ${c} terlampaui`,d:`Terpakai ${rp(v)} dari ${rp(b)}, lebih ${rp(v-b)}.`});
+    else if(r>.9)out.push({lv:2,bg:'d',h:'#anggaran',i:'zap',t:`Anggaran ${c} hampir habis`,d:`Terpakai ${pc}%, sisa ${rp(b-v)}.`});
+    else if(r>.5)out.push({lv:1,bg:'w',h:'#anggaran',i:'zap',t:`Anggaran ${c} sudah lebih dari separuh`,d:`Terpakai ${pc}%, sisa ${rp(b-v)}.`})});
   GL.forEach(g=>{const rem=g.t-gs(g);if(!(rem>0)||!g.d)return;const dy=Math.ceil((g.d-today)/864e5),fmt=dl(g.d,{day:'numeric',month:'short',year:'numeric'});
     if(dy<0)out.push({lv:2,h:'#target',i:'target',t:`Target ${g.n} melewati tenggat`,d:`Kurang ${rp(rem)}. Tenggat ${fmt}.`});
     else if(dy<=30)out.push({lv:1,h:'#target',i:'target',t:dy?`Target ${g.n} tinggal ${dy} hari`:`Target ${g.n} jatuh tempo hari ini`,d:`Kurang ${rp(rem)} dari ${rp(g.t)}.`})});
@@ -32,7 +34,10 @@ function notifs(){
 function renderNotif(){
   const l=notifs();$('#ndot').hidden=!l.length;$('#nbtn').setAttribute('aria-label',l.length?`Notifikasi, ${l.length} pengingat`:'Notifikasi, tidak ada pengingat');
   $('#ncount').textContent=l.length?l.length+' pengingat':'';
-  $('#nlist').innerHTML=l.length?l.map(n=>`<li><a href="${n.h}" class="flex gap-3 rounded-xl p-3 hover:bg-chip"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-tile ${n.lv==2?'bg-[#FBEDEB] text-danger':'bg-chip text-ink'}">${ic(n.i,18)}</span><span class="min-w-0"><span class="block text-body font-medium">${esc(n.t)}</span><span class="block text-caption text-muted">${esc(n.d)}</span></span></a></li>`).join(''):'<li class="px-3 py-6 text-center text-body text-muted">Semua aman. Tidak ada pengingat saat ini.</li>'}
+  $('#nlist').innerHTML=l.length?l.map(n=>{const bg=n.bg=='d'?'bg-[#FBEDEB] text-danger':n.bg=='w'?'bg-warn-soft text-warn':'hover:bg-chip';
+  const tile=n.bg=='d'?'bg-white/70 text-danger':n.bg=='w'?'bg-white/70 text-warn':n.lv==2?'bg-[#FBEDEB] text-danger':'bg-chip text-ink';
+  const sub=n.bg?'text-inherit opacity-90':'text-muted';
+  return `<li class="mb-1 last:mb-0"><a href="${n.h}" class="flex gap-3 rounded-xl p-3 ${bg}${n.bg?' hover:brightness-95':''}"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-tile ${tile}">${ic(n.i,18)}</span><span class="min-w-0"><span class="block text-body font-medium">${esc(n.t)}</span><span class="block text-caption ${sub}">${esc(n.d)}</span></span></a></li>`}).join(''):'<li class="px-3 py-6 text-center text-body text-muted">Semua aman. Tidak ada pengingat saat ini.</li>'}
 function renderDash(){renderNotif();
   const y=today.getFullYear(),m=today.getMonth(),all=S.tx.filter(cnt);
   const d=[...Array(6)].map((_,i)=>{const a=new Date(y,m-5+i,1),b=new Date(y,m-5+i+1,0);return{i:sumR(all,'income',a,b),o:sumR(all,'expense',a,b),l:MON[a.getMonth()]}});

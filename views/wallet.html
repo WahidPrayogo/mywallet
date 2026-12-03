@@ -1,9 +1,13 @@
 <div id="v-wl" class="hidden">
   <header class="rounded-b-hero bg-ink px-6 pb-7 pt-[calc(24px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-6">
-    <div class="flex items-center justify-between gap-2"><h1 class="text-h1">Wallet</h1><div class="flex gap-2"><button id="word" type="button" class="btn bg-ink-soft text-white hover:brightness-110" aria-label="Atur urutan wallet di Home"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg>Urutan</button><button id="wadd" class="btn-accent on-ink"><i data-i="plus"></i>Tambah</button></div></div>
+    <div class="flex items-center justify-between gap-2"><h1 class="text-h1">Wallet</h1></div>
     <p class="mt-6 text-body text-muted-onink">Total saldo semua wallet</p>
     <p id="wtotal" data-fit="40-16" class="mt-1 whitespace-nowrap text-display num"></p>
     <p id="wcount" class="mt-1 text-caption text-accent"></p>
   </header>
-  <ul id="wgrid" class="mx-5 mt-5 grid grid-cols-[minmax(0,1fr)] gap-3 md:mx-0 md:grid-cols-2 lg:grid-cols-3"></ul>
+  <div class="mx-5 mt-5 flex gap-3 md:mx-0 md:justify-end">
+    <button id="word" type="button" class="btn flex-1 bg-surface text-ink hover:brightness-95 md:flex-none" aria-label="Atur urutan wallet di Home"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg>Urutan</button>
+    <button id="wadd" type="button" class="btn-accent flex-1 md:flex-none"><i data-i="plus"></i>Tambah</button>
+  </div>
+  <ul id="wgrid" class="mx-5 mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 md:mx-0 md:grid-cols-2 lg:grid-cols-3"></ul>
 </div>
