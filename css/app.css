@@ -43,3 +43,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @media(max-width:1023px){#panel,#wpanel,#gpanel{animation:up .22s ease-out}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.nw{background:#FFF3CD;color:#7A5600}
+.nd{background:#FBEDEB;color:#B4443C}
+.nw .nt,.nd .nt{background:rgba(255,255,255,.7)}
+.nw .ns,.nd .ns{color:inherit;opacity:.9}

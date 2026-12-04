@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .card { @apply bg-surface rounded-card p-5; }
+  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-body font-medium transition-colors; }
+  .btn-accent { @apply btn bg-accent text-ink hover:brightness-95; }
+  .btn-dark { @apply btn bg-ink text-white hover:bg-ink-soft; }
+  .icon-btn { @apply inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink-soft text-white transition-colors hover:bg-ink-soft/80; }
+  .field { @apply h-12 w-full rounded-xl bg-chip px-4 text-[16px] text-ink placeholder:text-muted-soft; }
+  .chipbtn { @apply h-9 rounded-full bg-chip px-4 text-body text-ink; }
+  .num { @apply tabular-nums; }
+}
