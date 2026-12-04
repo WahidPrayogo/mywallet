@@ -52,7 +52,7 @@ function renderWallets(){
   // komposisi saldo per tipe (hanya wallet yang dihitung di total)
   const by={};tot.forEach(w=>{if(w.b>0)by[w.ty]=(by[w.ty]||0)+w.b});
   const ks=WORDER.filter(k=>by[k]),sum=ks.reduce((s,k)=>s+by[k],0);
-  $('#wbar').innerHTML=sum?`<div class="flex h-3 gap-1" role="img" aria-label="Komposisi saldo per tipe wallet">${ks.map(k=>`<span style="flex:${by[k]};background:${WCOL[k]};border-radius:3px"></span>`).join('')}</div><ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">${ks.map(k=>`<li class="flex items-center gap-1.5 text-micro text-muted-onink"><i class="h-2 w-2 rounded-full" style="background:${WCOL[k]}"></i>${WT[k]} <span class="num">${Math.round(by[k]/sum*100)}%</span></li>`).join('')}</ul>`:'';
+  $('#wbar').innerHTML=sum?`<div class="mt-5 flex h-3 gap-1" role="img" aria-label="Komposisi saldo per tipe wallet">${ks.map(k=>`<span style="flex:${by[k]};background:${WCOL[k]};border-radius:3px"></span>`).join('')}</div><ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">${ks.map(k=>`<li class="flex items-center gap-1.5 text-micro text-muted-onink"><i class="h-2 w-2 rounded-full" style="background:${WCOL[k]}"></i>${WT[k]} <span class="num">${Math.round(by[k]/sum*100)}%</span></li>`).join('')}</ul>`:'';
   // chip filter tipe
   const present=WORDER.filter(k=>ws.some(w=>w.ty===k));if(WF!=='all'&&!present.includes(WF))WF='all';
   $('#wfilter').innerHTML=present.length>1?['all',...present].map(k=>`<button type="button" class="chipbtn shrink-0" data-wf="${k}" aria-pressed="${WF==k}">${k=='all'?'Semua':WT[k]}</button>`).join(''):'';
