@@ -2,13 +2,24 @@
 document.getElementById('uav').src=MASCOT.cool;
 const dayLabel=d=>{const n=Math.round((today-d)/864e5);return n==0?'Hari ini':n==1?'Kemarin':d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})};
 const mask='Rp ••••••';
+/* Tren saldo 7 hari per wallet: saldo akhir hari untuk 8 titik (H-7 sampai hari ini), dihitung dari S.tx. */
+function walletTrend(){
+  const base=ago(7),o={};
+  S.wallets.forEach(w=>{if(!w.ar)o[w.id]={e:w.b,d:Array(8).fill(0)}});
+  S.tx.forEach(x=>{const k=Math.round((x.d-base)/864e5);
+    [[x.w,x.t=='income'?x.a:-x.a],[x.tw,x.t=='transfer'?x.a:0]].forEach(([id,v])=>{const w=o[id];if(!w||!v)return;if(k>7)w.e-=v;else if(k>0)w.d[k]+=v})});
+  const r={};
+  Object.keys(o).forEach(id=>{const p=Array(8);p[7]=o[id].e;for(let k=7;k>0;k--)p[k-1]=p[k]-o[id].d[k];r[id]={p,d:Math.round(p[7]-p[0])}});
+  return r}
+const sparkSvg=(p,up)=>{const mn=Math.min(...p),mx=Math.max(...p),rg=mx-mn,y=v=>rg?24-(v-mn)/rg*20:14,pts=p.map((v,i)=>(i*120/7).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 120 28" preserveAspectRatio="none" class="mt-2 block h-7 w-full" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'#D8F179':'#A9B6BE'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
 function renderHero(){renderDash();
   const h=S.hide,tot=inTot().reduce((s,w)=>s+w.b,0),from=new Date(today.getFullYear(),today.getMonth(),1);
   const sum=t=>S.tx.filter(x=>x.t==t&&x.d>=from&&cnt(x)).reduce((s,x)=>s+x.a,0);
   requestAnimationFrame(fitAll);$('#total').textContent=h?mask:rp(tot);
   $('#count').textContent=inTot().length<act().length?`${inTot().length} dari ${act().length} wallet digabung`:`${act().length} wallet digabung`;
   $('#kin').textContent=h?mask:rp(sum('income'));$('#kout').textContent=h?mask:rp(sum('expense'));
-  $('#wallets').innerHTML=stripWallets().map(w=>`<li class="min-w-[148px] shrink-0"><a href="#wallet-${w.id}" class="on-ink block rounded-card bg-ink-soft p-3"><p class="text-caption text-muted-onink">${esc(w.n)}</p><p class="mt-1 text-body font-medium num">${h?mask:rp(w.b)}</p>${w.sh===false?'<p class="mt-0.5 text-micro text-muted-onink">Tidak masuk total</p>':''}</a></li>`).join('');
+  {const tr=walletTrend();$('#wallets').innerHTML=stripWallets().map(w=>{const t=tr[w.id]||{p:[0,0],d:0},up=t.d>=0;return `<li class="min-w-[148px] shrink-0"><a href="#wallet-${w.id}" class="on-ink block rounded-card bg-ink-soft p-3"><p class="text-caption text-muted-onink">${esc(w.n)}</p><p class="mt-1 text-body font-medium num">${h?mask:rp(w.b)}</p>${sparkSvg(t.p,up)}<p class="mt-1 text-micro num ${!h&&t.d>0?'text-accent':'text-muted-onink'}">${h?'7 hari terakhir':(t.d>0?'\u2191 Rp '+cmp(t.d):t.d<0?'\u2193 Rp '+cmp(-t.d):'Tidak berubah')+' \u00b7 7 hari'}</p>${w.sh===false?'<p class="mt-0.5 text-micro text-muted-onink">Tidak masuk total</p>':''}</a></li>`}).join('')}
   $('#eye').innerHTML=ic(h?'eyeoff':'eye');$('#eye').setAttribute('aria-pressed',h);$('#eye').setAttribute('aria-label',h?'Tampilkan saldo':'Sembunyikan saldo');
 }
 function renderList(){
@@ -58,6 +69,16 @@ function renderCond(a,b,tb,ts,cs,all){
   $('#cond-insight').hidden=!msg;$('#cond-insight-t').textContent=msg;
   el.hidden=false;
 }
+function renderGoalCard(){
+  const el=$('#gcard');if(!el)return;
+  const L=GL.map(g=>({g,s:gs(g)})),open=L.filter(x=>x.s<x.g.t).sort((a,b)=>a.g.d&&b.g.d?a.g.d-b.g.d:a.g.d?-1:b.g.d?1:b.s/b.g.t-a.s/a.g.t),pick=open[0]||L[0];
+  if(!pick){el.innerHTML=`<div class="flex items-center justify-between"><h2 id="h-gcard" class="text-title">Target tabungan</h2><a href="#target" class="text-caption font-medium">Lihat semua \u2192</a></div><p class="mt-3 text-body">Belum ada target. Buat satu, misalnya dana darurat atau liburan.</p><a href="#target" class="btn-dark mt-4">Buat target pertama</a>`;el.hidden=false;return}
+  const{g,s}=pick,p=Math.max(0,Math.min(1,s/g.t)),pc=Math.round(p*100),rem=Math.max(0,g.t-s),others=(open[0]?open.length:L.length)-1;
+  let st='Target tercapai.';
+  if(s<g.t){st=`Tinggal ${rp(rem)} lagi.`;if(g.d){const ml=(g.d.getFullYear()-today.getFullYear())*12+g.d.getMonth()-today.getMonth();st+=ml>0?` Perlu ${rp(Math.ceil(rem/ml/1000)*1000)} per bulan sampai tenggat.`:' Tenggat sudah dekat atau terlewat.'}}
+  el.innerHTML=`<div class="flex items-center justify-between"><h2 id="h-gcard" class="text-title">Target tabungan</h2><a href="#target" class="text-caption font-medium">Lihat semua \u2192</a></div><div class="mt-4 flex items-center gap-5"><div class="relative h-[78px] w-[78px] shrink-0"><svg viewBox="0 0 78 78" class="-rotate-90" role="img" aria-label="Progres ${pc} persen"><circle cx="39" cy="39" r="35" fill="none" stroke="#D3CEE3" stroke-width="8"/><circle cx="39" cy="39" r="35" fill="none" stroke="#1A262E" stroke-width="8" stroke-linecap="round" class="ring" stroke-dasharray="219.9" stroke-dashoffset="${(219.9*(1-p)).toFixed(1)}"/></svg><span class="absolute inset-0 grid place-items-center text-[20px] font-semibold">${pc}%</span></div><div class="min-w-0"><a href="#target-${g.id}" class="block truncate text-body font-semibold">${esc(g.n)}</a><p class="text-micro text-muted">${g.d?'Target: '+dl(g.d,{month:'long',year:'numeric'}):'Tanpa tenggat'}</p><p class="mt-1 text-kpi num">Rp ${cmp(s)}</p><p class="text-caption text-muted">dari Rp ${cmp(g.t)}</p></div></div><p class="mt-4 text-caption">${st}${others>0?` <a href="#target" class="font-medium">+${others} target lainnya</a>`:''}</p><div class="mt-4 grid grid-cols-2 gap-3"><a href="#target-${g.id}" class="btn bg-white/60 text-ink hover:bg-white/80">Rincian</a><button type="button" data-gadd="${g.id}" class="btn-dark">Setor</button></div>`;
+  el.hidden=false;
+}
 function renderDash(){renderNotif();
   const y=today.getFullYear(),m=today.getMonth(),all=S.tx.filter(cnt);
   const d=[...Array(6)].map((_,i)=>{const a=new Date(y,m-5+i,1),b=new Date(y,m-5+i+1,0);return{i:sumR(all,'income',a,b),o:sumR(all,'expense',a,b),l:MON[a.getMonth()]}});
@@ -74,7 +95,7 @@ function renderDash(){renderNotif();
   $('#dleg').innerHTML=cs.length?cs.map(([n,v],i)=>`<li class="flex h-[30px] items-center justify-between text-body"><span class="flex items-center gap-3 text-muted"><i class="h-2 w-2 rounded-full" style="background:${SER[i]}"></i>${n}</span><span class="flex items-baseline gap-3"><span class="num text-caption text-muted">${Math.round(v/ct*100)}%</span><span class="num font-medium">${rp(v)}</span></span></li>`).join(''):'<li class="py-2 text-body text-muted">Belum ada pengeluaran bulan ini.</li>';
   const bd=CATS.expense.map(c=>[BG[bkey(a,c)]||0,bc[c]||0]),tb=bd.reduce((t,x)=>t+x[0],0),ts=bd.filter(x=>x[0]).reduce((t,x)=>t+x[1],0);
   $('#dbud').innerHTML=tb?`<div class="flex justify-between text-caption"><span class="text-muted">Anggaran bulanan</span><a href="#anggaran" class="num font-medium">Rp ${cmp(ts)} / Rp ${cmp(tb)}</a></div><div class="mt-3 h-1.5 rounded-full bg-track"><div class="grow-x h-full rounded-full ${ts>tb?'bg-danger':'bg-ink'}" style="width:${Math.min(100,ts/tb*100)}%"></div></div>`:'<a href="#anggaran" class="text-caption font-medium">Atur anggaran bulanan \u2192</a>';
-  renderCond(a,b,tb,ts,cs,all);
+  renderCond(a,b,tb,ts,cs,all);renderGoalCard();
 }
 const hr=new Date().getHours();
 $('#greet').textContent=['Halo','Hai','Hei'][Math.floor(Date.now()/864e5)%3];
