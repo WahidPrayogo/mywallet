@@ -5,7 +5,7 @@ const tlab=(g,a,b)=>{const f=(d,y)=>dl(d,{day:'numeric',month:'short',...(y?{yea
 const range=()=>R.g=='custom'?[R.from,R.to]:period(R.g,R.off);
 const dayHead=d=>{const n=Math.round((today-d)/864e5);return n==0?'Hari ini':n==1?'Kemarin':d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'})};
 const sgn=n=>(n<0?'−':'+')+rp(n);
-const rowHtml=x=>{const w=S.wallets.find(w=>w.id==x.w);return `<li class="border-b border-line last:border-0"><a href="#detail-${x.id}" class="flex items-center gap-3 rounded-xl py-3 hover:bg-chip/60${(S.flash||[]).includes(x.id)?' flash':''}"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile bg-chip text-muted-soft">${ic(CI[x.c]||'wallet',18)}</span><div class="min-w-0 flex-1"><p class="truncate text-body font-medium">${esc(x.i||x.c)}</p><p class="text-micro text-muted">${x.t=='transfer'?esc(w.n)+' → '+esc((S.wallets.find(v=>v.id==x.tw)||{n:'?'}).n):x.c+' · '+esc(w.n)}</p></div><p class="num shrink-0 whitespace-nowrap text-body font-medium ${x.t=='income'?'text-success':x.t=='expense'?'text-danger':''}">${x.t=='transfer'?'':x.t=='income'?'+':'−'}${rp(x.a)}</p></a></li>`};
+const rowHtml=x=>{const w=S.wallets.find(w=>w.id==x.w);return `<li class="border-b border-line last:border-0"><a href="#detail-${x.id}" class="flex items-center gap-3 rounded-xl py-3 hover:bg-chip/60${(S.flash||[]).includes(x.id)?' flash':''}"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile bg-chip text-muted-soft">${ic(CI[x.c]||'wallet',18)}</span><div class="min-w-0 flex-1"><p class="truncate text-body font-medium">${esc(x.i||x.c)}</p><p class="text-micro text-muted">${x.t=='transfer'?esc(w.n)+' → '+esc((S.wallets.find(v=>v.id==x.tw)||{n:'?'}).n):x.c+' · '+esc(w.n)}</p></div><p class="num shrink-0 whitespace-nowrap text-body font-medium text-ink">${x.t=='transfer'?'':x.t=='income'?'+':'−'}${rp(x.a)}</p></a></li>`};
 function renderTx(){
   document.querySelectorAll('[data-tg]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tg==R.g));
   const [a,b]=range(),bad=a&&b&&a>b;
@@ -19,6 +19,7 @@ function renderTx(){
   const sum=t=>rows.filter(x=>x.t==t).reduce((s,x)=>s+x.a,0),inc=sum('income'),out=sum('expense');
   $('#rin').textContent=rp(inc);$('#rout').textContent=rp(out);
   $('#rnet').textContent=`Selisih ${sgn(inc-out)} dari ${rows.filter(x=>x.t!='transfer').length} transaksi${R.w=='in'?'':R.w=='all'?' · Semua wallet':R.w=='out'?' · Additional Wallet':' · '+((S.wallets.find(x=>x.id==R.w)||{}).n||'')}${R.c?' · '+R.c:''}${R.q.trim()?' · \u201c'+R.q.trim()+'\u201d':''}`;
+  {const n=(R.type!='all')+(R.w!='in')+(R.g=='custom'),b=$('#tfbadge');b.textContent=n;b.classList.toggle('hidden',!n);b.classList.toggle('grid',!!n)}
   $('#tqx').classList.toggle('hidden',!R.q);$('#tqx').classList.toggle('grid',!!R.q);
   if(R.type!='all')rows=rows.filter(x=>x.t==R.type);
   rows.sort((x,y)=>y.d-x.d);
@@ -31,3 +32,10 @@ $('#tq').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();e.
 $('#tqx').addEventListener('click',()=>{R.q='';$('#tq').value='';renderTx();$('#tq').focus()});
 document.addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))&&!$('#v-tx').classList.contains('hidden')&&!document.querySelector('#sheet:not(.hidden),#wsheet:not(.hidden),#gsheet:not(.hidden),#psheet:not(.hidden)')){e.preventDefault();$('#tq').focus()}})}
 ['#dfrom','#dto'].forEach(s=>$(s).addEventListener('change',()=>{const f=$('#dfrom').value,t=$('#dto').value;R.g='custom';R.from=f?new Date(f+'T00:00:00'):null;R.to=t?new Date(t+'T00:00:00'):null;renderTx()}));
+{const sh=$('#fsheet'),ob=$('#tfopen');
+const close=()=>{if(sh.classList.contains('hidden'))return;sh.classList.add('hidden');document.body.classList.remove('overflow-hidden');ob.focus()};
+ob.addEventListener('click',()=>{sh.classList.remove('hidden');document.body.classList.add('overflow-hidden');sh.querySelector('#tfreset').focus()});
+sh.querySelectorAll('[data-fclose]').forEach(b=>b.addEventListener('click',close));
+document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+$('#tfreset').addEventListener('click',()=>{R.w='in';R.type='all';R.g='month';R.off=0;R.from=R.to=null;document.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.rt=='all'));renderTx()});
+window.addEventListener('hashchange',()=>{sh.classList.add('hidden');document.body.classList.remove('overflow-hidden')})}
