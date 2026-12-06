@@ -2,7 +2,7 @@
 function renderAgStat(){
   const base=agm(),kat=AG.tab!='stat';
   document.querySelectorAll('[data-agt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.agt==AG.tab));
-  $('#ag-kat').classList.toggle('hidden',!kat);$('#ag-stat').classList.toggle('hidden',kat);
+  $('#ag-kat').classList.toggle('hidden',!kat);$('#ag-health').classList.toggle('hidden',!kat);$('#ag-stat').classList.toggle('hidden',kat);
   if(kat)return;
   if(AG.cat&&!CATS.expense.includes(AG.cat))AG.cat='';
 const cats=AG.cat?[AG.cat]:CATS.expense;
@@ -40,6 +40,7 @@ function renderAg(){
     return `<li class="border-b border-line last:border-0"><button data-bc="${r.c}" class="flex w-full items-center gap-3 rounded-xl py-3 text-left hover:bg-chip/60"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile bg-chip text-muted-soft">${ic(CI[r.c]||'wallet',18)}</span><div class="min-w-0 flex-1"><div class="flex items-baseline justify-between gap-3"><div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><p class="text-body font-medium">${r.c}</p>${bd}</div>${r.b?`<span class="num shrink-0 text-caption ${o?'font-semibold text-danger':'text-muted'}">${p}%</span>`:'<span class="shrink-0 text-caption text-muted">Belum diatur</span>'}</div>${r.b?`<div class="mt-2 h-1.5 rounded-full bg-track"><div class="grow-x h-full rounded-full ${o?'bg-danger':'bg-ink'}" style="width:${p}%"></div></div><div class="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-caption"><span class="num text-muted">${rp(r.s)} dari ${rp(r.b)}</span><span class="num ${o?'font-semibold text-danger':'text-muted'}">${o?'Melebihi '+rp(r.s-r.b):'Sisa '+rp(r.b-r.s)}</span></div>`:`<p class="mt-1 text-micro text-muted">${r.s?'Terpakai '+rp(r.s)+' tanpa anggaran':'Ketuk untuk mengatur anggaran'}</p>`}</div></button></li>`}).join('');
   $('#anote').textContent=S.wallets.some(w=>w.sh===false)?'Wallet yang tidak ditampilkan di Total saldo tidak dihitung di anggaran.':'';
   $('#aextra').textContent=extra&&tb?`Pengeluaran tanpa anggaran: ${rp(extra)}`:'';
+  HEALTH.renderCard(S.tx.filter(cnt),$('#ag-health'),m);
 }
 function editBudget(c,btn){
   const m=agm(),k=bkey(m,c),cur=BG[k]||0;

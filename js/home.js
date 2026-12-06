@@ -95,7 +95,7 @@ function renderDash(){renderNotif();
   $('#dleg').innerHTML=cs.length?cs.map(([n,v],i)=>`<li class="flex h-[30px] items-center justify-between text-body"><span class="flex items-center gap-3 text-muted"><i class="h-2 w-2 rounded-full" style="background:${SER[i]}"></i>${n}</span><span class="flex items-baseline gap-3"><span class="num text-caption text-muted">${Math.round(v/ct*100)}%</span><span class="num font-medium">${rp(v)}</span></span></li>`).join(''):'<li class="py-2 text-body text-muted">Belum ada pengeluaran bulan ini.</li>';
   const bd=CATS.expense.map(c=>[BG[bkey(a,c)]||0,bc[c]||0]),tb=bd.reduce((t,x)=>t+x[0],0),ts=bd.filter(x=>x[0]).reduce((t,x)=>t+x[1],0);
   $('#dbud').innerHTML=tb?`<div class="flex justify-between text-caption"><span class="text-muted">Anggaran bulanan</span><a href="#anggaran" class="num font-medium">Rp ${cmp(ts)} / Rp ${cmp(tb)}</a></div><div class="mt-3 h-1.5 rounded-full bg-track"><div class="grow-x h-full rounded-full ${ts>tb?'bg-danger':'bg-ink'}" style="width:${Math.min(100,ts/tb*100)}%"></div></div>`:'<a href="#anggaran" class="text-caption font-medium">Atur anggaran bulanan \u2192</a>';
-  renderCond(a,b,tb,ts,cs,all);renderGoalCard();
+  renderCond(a,b,tb,ts,cs,all);HEALTH.renderCard(all);renderGoalCard();
 }
 const hr=new Date().getHours();
 $('#greet').textContent=['Halo','Hai','Hei'][Math.floor(Date.now()/864e5)%3];

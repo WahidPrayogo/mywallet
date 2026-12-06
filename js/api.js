@@ -16,16 +16,16 @@ async function ensureSeed(){
 }
 async function all(q){let out=[],f=0;for(;;){const r=ck(await q().range(f,f+999));out=out.concat(r);if(r.length<1000)return out;f+=1000}}
 async function loadAll(){
-  const [gr,ct,ws,gl,gi,bu,tx]=await Promise.all([
-    all(()=>db.from('category_groups').select('id,kind,sort_order')),all(()=>db.from('categories').select('id,name,group_id,sort_order,is_archived,icon')),
+  const [gr,ct,ws,gl,gi,bu,tx,pr]=await Promise.all([
+    all(()=>db.from('category_groups').select('id,kind,sort_order')),all(()=>db.from('categories').select('*')),
     all(()=>db.from('wallets').select('*').order('sort_order').order('created_at')),all(()=>db.from('goals').select('*').order('created_at')),
     all(()=>db.from('goal_items').select('*').order('sort_order').order('created_at')),all(()=>db.from('budgets').select('*')),
-    all(()=>db.from('transactions').select('*').order('tx_date',{ascending:false}).order('created_at',{ascending:false}))]);
+    all(()=>db.from('transactions').select('*').order('tx_date',{ascending:false}).order('created_at',{ascending:false})),db.from('profiles').select('*').maybeSingle()]);
   const kind=Object.fromEntries(gr.map(x=>[x.id,x.kind]));
   ct.forEach(c=>{CID[(kind[c.group_id]=='income'?'income':'expense')+'|'+c.name]=c.id;CNAME[c.id]=c.name});
   const go=Object.fromEntries(gr.map(x=>[x.id,x.sort_order]));gr.forEach(x=>{KID[x.kind]=x.id});
-  CATS.income.length=0;CATS.expense.length=0;CH.clear();
-  ct.slice().sort((a,b)=>(go[a.group_id]-go[b.group_id])||(a.sort_order-b.sort_order)||a.name.localeCompare(b.name)).forEach(c=>{const k=kind[c.group_id],ty=k=='income'?'income':'expense';if(!CATS[ty].includes(c.name))CATS[ty].push(c.name);if(ty=='expense')CK[c.name]=k;if(c.is_archived)CH.add(ty+'|'+c.name);if(okI(c.icon))CI[c.name]=c.icon});
+  CATS.income.length=0;CATS.expense.length=0;CH.clear();HEALTH.reset(pr&&pr.data&&pr.data.budget_model);
+  ct.slice().sort((a,b)=>(go[a.group_id]-go[b.group_id])||(a.sort_order-b.sort_order)||a.name.localeCompare(b.name)).forEach(c=>{const k=kind[c.group_id],ty=k=='income'?'income':'expense';if(!CATS[ty].includes(c.name))CATS[ty].push(c.name);if(ty=='expense')CK[c.name]=k;if(c.is_archived)CH.add(ty+'|'+c.name);if(ty=='expense'&&k=='expense'&&c.need_type)HEALTH.load(c.name,c.need_type);if(okI(c.icon))CI[c.name]=c.icon});
   S.wallets=ws.map(w=>({id:w.id,n:w.name,ty:w.type,ib:num(w.initial_balance),b:num(w.initial_balance),ar:!!w.is_archived,so:('sort_order' in w)?(w.sort_order||0):undefined,ic:okI(w.icon),nt:('note' in w)?(w.note||''):undefined,sh:('show_total' in w)?w.show_total!==false:undefined}));
   const W=Object.fromEntries(S.wallets.map(w=>[w.id,w]));
   tx.forEach(r=>{const a=num(r.amount);if(r.type=='income')W[r.wallet_id].b+=a;else{W[r.wallet_id].b-=a;if(r.type=='transfer'&&r.to_wallet_id)W[r.to_wallet_id].b+=a}});
@@ -47,12 +47,14 @@ const API={
   goalDel:id=>run(()=>db.from('goals').delete().eq('id',id)),
   item:(g,i)=>run(()=>db.from('goal_items').upsert({id:i.id,goal_id:g.id,name:i.n,estimate_min:i.min,estimate_max:i.max,sort_order:g.items.indexOf(i)})),
   itemDel:id=>run(()=>db.from('goal_items').delete().eq('id',id)),
-  catAdd:(t,name,kind,icon)=>{const id=crypto.randomUUID();CID[t+'|'+name]=id;CNAME[id]=name;return run(()=>db.from('categories').insert({id,group_id:KID[kind]||KID.expense,name,icon:okI(icon)||null,sort_order:200+CATS[t].length}))},
+  catAdd:(t,name,kind,icon,nt)=>{const id=crypto.randomUUID();CID[t+'|'+name]=id;CNAME[id]=name;return run(()=>db.from('categories').insert({id,group_id:KID[kind]||KID.expense,name,icon:okI(icon)||null,...(nt?{need_type:nt}:{}),sort_order:200+CATS[t].length}))},
   catIcon:(t,n,icon)=>run(()=>db.from('categories').update({icon:okI(icon)||null}).eq('id',CID[t+'|'+n])),
   catDelete:(t,n,target)=>{const id=CID[t+'|'+n],tid=target?CID[t+'|'+target]:null;delete CID[t+'|'+n];delete CNAME[id];return run(async()=>{if(tid){const r=await db.from('transactions').update({category_id:tid}).eq('category_id',id);if(r.error)return r}return db.from('categories').delete().eq('id',id)})},
   walletDelete:id=>run(async()=>{const r=await db.from('transactions').delete().or('wallet_id.eq.'+id+',to_wallet_id.eq.'+id);if(r.error)return r;return db.from('wallets').delete().eq('id',id)}),
   catRename:(t,o,n)=>{const id=CID[t+'|'+o];CID[t+'|'+n]=id;delete CID[t+'|'+o];CNAME[id]=n;return run(()=>db.from('categories').update({name:n}).eq('id',id))},
   catHide:(t,n,hide)=>run(()=>db.from('categories').update({is_archived:!!hide}).eq('id',CID[t+'|'+n])),
+  catNeed:(t,n,v)=>run(()=>db.from('categories').update({need_type:v}).eq('id',CID[t+'|'+n])),
+  model:k=>run(()=>db.from('profiles').upsert({user_id:UID,budget_model:k})),
   budget:(m,c,a)=>{const cid=CID['expense|'+c],mo=ymd2(m);return run(()=>a>0?db.from('budgets').upsert({user_id:UID,category_id:cid,month:mo,amount:a},{onConflict:'user_id,category_id,month'}):db.from('budgets').delete().eq('category_id',cid).eq('month',mo))}
 };
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
