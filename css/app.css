@@ -47,3 +47,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .nd{background:#FBEDEB;color:#B4443C}
 .nw .nt,.nd .nt{background:rgba(255,255,255,.7)}
 .nw .ns,.nd .ns{color:inherit;opacity:.9}
+/* Tempel di akhir css/app.css: karakter di dasar kartu (Kondisi bulan ini, Kesehatan keuangan) */
+.card.has-coach{padding-bottom:0;overflow:hidden}
+.coach{display:flex;align-items:flex-end;gap:12px;margin:16px -20px 0;padding:0 20px;border-top:1px solid #F0F1EC}
+.coach img{display:block;flex:none;height:132px;width:auto;margin-top:12px}
+.coach-b{position:relative;flex:1;min-width:0;align-self:center;margin:12px 0;padding:12px 16px;border-radius:20px;background:#F2F2EE;font-size:14px;line-height:20px}
+.coach-b::before{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right-color:#F2F2EE}
+.coach-b.bad{background:#FBEDEB}
+.coach-b.bad::before{border-right-color:#FBEDEB}
