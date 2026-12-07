@@ -8,7 +8,7 @@
     </div>
     <div id="bubble" class="mt-4 flex items-center gap-3 rounded-card p-3"><span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-surface"><img id="mimg" alt="" width="48" height="48" class="h-12 w-12 object-contain"></span><div class="relative min-w-0 flex-1 rounded-2xl bg-surface px-4 py-2.5"><span aria-hidden="true" class="absolute -left-1 top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 bg-surface"></span><p id="btag" class="text-micro font-semibold tracking-wide"></p><p id="btxt" class="text-body font-medium"></p></div></div>
     <label for="amt" class="mt-5 block text-caption font-medium text-muted">Nominal</label>
-    <div class="flex items-baseline gap-2"><span class="text-kpi text-muted-soft">Rp</span><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full bg-transparent text-display num outline-none placeholder:text-track" aria-describedby="err"></div>
+    <div class="flex items-baseline gap-2"><span class="text-kpi text-muted-soft">Rp</span><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" class="field w-full bg-transparent text-display num outline-none placeholder:text-track" aria-describedby="err"></div>
     <p id="err" class="min-h-4 text-caption text-danger" role="alert"></p>
     <p class="mt-2 text-caption font-medium text-muted" id="lw">Wallet</p>
     <select id="fw" class="field sel mt-2" aria-labelledby="lw"></select>
@@ -22,7 +22,7 @@
       <p id="ffeehint" class="mt-2 text-caption text-muted">Dicatat sebagai pengeluaran terpisah di kategori Langganan Aplikasi, diambil dari wallet asal.</p>
     </div>
     <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_160px]">
-      <input id="item" class="field" placeholder="Nama barang, mis. Bensin" aria-label="Nama barang" maxlength="60">
+      <input id="item" class="field" placeholder="Catatan" aria-label="Nama barang" maxlength="60">
       <input id="date" type="date" class="field" aria-label="Tanggal">
     </div>
     <button id="save" class="btn-dark mt-5 w-full">Simpan transaksi</button>

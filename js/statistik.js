@@ -32,9 +32,15 @@ function renderStats(){
       s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="${lf}" font-weight="${on?600:400}" fill="${on?'#1A262E':'#5F6A71'}">${bk[i][2]}</text>`;
       s+=`<rect data-bi="${i}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(bk[i][3])}: pemasukan ${rp(d.i)}, pengeluaran ${rp(d.o)}" x="${x0}" y="0" width="${step}" height="${H}" fill="transparent" style="cursor:pointer"/>`});
     ch.innerHTML=s+'</svg>';
-    const sd=data[sel],row=(c,l,v)=>`<li class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-muted"><i class="h-2 w-2 shrink-0 rounded-full" style="background:${c}"></i>${l}</span><span class="num font-semibold">${v}</span></li>`;
-    sdet.innerHTML=`<p class="text-caption font-medium">${esc(bk[sel][3])}</p><ul class="mt-2 space-y-1.5 text-body">${cf!='out'?row('#1A262E','Pemasukan',rp(sd.i)):''}${cf!='in'?row('#8E85C6','Pengeluaran',rp(sd.o)):''}${cf=='both'?`<li class="flex items-center justify-between gap-3 border-t border-white pt-1.5"><span class="text-muted">Selisih</span><span class="num font-semibold">${sgn(sd.i-sd.o)}</span></li>`:''}</ul>`;
-    if(ST.kf){ST.kf=false;const f=ch.querySelector(`[data-bi="${sel}"]`);if(f)f.focus()}
+    const sd=data[sel],
+  pf=v=>Math.abs(v).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%',
+  row=(c,l,v,p)=>`<li class="flex items-center justify-between gap-3"><span class="flex min-w-0 items-center gap-2 text-muted"><i class="h-2 w-2 shrink-0 rounded-full" style="background:${c}"></i><span class="min-w-0">${l}${p?`<span class="block text-micro">${p}</span>`:''}</span></span><span class="num font-semibold">${v}</span></li>`,
+  net=sd.i-sd.o,
+  // mode "both": persentase terhadap pemasukan; mode tunggal: porsi terhadap total periode
+  pOut=cf=='both'?(sd.i?pf(sd.o/sd.i*100)+' dari pemasukan':''):(out?pf(sd.o/out*100)+' dari total periode':''),
+  pIn=cf=='in'&&inc?pf(sd.i/inc*100)+' dari total periode':'',
+  pNet=sd.i?(net<0?'Melebihi pemasukan ':'')+pf(net/sd.i*100)+' dari pemasukan':'';
+sdet.innerHTML=`<p class="text-caption font-medium">${esc(bk[sel][3])}</p>${cf=='both'&&(sd.i||sd.o)?`<div class="mt-2 flex h-2.5 gap-1" role="img" aria-label="Pengeluaran ${sd.i?pf(sd.o/sd.i*100)+' dari pemasukan':'tanpa pemasukan'}">${sd.i?`<span style="flex:${sd.i};background:#1A262E;border-radius:3px"></span>`:''}${sd.o?`<span style="flex:${sd.o};background:#8E85C6;border-radius:3px"></span>`:''}</div>`:''}<ul class="mt-2 space-y-1.5 text-body">${cf!='out'?row('#1A262E','Pemasukan',rp(sd.i),pIn):''}${cf!='in'?row('#8E85C6','Pengeluaran',rp(sd.o),pOut):''}${cf=='both'?`<li class="flex items-center justify-between gap-3 border-t border-white pt-1.5"><span class="text-muted">Selisih${pNet?`<span class="block text-micro">${pNet}</span>`:''}</span><span class="num font-semibold${net<0?' text-danger':''}">${sgn(net)}</span></li>`:''}</ul>`;    if(ST.kf){ST.kf=false;const f=ch.querySelector(`[data-bi="${sel}"]`);if(f)f.focus()}
   }
   const ex=all.filter(x=>x.t=='expense'&&x.d>=a&&x.d<=b),bc={};ex.forEach(x=>bc[x.c]=(bc[x.c]||0)+x.a);
   const byKind=ST.by!='cat';document.querySelectorAll('[data-sb]').forEach(b=>b.setAttribute('aria-selected',b.dataset.sb==(byKind?'kind':'cat')));

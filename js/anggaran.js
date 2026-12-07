@@ -2,7 +2,7 @@
 function renderAgStat(){
   const base=agm(),kat=AG.tab!='stat';
   document.querySelectorAll('[data-agt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.agt==AG.tab));
-  $('#ag-kat').classList.toggle('hidden',!kat);$('#ag-stat').classList.toggle('hidden',kat);
+  $('#ag-kat').classList.toggle('hidden',!kat);$('#ag-health').classList.toggle('hidden',!kat);$('#ag-stat').classList.toggle('hidden',kat);
   if(kat)return;
   if(AG.cat&&!CATS.expense.includes(AG.cat))AG.cat='';
 const cats=AG.cat?[AG.cat]:CATS.expense;
@@ -24,6 +24,9 @@ $('#ascat').innerHTML='<option value="">Semua kategori</option>'+CATS.expense.ma
     :`<li class="border-b border-line py-3 last:border-0"><div class="flex items-baseline justify-between gap-3"><p class="text-body font-medium">${mn}</p><span class="text-caption text-muted">Belum diatur</span></div></li>`}).join('');
   const ms=rows.filter(r=>r.tb>0),sb=ms.reduce((a,r)=>a+r.tb,0),ss=ms.reduce((a,r)=>a+r.ts,0),ov=ms.filter(r=>r.o).length;
   $('#as-sum').textContent=`Total anggaran ${rp(sb)}, terpakai ${rp(ss)} (${Math.round(ss/sb*100)}%). ${ov} dari ${ms.length} bulan melebihi anggaran.`}
+/* Penanda per kategori: sama dengan ambang notifikasi Home (>50% kuning, >90% merah, >100% terlampaui). */
+const agBadge=q=>{const b=q>1?['Melebihi','bg-[#FBEDEB] text-danger']:q>.9?['Hampir habis','bg-[#FBEDEB] text-danger']:q>.5?['Lebih dari 50%','bg-warn-soft text-warn']:null;
+  return b?`<span class="inline-flex h-5 shrink-0 items-center rounded-full px-2 text-micro ${b[1]}">${b[0]}</span>`:''};
 function renderAg(){
   renderAgStat();
   const m=agm(),m2=new Date(m.getFullYear(),m.getMonth()+1,0),ex=S.tx.filter(x=>x.t=='expense'&&x.d>=m&&x.d<=m2&&cnt(x)),sp={};ex.forEach(x=>sp[x.c]=(sp[x.c]||0)+x.a);
@@ -33,10 +36,11 @@ function renderAg(){
   $('#alabel').textContent=over?'Melebihi anggaran':'Sisa anggaran';$('#asisa').textContent=tb?rp(Math.abs(tb-ts)):'Rp 0';
   $('#abar').style.width=Math.min(100,pc)+'%';
   $('#atext').textContent=tb?`Terpakai ${rp(ts)} dari ${rp(tb)} (${pc}%)`:'Belum ada anggaran bulan ini. Ketuk kategori untuk mengatur.';
-  $('#alist').innerHTML=rows.map(r=>{const o=r.b&&r.s>r.b,p=r.b?Math.min(100,Math.round(r.s/r.b*100)):0;
-    return `<li class="border-b border-line last:border-0"><button data-bc="${r.c}" class="flex w-full items-center gap-3 rounded-xl py-3 text-left hover:bg-chip/60"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile bg-chip text-muted-soft">${ic(CI[r.c]||'wallet',18)}</span><div class="min-w-0 flex-1"><div class="flex items-baseline justify-between gap-3"><p class="min-w-0 text-body font-medium">${r.c}</p>${r.b?`<span class="num shrink-0 text-caption ${o?'font-semibold text-danger':'text-muted'}">${p}%</span>`:'<span class="shrink-0 text-caption text-muted">Belum diatur</span>'}</div>${r.b?`<div class="mt-2 h-1.5 rounded-full bg-track"><div class="grow-x h-full rounded-full ${o?'bg-danger':'bg-ink'}" style="width:${p}%"></div></div><div class="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-caption"><span class="num text-muted">${rp(r.s)} dari ${rp(r.b)}</span><span class="num ${o?'font-semibold text-danger':'text-muted'}">${o?'Melebihi '+rp(r.s-r.b):'Sisa '+rp(r.b-r.s)}</span></div>`:`<p class="mt-1 text-micro text-muted">${r.s?'Terpakai '+rp(r.s)+' tanpa anggaran':'Ketuk untuk mengatur anggaran'}</p>`}</div></button></li>`}).join('');
+  $('#alist').innerHTML=rows.map(r=>{const o=r.b&&r.s>r.b,p=r.b?Math.min(100,Math.round(r.s/r.b*100)):0,bd=agBadge(r.b?r.s/r.b:0);
+    return `<li class="border-b border-line last:border-0"><button data-bc="${r.c}" class="flex w-full items-center gap-3 rounded-xl py-3 text-left hover:bg-chip/60"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile bg-chip text-muted-soft">${ic(CI[r.c]||'wallet',18)}</span><div class="min-w-0 flex-1"><div class="flex items-baseline justify-between gap-3"><div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><p class="text-body font-medium">${r.c}</p>${bd}</div>${r.b?`<span class="num shrink-0 text-caption ${o?'font-semibold text-danger':'text-muted'}">${p}%</span>`:'<span class="shrink-0 text-caption text-muted">Belum diatur</span>'}</div>${r.b?`<div class="mt-2 h-1.5 rounded-full bg-track"><div class="grow-x h-full rounded-full ${o?'bg-danger':'bg-ink'}" style="width:${p}%"></div></div><div class="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-caption"><span class="num text-muted">${rp(r.s)} dari ${rp(r.b)}</span><span class="num ${o?'font-semibold text-danger':'text-muted'}">${o?'Melebihi '+rp(r.s-r.b):'Sisa '+rp(r.b-r.s)}</span></div>`:`<p class="mt-1 text-micro text-muted">${r.s?'Terpakai '+rp(r.s)+' tanpa anggaran':'Ketuk untuk mengatur anggaran'}</p>`}</div></button></li>`}).join('');
   $('#anote').textContent=S.wallets.some(w=>w.sh===false)?'Wallet yang tidak ditampilkan di Total saldo tidak dihitung di anggaran.':'';
   $('#aextra').textContent=extra&&tb?`Pengeluaran tanpa anggaran: ${rp(extra)}`:'';
+  HEALTH.renderCard(S.tx.filter(cnt),$('#ag-health'),m);
 }
 function editBudget(c,btn){
   const m=agm(),k=bkey(m,c),cur=BG[k]||0;

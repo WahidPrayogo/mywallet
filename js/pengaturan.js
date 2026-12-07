@@ -17,15 +17,15 @@ function renameCat(t,o,n){
   S.tx.forEach(x=>{if(x.t==t&&x.c==o)x.c=n});
   if(t=='expense')Object.keys(BG).forEach(k=>{const i=k.indexOf('|');if(k.slice(i+1)==o){BG[k.slice(0,i+1)+n]=BG[k];delete BG[k]}});
   if(F.t==t&&F.c==o)F.c=n;
-  persist('catRename',t,o,n);
+  persist('catRename',t,o,n);if(t=='expense')HEALTH.rename(o,n);
 }
 function catAddForm(btn){
   const t=CT;
   openG({title:'Tambah kategori '+(t=='income'?'pemasukan':'pengeluaran'),ok:'Simpan kategori',
-    fields:[{k:'n',l:'Nama kategori',t:'text',v:'',ph:'Mis. Kopi'},{k:'i',l:'Ikon',t:'icons',v:'wallet'}].concat(t=='expense'?[{k:'k',l:'Jenis pengeluaran',t:'chips',opts:[['expense','Pengeluaran'],['bill','Tagihan'],['debt','Hutang'],['saving','Tabungan'],['investment','Investasi']],v:'expense'}]:[]),
+    fields:[{k:'n',l:'Nama kategori',t:'text',v:'',ph:'Mis. Kopi'},{k:'i',l:'Ikon',t:'icons',v:'wallet'}].concat(t=='expense'?[{k:'k',l:'Jenis pengeluaran',t:'chips',opts:[['expense','Pengeluaran'],['bill','Tagihan'],['debt','Hutang'],['saving','Tabungan'],['investment','Investasi']],v:'expense'},{k:'w',l:'Kelompok (untuk jenis Pengeluaran)',t:'chips',opts:[['need','Kebutuhan'],['want','Keinginan']],v:'need'}]:[]),
     save:v=>{const n=v.n;if(!n)return 'Isi nama kategori.';const dup=CATS[t].find(x=>x.toLowerCase()==n.toLowerCase());
       if(dup)return CH.has(t+'|'+dup)?'Kategori ini sudah ada tetapi disembunyikan. Tampilkan kembali dari daftar.':'Nama kategori sudah dipakai.';
-      const k=t=='income'?'income':(v.k||'expense');CATS[t].push(n);if(t=='expense')CK[n]=k;CI[n]=v.i||'wallet';persist('catAdd',t,n,k,CI[n]);renderCats();toast('Kategori ditambahkan')}},btn);
+      const k=t=='income'?'income':(v.k||'expense');CATS[t].push(n);if(t=='expense')CK[n]=k;if(t=='expense'&&k=='expense')HEALTH.setNT(n,v.w||'need',1);CI[n]=v.i||'wallet';persist('catAdd',t,n,k,CI[n],t=='expense'&&k=='expense'?HEALTH.ntype(n):null);renderCats();toast('Kategori ditambahkan')}},btn);
 }
 function catDeleteForm(t,n,btn){
   const u=S.tx.filter(x=>x.t==t&&x.c==n).length,to=vis(t).filter(c=>c!=n);
@@ -39,15 +39,15 @@ function catDeleteForm(t,n,btn){
 function deleteCat(t,n,target){
   if(target)S.tx.forEach(x=>{if(x.t==t&&x.c==n)x.c=target});
   if(t=='expense'){Object.keys(BG).forEach(k=>{const i=k.indexOf('|');if(k.slice(i+1)==n)delete BG[k]});delete CK[n]}
-  CATS[t].splice(CATS[t].indexOf(n),1);CH.delete(t+'|'+n);
+  CATS[t].splice(CATS[t].indexOf(n),1);CH.delete(t+'|'+n);if(t=='expense')HEALTH.drop(n);
   if(F.t==t&&F.c==n)F.c=vis(t)[0]||CATS[t][0];
   persist('catDelete',t,n,target);
 }
 function catEditForm(t,n,btn){
   const h=CH.has(t+'|'+n),sys=SYS(n);
   openG({title:'Ubah kategori',sub:sys?'Kategori sistem dipakai untuk setoran target, jadi nama dan statusnya tidak bisa diubah.':n,ok:sys?'Tutup':'Simpan nama',noArm:true,del:sys?null:(h?'Tampilkan kembali':'Sembunyikan kategori'),del2:sys?null:'Hapus kategori',remove2:()=>catDeleteForm(t,n,btn),
-    fields:sys?[]:[{k:'n',l:'Nama kategori',t:'text',v:n},{k:'i',l:'Ikon',t:'icons',v:CI[n]||'wallet'}],
-    save:v=>{if(sys)return;const nn=v.n;if(!nn)return 'Isi nama kategori.';if(nn!=n&&CATS[t].some(x=>x!=n&&x.toLowerCase()==nn.toLowerCase()))return 'Nama kategori sudah dipakai.';const i0=CI[n]||'wallet';if(nn!=n)renameCat(t,n,nn);if(v.i&&v.i!=i0){CI[nn]=v.i;persist('catIcon',t,nn,v.i)}renderCats();if(nn!=n||(v.i&&v.i!=i0))toast('Kategori diperbarui')},
+    fields:sys?[]:[{k:'n',l:'Nama kategori',t:'text',v:n},{k:'i',l:'Ikon',t:'icons',v:CI[n]||'wallet'}].concat(t=='expense'&&(CK[n]||'expense')=='expense'?[{k:'w',l:'Kelompok',t:'chips',opts:[['need','Kebutuhan'],['want','Keinginan']],v:HEALTH.ntype(n)}]:[]),
+    save:v=>{if(sys)return;const nn=v.n;if(!nn)return 'Isi nama kategori.';if(nn!=n&&CATS[t].some(x=>x!=n&&x.toLowerCase()==nn.toLowerCase()))return 'Nama kategori sudah dipakai.';const i0=CI[n]||'wallet';if(nn!=n)renameCat(t,n,nn);if(v.w)HEALTH.setNT(nn,v.w);if(v.i&&v.i!=i0){CI[nn]=v.i;persist('catIcon',t,nn,v.i)}renderCats();if(nn!=n||(v.i&&v.i!=i0))toast('Kategori diperbarui')},
     remove:()=>{if(!h&&vis(t).length<=1){toast('Minimal harus ada satu kategori yang terlihat');return}
       if(h)CH.delete(t+'|'+n);else CH.add(t+'|'+n);persist('catHide',t,n,!h);renderCats();toast(h?'Kategori ditampilkan kembali':'Kategori disembunyikan')}},btn);
 }
@@ -152,7 +152,7 @@ async function handleFile(f){
   $('#imp-file').value='';renderPg();
 }
 function renderPg(){
-  renderCats();$('#pgcount').textContent='Data saat ini: '+S.wallets.length+' wallet, '+S.tx.length+' transaksi, '+GL.length+' target';
+  renderCats();HEALTH.renderSettings();$('#pgcount').textContent='Data saat ini: '+S.wallets.length+' wallet, '+S.tx.length+' transaksi, '+GL.length+' target';
   const b=$('#impbox'),D=PG.D;if(!D){b.innerHTML='';return}
   const ds=D.transactions.map(t=>t.date).sort(),li=(n,l)=>n?`<li>${n} ${l}</li>`:'';
   b.innerHTML=`<div class="rounded-xl bg-chip p-4"><p class="break-all text-body font-semibold">${esc(PG.name)} <span class="text-caption font-normal text-muted">(${D.src})</span></p><ul class="mt-2 list-inside list-disc text-body text-muted">${li(D.transactions.length,'transaksi'+(ds.length?' ('+ds[0]+' s.d. '+ds[ds.length-1]+')':''))}${li(D.wallets.length,'wallet')}${li(D.categories.length,'kategori')}${li(D.goals.length,'target')}${li(D.budgets.length,'anggaran')}</ul>${D.warn.length?`<p class="mt-3 text-caption font-semibold text-danger">Perhatian</p><ul class="list-inside list-disc text-caption text-muted">${D.warn.slice(0,5).map(w=>'<li>'+esc(w)+'</li>').join('')}${D.warn.length>5?'<li>dan '+(D.warn.length-5)+' lainnya</li>':''}</ul>`:''}</div>

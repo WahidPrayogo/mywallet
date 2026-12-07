@@ -20,10 +20,32 @@
   </header>
   <div class="mx-5 mt-5 space-y-5 md:mx-0 lg:grid lg:grid-cols-[340px_1fr] lg:items-start lg:gap-5 lg:space-y-0">
     <section class="card" aria-labelledby="h-f">
-      <div class="mb-5"><label for="tq" class="sr-only">Cari transaksi</label><div class="flex items-center gap-3 rounded-xl bg-chip pl-4 pr-1 text-muted"><svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="Cari transaksi" class="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"><button id="tqx" type="button" class="hidden h-11 w-11 shrink-0 place-items-center rounded-full text-muted" aria-label="Hapus pencarian"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
-      <div id="tcat" class="mb-5 hidden"></div>
-      <h2 class="text-title">Wallet</h2>
+  <div class="flex items-center gap-2 lg:block">
+    <div class="min-w-0 flex-1">
+      <label for="tq" class="sr-only">Cari transaksi</label>
+      <div class="flex items-center gap-3 rounded-xl bg-chip pl-4 pr-1 text-muted"><svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="Cari transaksi" class="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"><button id="tqx" type="button" class="hidden h-11 w-11 shrink-0 place-items-center rounded-full text-muted" aria-label="Hapus pencarian"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    </div>
+    <button id="tfopen" type="button" class="relative inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-chip px-4 text-body font-medium lg:hidden" aria-haspopup="dialog" aria-controls="fsheet">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter
+      <span id="tfbadge" class="hidden h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-micro text-white"></span>
+    </button>
+  </div>
+
+  <div id="tcat" class="mt-5 hidden"></div>
+
+  <!-- Sheet: mobile/tablet = bottom sheet, lg = inline -->
+  <div id="fsheet" class="fixed inset-0 z-40 hidden lg:static lg:z-auto lg:block" aria-labelledby="ftitle">
+    <div data-fclose class="absolute inset-0 bg-ink/50 lg:hidden"></div>
+    <div class="absolute inset-x-0 bottom-0 flex max-h-[90dvh] flex-col overflow-y-auto rounded-t-hero bg-surface px-6 pb-[calc(20px+env(safe-area-inset-bottom))] pt-3 lg:static lg:mt-5 lg:max-h-none lg:overflow-visible lg:rounded-none lg:p-0">
+      <div class="mx-auto h-1 w-10 shrink-0 rounded-full bg-track lg:hidden"></div>
+      <div class="flex items-center justify-between pb-1 pt-3 lg:hidden">
+        <h2 id="ftitle" class="text-title">Filter</h2>
+        <button type="button" id="tfreset" class="h-11 px-2 text-body font-medium text-iris-deep">Atur ulang</button>
+      </div>
+
+      <h2 class="mt-4 text-title lg:mt-0">Wallet</h2>
       <label for="tfws" class="sr-only">Pilih wallet</label><select id="tfws" class="field sel mt-3"></select>
+
       <h2 id="h-f" class="mt-6 border-t border-line pt-5 text-title">Rentang tanggal</h2>
       <p class="mt-1 text-caption text-muted">Pilih tanggal sendiri untuk rentang kustom.</p>
       <div class="mt-4 grid grid-cols-2 gap-3">
@@ -31,10 +53,16 @@
         <div><label for="dto" class="text-caption font-medium text-muted">Sampai</label><input id="dto" type="date" class="field mt-1"></div>
       </div>
       <p id="derr" class="mt-1 min-h-4 text-caption text-danger" role="alert"></p>
+
+      <h2 class="mt-4 text-title">Jenis</h2>
       <div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Jenis transaksi">
-        <button role="tab" aria-selected="true" data-rt="all">Semua</button><button role="tab" aria-selected="false" data-rt="expense">Keluar</button><button role="tab" aria-selected="false" data-rt="income">Masuk</button><button role="tab" aria-selected="false" data-rt="transfer">Transfer</button>
+        <button role="tab" aria-selected="true" data-rt="all">Semua</button><button role="tab" aria-selected="false" data-rt="expense">Pengeluaran</button><button role="tab" aria-selected="false" data-rt="income">Pemasukan</button><button role="tab" aria-selected="false" data-rt="transfer">Transfer</button>
       </div>
-    </section>
+
+      <button type="button" data-fclose class="btn-accent mt-6 w-full lg:hidden">Lihat hasil</button>
+    </div>
+  </div>
+</section>
     <div id="tlist" class="space-y-5"></div>
   </div>
 </div>
