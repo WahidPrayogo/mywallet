@@ -49,6 +49,9 @@ const HEALTH=(()=>{
   };
   const TONE={good:'text-success',warn:'text-ink',bad:'text-danger'};
 
+  /* Baris karakter di dasar kartu (gaya .coach di css/app.css). */
+  const coach=(txt,tone)=>`<div class="coach"><img src="img/full-calc.webp" alt="" width="134" height="300" decoding="async"><p class="coach-b${tone=='bad'?' bad':''} ${TONE[tone]||''}" role="status">${txt}</p></div>`;
+
   const row=(c,l,v,inc,tg,sv)=>{
     const p=v/inc*100,ok=sv?p>=tg:p<=tg;
     return `<li class="flex min-h-[44px] items-center justify-between gap-3 border-b border-line py-2 last:border-0"><span class="flex min-w-0 items-center gap-3"><i class="h-2 w-2 shrink-0 rounded-full" style="background:${c}"></i><span class="min-w-0"><span class="block text-body">${l}</span><span class="block text-micro text-muted num">${rp(v)}</span></span></span><span class="shrink-0 text-right"><span class="block text-body font-medium num">${pc(p)} <span class="text-caption font-normal text-muted">/ ${tg}%</span></span><span class="block text-micro ${ok?'text-success':'text-danger'}">${sv?(ok?'Tercapai':'Di bawah target'):(ok?'Sesuai':'Di atas target')}</span></span></li>`;
@@ -57,10 +60,11 @@ const HEALTH=(()=>{
   /* Kartu di Home (#hcard). all = transaksi yang dihitung (S.tx.filter(cnt)). */
   const renderCard=(all,el,m)=>{
     el=el||$('#hcard');if(!el)return;
+    el.classList.add('has-coach');
     const d=calc(all,m),M=MODELS[model()],hid='h-'+el.id;
     const head=`<div class="flex items-start justify-between gap-3"><div><h2 id="${hid}" class="text-title">Kesehatan keuangan</h2><p class="text-caption text-muted">Model ${M.l}${m?' \u00b7 '+dl(m,{month:'long',year:'numeric'}):''}</p></div><a href="#pengaturan" class="shrink-0 text-caption font-medium">Panduan \u2192</a></div>`;
     if(!d.inc){
-      el.innerHTML=head+'<p class="mt-4 text-body text-muted">Belum ada pemasukan di bulan ini. Catat pemasukan dulu agar porsi kebutuhan, keinginan, dan tabungan bisa dihitung.</p>';
+      el.innerHTML=head+'<p class="mt-4 text-body text-muted">Belum ada pemasukan di bulan ini. Catat pemasukan dulu agar porsi kebutuhan, keinginan, dan tabungan bisa dihitung.</p>'+coach('Catat pemasukan dulu ya, nanti aku hitungkan porsinya.','good');
       el.hidden=false;return;
     }
     const rest=Math.max(d.inc-d.nd-d.wt-d.sv,0),ms=msg(d,M);
@@ -70,7 +74,7 @@ const HEALTH=(()=>{
       +(rest>0?`<p class="mt-2 text-micro text-muted">Sisa belum dialokasikan: ${pc(rest/d.inc*100)} dari pemasukan</p>`:'')
       +`<ul class="mt-3">${row(SER[0],'Kebutuhan',d.nd,d.inc,M.n,false)}${row(SER[1],'Keinginan',d.wt,d.inc,M.w,false)}${row(SER[4],'Tabungan & investasi',d.sv,d.inc,M.s,true)}</ul>`
       +(d.db>0?`<p class="mt-3 text-caption text-muted">Cicilan: <span class="num font-medium ${d.db/d.inc*100>DEBT_MAX?'text-danger':'text-ink'}">${pc(d.db/d.inc*100)}</span> dari pemasukan (batas sehat ${DEBT_MAX}%)</p>`:'')
-      +`<p class="mt-4 rounded-xl bg-chip px-4 py-3 text-caption ${TONE[ms[0]]}" role="status">${ms[1]}</p>`;
+      +coach(ms[1],ms[0]);
     el.hidden=false;
   };
 
