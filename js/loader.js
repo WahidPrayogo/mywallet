@@ -2,7 +2,7 @@
    Perbaikan: script mulai diunduh paralel sejak awal (preload), bersamaan dengan fetch HTML.
    Eksekusi script tetap berurutan (async=false) dan baru jalan setelah HTML terpasang. */
 (function(){
-  var VER='8'; // naikkan tiap deploy
+  var VER='9'; // naikkan tiap deploy
   var AUTH='views/auth.html';
   var VIEWS=["views/home.html","views/transaksi.html","views/pengaturan.html","views/anggaran.html","views/target-detail.html","views/target.html","views/statistik.html","views/wallet.html","views/wallet-detail.html","views/detail-transaksi.html"];
   var OVERLAYS=["overlays/form-transaksi.html","overlays/urutan-wallet.html","overlays/picker.html","overlays/form-generik.html","overlays/form-wallet.html","overlays/konfirmasi.html","overlays/toast.html"];
