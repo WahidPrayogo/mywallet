@@ -2,10 +2,10 @@
    Perbaikan: script mulai diunduh paralel sejak awal (preload), bersamaan dengan fetch HTML.
    Eksekusi script tetap berurutan (async=false) dan baru jalan setelah HTML terpasang. */
 (function(){
-  var VER='9'; // naikkan tiap deploy
+  var VER='10'; // naikkan tiap deploy
   var AUTH='views/auth.html';
   var VIEWS=["views/home.html","views/transaksi.html","views/pengaturan.html","views/anggaran.html","views/target-detail.html","views/target.html","views/statistik.html","views/wallet.html","views/wallet-detail.html","views/detail-transaksi.html"];
-  var OVERLAYS=["overlays/form-transaksi.html","overlays/urutan-wallet.html","overlays/picker.html","overlays/form-generik.html","overlays/form-wallet.html","overlays/konfirmasi.html","overlays/toast.html"];
+  var OVERLAYS=["overlays/form-transaksi.html","overlays/urutan-wallet.html","overlays/aksi-wallet.html","overlays/picker.html","overlays/form-generik.html","overlays/form-wallet.html","overlays/konfirmasi.html","overlays/toast.html"];
   var SCRIPTS=["js/mascot.js","js/core.js","js/api.js","js/health.js","js/goal-sheet.js","js/transaksi.js","js/statistik.js","js/anggaran.js","js/target.js","js/target-detail.js","js/pengaturan.js","js/wallet.js","js/picker.js","js/detail.js","js/form.js","js/router.js","js/home.js","js/auth.js","js/overlays.js","js/main.js"];
 
   var url=function(u){return u+'?v='+VER};
