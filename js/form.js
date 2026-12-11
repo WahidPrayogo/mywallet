@@ -15,13 +15,14 @@ function renderForm(){
   document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-selected',b.dataset.f==F.t));
   renderBubble()
 }
+const MASC={worry:'img/worry-face.webp',calm:'img/calm-face.webp',smile:'img/smile-face.webp',angry:'img/angry-face.webp'};
 function renderBubble(){
-  const t=F.t,ed=!!EDIT,k={expense:['PENGELUARAN','text-danger','bg-[#FBEDEB]','worry','Jangan boros-boros ya...'],income:['PEMASUKAN','text-success','bg-accent-tint','happy','Horeee caiir!'],transfer:['TRANSFER','text-info','bg-info-soft','questioned',''],}[t],dn=(S.wallets.find(w=>w.id==F.tw)||{}).n;
+  const t=F.t,ed=!!EDIT,k={expense:['PENGELUARAN','text-danger','bg-[#FBEDEB]','worry','Jangan boros-boros ya...'],income:['PEMASUKAN','text-success','bg-accent-tint','calm','Horeee caiir!'],transfer:['TRANSFER','text-info','bg-info-soft','smile',''],}[t],dn=(S.wallets.find(w=>w.id==F.tw)||{}).n;
   $('#bubble').className='mt-4 flex items-center gap-3 rounded-card p-3 '+k[2];
   $('#btag').className='text-micro font-semibold tracking-wide '+k[1];
   $('#btag').textContent=(ed?'UBAH ':'')+k[0];
   $('#btxt').textContent=ed?'Cek lagi sebelum disimpan ya!':t=='transfer'?(dn?'Mau pindahin ke '+dn+' nih?':'Mau pindahin ke mana nih?'):k[4];
-  const m=$('#mimg'),src=MASCOT[ed?'alert':k[3]];
+  const m=$('#mimg'),src=MASC[ed?'angry':k[3]];
   if(m.getAttribute('src')!==src){m.src=src;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&m.animate)m.animate([{transform:'scale(.8)',opacity:.3},{transform:'scale(1)',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}
 }
 function onFormChange(e){const t=e.target;if(t.id=='fw'){F.w=t.value;renderForm()}else if(t.id=='fc')F.c=t.value;else if(t.id=='ftw'){F.tw=t.value;renderBubble()}}

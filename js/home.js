@@ -59,14 +59,14 @@ function renderCond(a,b,tb,ts,cs,all){
   $('#cond-day').textContent=tb?rp(over?0:Math.floor(left/days)):'\u2014';
   const bar=$('#cond-bar');bar.style.width=(tb?Math.min(100,ts/tb*100):0)+'%';bar.classList.toggle('bg-danger',over);bar.classList.toggle('bg-ink',!over);
   $('#cond-bartxt').textContent=!tb?'Atur anggaran agar batas harian terhitung.':over?`Melebihi anggaran ${rp(-left)} (${pct}%)`:`${pct}% terpakai \u00b7 ${days} hari lagi`;
-  const tot=cs.reduce((t,x)=>t+x[1],0),top=cs.find(x=>x[0]!='Lainnya'),share=top&&tot?Math.round(top[1]/tot*100):0;
-  const pa=new Date(today.getFullYear(),today.getMonth()-1,1),pe=new Date(pa.getFullYear(),pa.getMonth(),Math.min(today.getDate(),new Date(pa.getFullYear(),pa.getMonth()+1,0).getDate()));
-  const prev=sumR(all,'expense',pa,pe),cur=sumR(all,'expense',a,today),ch=prev>0?Math.round((cur-prev)/prev*100):null;
-  let msg='';
-  if(share>=50)msg=`${top[0]} ${share}% dari total pengeluaran bulan ini.`;
-  else if(ch!==null&&Math.abs(ch)>=10)msg=`Pengeluaranmu ${ch>0?'naik':'turun'} ${Math.abs(ch)}% dibanding periode yang sama bulan lalu.`;
-  else if(share)msg=`${top[0]} jadi pengeluaran terbesar bulan ini (${share}%).`;
-  $('#cond-insight').hidden=!msg;$('#cond-insight-t').textContent=msg;
+  const r=tb?ts/tb:0,per=over?0:Math.floor(left/days);
+  let hd,tx;
+  if(!tb){hd='Belum ada anggaran.';tx='Atur anggaran bulan ini supaya batas harian bisa dihitung.'}
+  else if(over){hd='Anggaran terlampaui.';tx=`Sudah lebih ${rp(-left)}. Tahan pengeluaran non-wajib sampai bulan depan.`}
+  else if(r>.9){hd='Hampir habis.';tx=`Sisa ${rp(left)} untuk ${days} hari. Jaga di bawah Rp ${cmp(per)} per hari.`}
+  else if(r>.5){hd='Sudah lewat separuh.';tx=`Jaga jajan di bawah Rp ${cmp(per)} per hari ya.`}
+  else{hd='Masih aman.';tx=`Jaga jajan di bawah Rp ${cmp(per)} per hari ya.`}
+  $('#cond-coach-t').innerHTML=`<b>${hd}</b> ${esc(tx)}`;
   el.hidden=false;
 }
 function renderGoalCard(){
