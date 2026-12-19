@@ -4,6 +4,7 @@ module.exports = {
     extend: {
       colors: {
         ink: { DEFAULT: '#1A262E', soft: '#2A363E', moss: '#2A3A36' },
+        lavender: { DEFAULT: '#E9E7F5', track: '#D3CEE3' },
         warn: { DEFAULT: '#7A5600', soft: '#FFF3CD' },
         accent: { DEFAULT: '#D8F179', tint: '#F1F3E6' },
         canvas: '#F6F5F1',
