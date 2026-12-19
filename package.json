@@ -1,9 +1,18 @@
 {
   "private": true,
   "scripts": {
-    "build": "tailwindcss -i ./src/input.css -o ./css/tailwind.css --minify"
+    "build": "tailwindcss -i ./src/input.css -o ./css/tailwind.css --minify",
+    "www": "npm run build && node scripts/build-www.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0",
+    "@supabase/supabase-js": "2.45.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@fontsource/inter": "^5.1.0",
     "tailwindcss": "3.4.17"
   }
 }
