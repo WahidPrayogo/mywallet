@@ -50,4 +50,10 @@ $('#auth-go').addEventListener('click',authGo);
 $('#auth-switch').addEventListener('click',()=>authMode(!signup));
 $('#auth-pass').addEventListener('keydown',e=>{if(e.key=='Enter')authGo()});
 $('#logout').addEventListener('click',()=>{try{localStorage.removeItem(LOGIN_KEY)}catch(e){}db.auth.signOut()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&UID)expireIfOld()});
+let hiddenAt=0;
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(!UID)return;
+  if(await expireIfOld())return;
+  if(Date.now()-hiddenAt>30000){try{await Q;await loadAll();renderAll()}catch(e){console.error(e)}}
+});
