@@ -19,18 +19,34 @@
 
       <h2 class="mt-2 max-w-[58%] text-h1">Catat uang, tanpa ribet.</h2>
 
-      <!-- Ikon melayang -->
-      <div class="absolute right-5 flex gap-3" style="top:calc(max(env(safe-area-inset-top,0px),24px) + 8px)" aria-hidden="true">
-        <span class="auth-float grid h-11 w-11 place-items-center rounded-full bg-ink-soft text-white" style="animation-delay:-2s">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <!-- Orbit tipis di belakang karakter -->
+      <span class="pointer-events-none absolute -right-11 bottom-[7px] h-[190px] w-[190px] rounded-full border border-white/10" aria-hidden="true"></span>
+      <span class="pointer-events-none absolute -right-[89px] -bottom-[38px] h-[280px] w-[280px] rounded-full border border-white/5" aria-hidden="true"></span>
+
+      <!-- Simbol keuangan melayang -->
+      <div class="pointer-events-none absolute right-0 h-[210px] w-[230px]" style="top:calc(max(env(safe-area-inset-top,0px),24px) + 8px)" aria-hidden="true">
+        <span class="auth-float absolute grid h-11 w-11 place-items-center rounded-full bg-accent text-ink" style="top:0;right:20px;animation-delay:0s;animation-duration:5s">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>
         </span>
-        <span class="auth-float grid h-11 w-11 place-items-center rounded-full bg-ink-soft text-accent">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>
+        <span class="auth-float absolute grid h-10 w-10 place-items-center rounded-full bg-ink-soft text-white" style="top:10px;right:84px;animation-delay:-1.6s;animation-duration:6s">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>
+        </span>
+        <span class="auth-float absolute grid h-9 w-9 place-items-center rounded-full bg-ink-soft text-accent" style="top:70px;right:132px;animation-delay:-3.1s;animation-duration:5.5s">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        </span>
+        <span class="auth-float absolute grid h-10 w-10 place-items-center rounded-full bg-ink-soft text-white" style="top:122px;right:104px;animation-delay:-2.2s;animation-duration:6.5s">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+        </span>
+        <span class="auth-float absolute grid h-9 w-9 place-items-center rounded-full bg-ink-moss text-accent" style="top:170px;right:154px;animation-delay:-4s;animation-duration:5s">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+        </span>
+        <span class="auth-float absolute grid h-6 w-6 place-items-center rounded-full text-accent" style="top:44px;right:190px;animation-delay:-1s;animation-duration:4s">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
         </span>
       </div>
 
       <!-- Karakter berdiri di tepi kartu form -->
-      <img src="img/full-calc.webp" alt="" width="134" height="300" class="pointer-events-none absolute bottom-8 right-5 h-[140px] w-auto select-none" decoding="async">
+      <img src="img/calc.webp" alt="" width="134" height="300" class="pointer-events-none absolute bottom-8 right-5 h-[140px] w-auto select-none" decoding="async">
     </header>
 
     <!-- FORM (menimpa hero) -->
