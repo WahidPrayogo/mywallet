@@ -35,9 +35,41 @@ async function loadAll(){
   if(!S.wallets.some(w=>w.id==F.w&&!w.ar)){const f=S.wallets.find(w=>!w.ar)||S.wallets[0];F.w=f?f.id:null}
 }
 const renderAll=()=>{renderHero();renderList();route()};
-const fail=e=>{console.error(e);toast('Gagal menyimpan: '+(e&&e.message?e.message:'coba lagi'));loadAll().then(renderAll).catch(console.error)};
+/* Antrean simpan: coba ulang saat jaringan putus dan tampilkan status offline. */
+const isNet=e=>!navigator.onLine||/fetch|network|load failed|timeout/i.test((e&&(e.message||e.details))||'');
+let PEND=0,RET=0;
+const nb=document.createElement('div');
+nb.id='netbar';nb.setAttribute('role','status');
+nb.className='pointer-events-none fixed inset-x-0 top-[calc(8px+env(safe-area-inset-top))] z-[70] hidden justify-center px-5';
+document.body.appendChild(nb);
+const netUI=()=>{
+  const off=!navigator.onLine,show=off||RET>0;
+  nb.classList.toggle('hidden',!show);nb.classList.toggle('flex',show);
+  if(!show)return;
+  const t=off?(PEND?`Offline: ${PEND} perubahan belum tersimpan`:'Offline: perubahan tidak bisa disimpan'):`Mengirim ulang ${PEND} perubahan...`;
+  nb.innerHTML=`<span class="inline-flex h-9 items-center rounded-full px-4 text-caption font-medium shadow-lg ${off?'bg-warn-soft text-warn':'bg-ink text-white'}">${t}</span>`;
+};
+addEventListener('online',netUI);addEventListener('offline',netUI);netUI();
+const waitOnline=ms=>new Promise(ok=>{
+  if(navigator.onLine)return setTimeout(ok,ms);
+  const done=()=>{removeEventListener('online',done);clearTimeout(t);ok()},t=setTimeout(done,60000);
+  addEventListener('online',done);
+});
+const fail=e=>{console.error(e);toast(isNet(e)?'Gagal menyimpan karena tidak ada koneksi. Perubahan dibatalkan.':'Gagal menyimpan: '+(e&&e.message?e.message:'coba lagi'));loadAll().then(renderAll).catch(console.error)};
 let Q=Promise.resolve();
-const run=f=>{Q=Q.then(f).then(r=>{if(r&&r.error)fail(r.error)},fail);return Q};
+const attempt=async f=>{
+  let r,retried=false;
+  for(let i=0;i<6;i++){
+    try{r=await f()}catch(e){r={error:e}}
+    if(!(r&&r.error&&isNet(r.error))||i==5)break;
+    if(!retried){retried=true;RET++}
+    netUI();
+    await waitOnline(1000*2**i);
+  }
+  if(retried)RET--;
+  return r;
+};
+const run=f=>{PEND++;netUI();Q=Q.then(()=>attempt(f)).then(r=>{if(r&&r.error)fail(r.error)},fail).finally(()=>{PEND--;netUI()});return Q};
 const API={
   tx:x=>run(()=>db.from('transactions').upsert({id:x.id,type:x.t,tx_date:ymd2(x.d),amount:x.a,wallet_id:x.w,category_id:x.t=='transfer'?null:CID[x.t+'|'+x.c],to_wallet_id:x.t=='transfer'?x.tw:null,goal_id:x.g||null,item_name:x.i||null,external_id:x.ext||null})),
   txDel:id=>run(()=>db.from('transactions').delete().eq('id',id)),
