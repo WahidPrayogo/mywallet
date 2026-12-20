@@ -20,11 +20,17 @@ jobs:
       - run: npm run www
       - run: npx cap add android
       - run: npx capacitor-assets generate --android --iconBackgroundColor '#1A262E' --iconBackgroundColorDark '#1A262E'
-      - name: Perbaiki latar ikon
+      - name: Ikon HD
         run: |
-          sed -i 's#@mipmap/ic_launcher_background#@color/ic_launcher_background#g' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#1A262E</color>\n</resources>\n' > android/app/src/main/res/values/ic_launcher_background.xml
-          grep -rn "ic_launcher_background" android/app/src/main/res
+          if [ -f assets/icon-foreground.png ]; then
+            rm -f android/app/src/main/res/mipmap-*/ic_launcher_foreground.png
+            mkdir -p android/app/src/main/res/drawable-nodpi
+            cp assets/icon-foreground.png android/app/src/main/res/drawable-nodpi/ic_launcher_fg_hd.png
+            sed -i 's#@mipmap/ic_launcher_foreground#@drawable/ic_launcher_fg_hd#g' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+            grep -rn "ic_launcher_fg_hd" android/app/src/main/res
+          else
+            echo "assets/icon-foreground.png tidak ditemukan, langkah dilewati"
+          fi
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
