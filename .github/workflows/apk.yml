@@ -20,6 +20,11 @@ jobs:
       - run: npm run www
       - run: npx cap add android
       - run: npx capacitor-assets generate --android --iconBackgroundColor '#1A262E' --iconBackgroundColorDark '#1A262E'
+      - name: Perbaiki latar ikon
+        run: |
+          sed -i 's#@mipmap/ic_launcher_background#@color/ic_launcher_background#g' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#1A262E</color>\n</resources>\n' > android/app/src/main/res/values/ic_launcher_background.xml
+          grep -rn "ic_launcher_background" android/app/src/main/res
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
