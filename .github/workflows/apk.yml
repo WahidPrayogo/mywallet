@@ -19,6 +19,7 @@ jobs:
       - run: npm install
       - run: npm run www
       - run: npx cap add android
+      - run: npx capacitor-assets generate --android --iconBackgroundColor '#1A262E' --iconBackgroundColorDark '#1A262E'
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
