@@ -25,14 +25,14 @@ $('#ascat').innerHTML='<option value="">Semua kategori</option>'+CATS.expense.ma
   const ms=rows.filter(r=>r.tb>0),sb=ms.reduce((a,r)=>a+r.tb,0),ss=ms.reduce((a,r)=>a+r.ts,0),ov=ms.filter(r=>r.o).length;
   $('#as-sum').textContent=`Total anggaran ${rp(sb)}, terpakai ${rp(ss)} (${Math.round(ss/sb*100)}%). ${ov} dari ${ms.length} bulan melebihi anggaran.`}
 /* Penanda per kategori: sama dengan ambang notifikasi Home (>50% kuning, >90% merah, >100% terlampaui). */
-const agBadge=q=>{const b=q>1?['Melebihi','bg-[#FBEDEB] text-danger']:q>.9?['Hampir habis','bg-[#FBEDEB] text-danger']:q>.5?['Lebih dari 50%','bg-warn-soft text-warn']:null;
+const agBadge=q=>{const b=q>1?['Melebihi','bg-[#FBEDEB] text-danger']:q==1?['Anggaran Habis','bg-[#FBEDEB] text-danger']:q>.9?['Hampir habis','bg-[#FBEDEB] text-danger']:q>.5?['Lebih dari 50%','bg-warn-soft text-warn']:null;
   return b?`<span class="inline-flex h-5 shrink-0 items-center rounded-full px-2 text-micro ${b[1]}">${b[0]}</span>`:''};
 /* Jenis kategori: tabungan/investasi dari kind, tagihan/hutang dianggap kebutuhan, sisanya dari pilihan Kelompok. */
 const needLabel=n=>{const k=CK[n]||'expense';return k=='saving'||k=='investment'||n=='Tabungan'?'Tabungan & Investasi':k=='expense'&&HEALTH.ntype(n)=='want'?'Keinginan':'Kebutuhan'};
 /* Gaya tiap jenis: h = judul bagian, t = tile ikon. */
 const AGK=[['Kebutuhan','background:#1A262E;color:#FFFFFF','background:#1A262E;color:#FFFFFF'],['Keinginan','background:#E9E7F5;color:#5B52A0','background:#E9E7F5;color:#5B52A0'],['Tabungan & Investasi','background:#D8F179;color:#1A262E','background:#F1F3E6;color:#3F6B2A']];
 /* Progress bar berisi persentase: teks gelap di jalur, teks putih dipotong mengikuti isi agar selalu terbaca. */
-const agBar=(q,o)=>{const v=Math.round(q*100),w=Math.min(100,v),t='position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center';
+const agBar=(q,o)=>{const v=q<1?Math.min(99,Math.round(q*100)):Math.round(q*100),w=Math.min(100,v),t='position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center';
   return `<div class="num mt-2 rounded-full bg-track text-micro font-semibold" role="img" aria-label="Terpakai ${v}%" style="position:relative;height:18px;overflow:hidden"><span class="text-ink" aria-hidden="true" style="${t}">${v}%</span><span aria-hidden="true" style="${t};color:#FFFFFF;background:${o?'#B4443C':'#1A262E'};clip-path:inset(0 ${100-w}% 0 0 round 9999px)">${v}%</span></div>`};
 function renderAg(){
   renderAgStat();
