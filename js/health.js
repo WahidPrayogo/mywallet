@@ -81,7 +81,7 @@ const HEALTH=(()=>{
   const TONE={good:'text-success',warn:'text-ink',bad:'text-danger'};
 
   /* Baris karakter di dasar kartu (gaya .coach di css/app.css). */
-  const GANTI=8000; /* jeda ganti pesan (ms) */
+  const GANTI=6000; /* jeda ganti pesan (ms) */
   let tick=0;
   /* Pesan ditumpuk di satu sel: rata tengah vertikal, pudar dan naik halus saat berganti. */
   if(document.head){
