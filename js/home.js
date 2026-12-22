@@ -88,6 +88,9 @@ function renderCond(a,b,tb,ts,cs,all){
     }
     msg.push(r>.5?['Tips.','Sebelum beli, tanya: perlu sekarang atau bisa ditunda?']:['Tips.','Sisa yang aman bisa disisihkan ke target tabungan.']);
   }
+  /* Ekspresi karakter: sedih kalau anggaran terpakai di atas 90% */
+  const pose=el.querySelector('.coach img'),src=r>.9?'img/full-sad.webp':'img/full-thumbsup.webp';
+  if(pose.getAttribute('src')!==src)pose.setAttribute('src',src);
   el.hidden=false;
   rotateCoach(msg);
 }
