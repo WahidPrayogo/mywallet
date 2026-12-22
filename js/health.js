@@ -157,7 +157,7 @@ const HEALTH=(()=>{
     el=el||$('#hcard');if(!el)return;
     el.classList.add('has-coach');
     const d=calc(all,m),M=MODELS[model()],hid='h-'+el.id;
-    const head=`<div class="flex items-start justify-between gap-3"><div><h2 id="${hid}" class="text-title">Kesehatan keuangan</h2><p class="text-caption text-muted">Model ${M.l}${m?' \u00b7 '+dl(m,{month:'long',year:'numeric'}):''}</p></div><a href="#pengaturan" class="shrink-0 text-caption font-medium">Panduan \u2192</a></div>`;
+    const head=`<div class="flex items-start justify-between gap-3"><div><h2 id="${hid}" class="text-title">Kesehatan keuangan</h2><p class="text-caption text-muted">Model ${M.l}${m?' \u00b7 '+dl(m,{month:'long',year:'numeric'}):''}</p></div><a href="#pengaturan" aria-label="Buka panduan" title="Panduan" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></a></div>`;
     if(!d.inc){
       el.innerHTML=head+'<p class="mt-4 text-body text-muted">Belum ada pemasukan di bulan ini. Catat pemasukan dulu agar porsi kebutuhan, keinginan, dan tabungan bisa dihitung.</p>'+(m?'':emergency(all,el.id))+coach([['Catat pemasukan dulu ya, nanti aku hitungkan porsinya.','good'],...(m?[]:efMsg(all))]);
       el.hidden=false;return;
