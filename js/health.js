@@ -6,7 +6,6 @@ const HEALTH=(()=>{
   const DEBT_MAX=35;
   /* Status untuk dana darurat: min-max = jumlah bulan pengeluaran kebutuhan. */
   const STATUS={single:{l:'Lajang',min:3,max:6},married:{l:'Menikah',min:6,max:9},family:{l:'Punya anak / penghasilan tidak tetap',min:9,max:12}};
-  const EF='Dana Darurat';
   let ST='single';
   const loadStatus=v=>{ST=STATUS[v]?v:'single'};
   const WANT=['Hiburan','Belanja','Kehidupan Sosial','Gift','Liburan','Pakaian & Aksesori','Perawatan Diri','Pengembangan Diri','Donasi','Lainnya'];
@@ -64,12 +63,9 @@ const HEALTH=(()=>{
     return `<li class="flex min-h-[44px] items-center justify-between gap-3 border-b border-line py-2 last:border-0"><span class="flex min-w-0 items-center gap-3"><i class="h-2 w-2 shrink-0 rounded-full" style="background:${c}"></i><span class="min-w-0"><span class="block text-body">${l}</span><span class="block text-micro text-muted num">${rp(v)}</span></span></span><span class="shrink-0 text-right"><span class="block text-body font-medium num">${pc(p)} <span class="text-caption font-normal text-muted">/ ${tg}%</span></span><span class="block text-micro ${ok?'text-success':'text-danger'}">${sv?(ok?'Tercapai':'Di bawah target'):(ok?'Sesuai':'Di atas target')}</span></span></li>`;
   };
 
-  /* Dana terkumpul = setoran kategori Dana Darurat dikurangi penarikan dari target yang sama. */
-  const fund=()=>{
-    const dep=x=>x.t=='expense'&&x.c==EF&&x.d<=today;
-    const goals=new Set(S.tx.filter(x=>dep(x)&&x.g).map(x=>x.g));
-    return Math.max(S.tx.reduce((t,x)=>dep(x)?t+x.a:(x.t=='income'&&x.g&&goals.has(x.g)&&x.d<=today?t-x.a:t),0),0);
-  };
+  /* Dana terkumpul = saldo wallet yang ditandai sebagai penyimpanan dana darurat. */
+  const pool=()=>S.wallets.filter(w=>w.ef&&!w.ar);
+  const fund=()=>Math.max(pool().reduce((t,w)=>t+w.b,0),0);
   /* Rata-rata kebutuhan 3 bulan penuh terakhir yang ada datanya; kalau belum ada, pakai bulan ini. */
   const need=all=>{
     const v=[1,2,3].map(i=>calc(all,new Date(today.getFullYear(),today.getMonth()-i,1)).nd).filter(n=>n>0);
@@ -79,7 +75,8 @@ const HEALTH=(()=>{
     const T=STATUS[ST],have=fund(),n=need(all),sid='ef-'+id;
     const mo=n.avg>0?have/n.avg:0,num=v=>(Math.floor(v*10)/10+'').replace('.',',');
     const bars=Array.from({length:T.max},(_,i)=>{const f=Math.round(Math.min(Math.max(mo-i,0),1)*100);return `<span class="flex-1 overflow-hidden rounded-[3px] bg-track"><span class="block h-full" style="width:${f}%;background:${SER[0]}"></span></span>`}).join('');
-    const note=!n.avg?'Belum ada pengeluaran kebutuhan untuk menghitung target.'
+    const note=!pool().length?'Belum ada wallet dana darurat. Buka detail wallet, lalu ketuk "Gunakan sebagai penyimpanan dana darurat".'
+      :!n.avg?'Belum ada pengeluaran kebutuhan untuk menghitung target.'
       :`${rp(have)} dari ${rp(n.avg*T.max)}${n.temp?' (perkiraan sementara)':''}. `+(mo>=T.max?'Target tercapai.':mo>=T.min?`Batas minimum ${T.min} bulan sudah aman.`:`Kurang ${rp(n.avg*T.min-have)} untuk minimum ${T.min} bulan.`);
     return `<div class="mt-4 border-t border-line pt-4"><div class="flex items-baseline justify-between gap-3"><h3 class="text-body font-medium">Dana darurat</h3><p class="text-caption text-muted num"><span class="text-title text-ink">${n.avg?num(mo):'-'}</span> dari ${T.max} bulan</p></div>`
       +`<label class="sr-only" for="${sid}">Status</label><select id="${sid}" data-efs class="field mt-2">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k==ST?' selected':''}>${v.l} (${v.min}-${v.max} bulan)</option>`).join('')}</select>`
