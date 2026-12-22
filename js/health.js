@@ -7,6 +7,31 @@ const HEALTH=(()=>{
   /* Status untuk dana darurat: min-max = jumlah bulan pengeluaran kebutuhan. */
   const STATUS={single:{l:'Lajang',min:3,max:6},married:{l:'Menikah',min:6,max:9},family:{l:'Punya anak / penghasilan tidak tetap',min:9,max:12}};
   let ST='single';
+  const svg=(p,z)=>`<svg class="shrink-0" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  STATUS.single.ic='<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
+  STATUS.married.ic='<path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 6.7a4.5 4.5 0 0 1 8 2.8C20 15.3 12 20 12 20Z"/>';
+  STATUS.family.ic='<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4.2a4 4 0 0 1 0 7.6M18 14.5a7 7 0 0 1 4 6.5"/>';
+
+  /* Bottom sheet pilihan status, bergaya sama dengan pemilih kategori. */
+  let sheet=null,opener='';
+  const closeSheet=()=>{if(!sheet)return;sheet.remove();sheet=null;document.getElementById(opener)?.focus()};
+  const openSheet=id=>{
+    closeSheet();opener=id;
+    sheet=document.createElement('div');
+    sheet.className='fixed inset-0 z-[60] flex items-end justify-center lg:items-center';
+    sheet.innerHTML=`<div data-efs-close class="absolute inset-0 bg-ink/50"></div><div role="dialog" aria-modal="true" aria-labelledby="efs-title" class="relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-hero bg-surface px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-3 text-ink lg:rounded-hero"><div class="mx-auto h-1 w-10 rounded-full bg-track"></div><div class="mt-4 flex items-center justify-between gap-3"><h2 id="efs-title" class="text-title">Pilih Status</h2><button type="button" data-efs-close class="grid h-11 w-11 place-items-center rounded-full bg-chip" aria-label="Tutup">${svg('<path d="M6 6l12 12M18 6 6 18"/>',20)}</button></div><ul class="mt-3 space-y-1">${Object.entries(STATUS).map(([k,v])=>{const on=k==ST;return `<li><button type="button" data-efs-pick="${k}" aria-pressed="${on}" class="flex min-h-[64px] w-full items-center gap-3 rounded-card p-3 text-left ${on?'bg-accent-tint':''}"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl ${on?'bg-ink text-accent':'bg-chip text-ink'}">${svg(v.ic,22)}</span><span class="min-w-0 flex-1"><span class="block text-body font-medium">${v.l}</span><span class="block text-caption text-muted">${v.min}-${v.max} bulan pengeluaran</span></span>${on?'<span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-accent">'+svg('<path d="m5 12 5 5 9-10"/>',14)+'</span>':''}</button></li>`}).join('')}</ul></div>`;
+    document.body.appendChild(sheet);
+    sheet.querySelector('[aria-pressed="true"]')?.focus();
+  };
+  document.addEventListener('click',e=>{
+    const o=e.target.closest('[data-efs-open]');if(o){openSheet(o.id);return}
+    if(e.target.closest('[data-efs-close]')){closeSheet();return}
+    const p=e.target.closest('[data-efs-pick]');if(!p)return;
+    loadStatus(p.dataset.efsPick);api('emergency',ST);renderCard(S.tx.filter(cnt));closeSheet();
+    if(typeof toast=='function')toast('Status disimpan');
+  });
+  document.addEventListener('keydown',e=>{if(e.key=='Escape')closeSheet()});
+  addEventListener('hashchange',closeSheet);
   const loadStatus=v=>{ST=STATUS[v]?v:'single'};
   const WANT=['Hiburan','Belanja','Kehidupan Sosial','Gift','Liburan','Pakaian & Aksesori','Perawatan Diri','Pengembangan Diri','Donasi','Lainnya'];
   let M0='50-30-20',NT={};
@@ -79,7 +104,7 @@ const HEALTH=(()=>{
       :!n.avg?'Belum ada pengeluaran kebutuhan untuk menghitung target.'
       :`${rp(have)} dari ${rp(n.avg*T.max)}${n.temp?' (perkiraan sementara)':''}. `+(mo>=T.max?'Target tercapai.':mo>=T.min?`Batas minimum ${T.min} bulan sudah aman.`:`Kurang ${rp(n.avg*T.min-have)} untuk minimum ${T.min} bulan.`);
     return `<div class="mt-4 border-t border-line pt-4"><div class="flex items-baseline justify-between gap-3"><h3 class="text-body font-medium">Dana darurat</h3><p class="text-caption text-muted num"><span class="text-title text-ink">${n.avg?num(mo):'-'}</span> dari ${T.max} bulan</p></div>`
-      +`<label class="sr-only" for="${sid}">Status</label><select id="${sid}" data-efs class="field mt-2">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k==ST?' selected':''}>${v.l} (${v.min}-${v.max} bulan)</option>`).join('')}</select>`
+      +`<button type="button" id="${sid}" data-efs-open class="mt-2 flex min-h-[48px] w-full items-center gap-3 rounded-xl bg-chip px-3 py-1.5 text-left" aria-haspopup="dialog">${svg(T.ic,20)}<span class="min-w-0 flex-1"><span class="block text-body font-medium">${T.l}</span><span class="block text-micro text-muted">Target ${T.min}-${T.max} bulan</span></span>${svg('<path d="m6 9 6 6 6-6"/>',16)}</button>`
       +`<div class="mt-3 flex h-3.5 gap-1" role="img" aria-label="Dana darurat ${num(mo)} dari ${T.max} bulan">${bars}</div><p class="mt-2 text-caption text-muted num">${note}</p></div>`;
   };
 
@@ -121,13 +146,6 @@ const HEALTH=(()=>{
   };
 
   document.addEventListener('change',e=>{
-    if(e.target.matches('[data-efs]')){
-      const id=e.target.id;
-      loadStatus(e.target.value);api('emergency',ST);renderCard(S.tx.filter(cnt));
-      $('#'+id)?.focus();
-      if(typeof toast=='function')toast('Status disimpan');
-      return;
-    }
     if(e.target.id!='hmodel')return;
     M0=MODELS[e.target.value]?e.target.value:M0;api('model',M0);const l=S.tx.filter(cnt),ag=$('#ag-health');renderCard(l);if(ag)renderCard(l,ag,agm());
     if(typeof toast=='function')toast('Model disimpan');
