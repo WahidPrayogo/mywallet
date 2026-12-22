@@ -75,7 +75,7 @@ function renderWD(){
   const sd=(d,t)=>rows.filter(x=>x.t==t&&+x.d==+d).reduce((s,x)=>s+x.a,0),days=[...Array(7)].map((_,i)=>ago(6-i));
   const inc=rows.filter(x=>x.t=='income').reduce((s,x)=>s+x.a,0),out=rows.filter(x=>x.t=='expense').reduce((s,x)=>s+x.a,0);
   const mx=Math.max(1,...days.flatMap(d=>[sd(d,'income'),sd(d,'expense')])),h=v=>v?Math.max(4,Math.round(v/mx*100)):0;
-  $('#wdicon').innerHTML=ic(w.ic||WI[w.ty],26);$('#wdname').textContent=w.n;$('#wdtype').textContent=WT[w.ty];requestAnimationFrame(fitAll);$('#wdbal').textContent=bal(w.b);{const n=$('#wdnote');n.textContent=w.nt||'';n.classList.toggle('hidden',!w.nt)}
+  $('#wdicon').innerHTML=ic(w.ic||WI[w.ty],26);$('#wdname').textContent=w.n;$('#wdtype').textContent=WT[w.ty];requestAnimationFrame(fitAll);$('#wdbal').textContent=bal(w.b);{const e=$('#wdef');e.classList.toggle('hidden',w.ef===undefined||(w.ar&&!w.ef));e.setAttribute('aria-pressed',!!w.ef);e.textContent=w.ef?'\u2713 Penyimpanan dana darurat':'Gunakan sebagai penyimpanan dana darurat';e.classList.toggle('bg-accent',!!w.ef);e.classList.toggle('text-ink',!!w.ef);e.classList.toggle('bg-ink-soft',!w.ef);e.classList.toggle('text-white',!w.ef)}{const n=$('#wdnote');n.textContent=w.nt||'';n.classList.toggle('hidden',!w.nt)}
   $('#wdin').textContent=rp(inc);$('#wdout').textContent=rp(out);
   $('#wdbars').setAttribute('aria-label',`Pemasukan ${rp(inc)} dan pengeluaran ${rp(out)} dalam 7 hari terakhir`);
   $('#wdbars').innerHTML=days.map(d=>`<div class="flex flex-1 flex-col items-center gap-2"><div class="flex h-24 items-end gap-1"><span class="w-2.5 rounded-bar bg-ink" style="height:${h(sd(d,'income'))}%"></span><span class="w-2.5 rounded-bar bg-iris" style="height:${h(sd(d,'expense'))}%"></span></div><span class="text-micro text-muted">${d.toLocaleDateString('id-ID',{weekday:'short'})}</span></div>`).join('');
@@ -99,6 +99,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-wclose]'))closeWS();
   if(e.target.closest('#wsave'))saveW();
 });
+$('#wdef').addEventListener('click',()=>{const w=S.wallets.find(x=>x.id===WID);if(!w)return;w.ef=!w.ef;API.walletEf(w);renderHero();HEALTH.renderCard(S.tx.filter(cnt));renderWD();toast(w.ef?'Dipakai sebagai dana darurat':'Tidak lagi dipakai sebagai dana darurat')});
 $('#wback').addEventListener('click',()=>{if(moved)history.back();else location.hash='wallet'});
 $('#wdedit').addEventListener('click',e=>openWS(S.wallets.find(w=>w.id===WID),e.currentTarget));
 $('#wbal').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,12);e.target.value=v?(+v).toLocaleString('id-ID'):''});
