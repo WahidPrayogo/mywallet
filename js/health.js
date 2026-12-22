@@ -81,7 +81,45 @@ const HEALTH=(()=>{
   const TONE={good:'text-success',warn:'text-ink',bad:'text-danger'};
 
   /* Baris karakter di dasar kartu (gaya .coach di css/app.css). */
-  const coach=(txt,tone)=>`<div class="coach"><img src="img/full-calc.webp" alt="" width="134" height="300" decoding="async"><p class="coach-b${tone=='bad'?' bad':''} ${TONE[tone]||''}" role="status">${txt}</p></div>`;
+  const GANTI=4000; /* jeda ganti pesan (ms) */
+  let tick=0;
+  const coach=list=>{
+    const i=tick%list.length;
+    return `<div class="coach"><img src="img/full-calc.webp" alt="" width="134" height="300" decoding="async"><p class="coach-b${list[i][1]=='bad'?' bad':''} cursor-pointer" data-msgs title="Ketuk untuk pesan berikutnya"><span class="grid">${list.map((x,k)=>`<span data-tone="${x[1]}" class="${TONE[x[1]]||''}" style="grid-area:1/1;visibility:${k==i?'visible':'hidden'}">${x[0]}</span>`).join('')}</span></p></div>`;
+  };
+  const show=(b,i)=>{
+    const l=b.querySelectorAll('[data-tone]');i%=l.length;
+    l.forEach((x,k)=>{x.style.visibility=k==i?'visible':'hidden'});
+    b.classList.toggle('bad',l[i].dataset.tone=='bad');b.dataset.i=i;
+  };
+  const next=b=>show(b,(+b.dataset.i||tick%b.querySelectorAll('[data-tone]').length)+1);
+  if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))
+    setInterval(()=>{if(document.hidden)return;tick++;document.querySelectorAll('[data-msgs]').forEach(next)},GANTI);
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-msgs]');if(b)next(b)});
+
+  /* Pesan rinci porsi bulan berjalan. */
+  const detail=(d,M)=>{
+    const out=[msg(d,M).slice().reverse()],add=(t,tone)=>out.push([t,tone||'good']);
+    const left=(l,v,tg)=>{const r=d.inc*tg/100-v;r>=0?add(`Jatah ${l} masih tersisa ${rp(r)} dari batas ${tg}%.`):add(`Pengeluaran ${l} lewat ${rp(-r)} dari batas ${tg}%.`,'bad')};
+    left('kebutuhan',d.nd,M.n);left('keinginan',d.wt,M.w);
+    const gap=d.inc*M.s/100-d.sv;
+    gap>0?add(`Tabungan baru ${rp(d.sv)}. Kurang ${rp(gap)} lagi untuk target ${M.s}%.`,'warn'):add(`Tabungan dan investasi sudah ${rp(d.sv)}, melewati target ${M.s}%.`);
+    const rest=d.inc-d.nd-d.wt-d.sv;
+    if(rest>0)add(`Masih ada ${rp(rest)} yang belum dialokasikan.`);
+    else if(rest<0)add(`Bulan ini terpakai ${rp(-rest)} lebih besar dari pemasukan.`,'bad');
+    if(d.db>0)add(`Cicilan ${pc(d.db/d.inc*100)} dari pemasukan, batas sehatnya ${DEBT_MAX}%.`,d.db/d.inc*100>DEBT_MAX?'bad':'good');
+    return out;
+  };
+  /* Pesan kondisi dana darurat. */
+  const efMsg=all=>{
+    if(!pool().length)return[['Belum ada wallet dana darurat. Pilih lewat ikon perisai di detail wallet.','warn']];
+    const T=STATUS[ST],have=fund(),avg=need(all).avg;
+    if(!avg)return[[`Dana darurat terkumpul ${rp(have)}.`,'good']];
+    const mo=have/avg,m1=(Math.floor(mo*10)/10+'').replace('.',','),min=avg*T.min,max=avg*T.max;
+    if(mo>=T.max)return[[`Dana darurat aman, cukup untuk ${m1} bulan kebutuhan.`,'good']];
+    if(mo>=T.min)return[[`Dana darurat sudah lewat minimum ${T.min} bulan.`,'good'],[`Tambah ${rp(max-have)} lagi untuk mencapai ${T.max} bulan.`,'good']];
+    return[[`Dana darurat baru cukup ${m1} bulan, minimum ${T.min} bulan.`,mo<1?'bad':'warn'],[`Sisihkan sekitar ${rp(Math.ceil((min-have)/12/1000)*1000)} per bulan agar minimum tercapai dalam setahun.`,'warn']];
+  };
 
   const row=(c,l,v,inc,tg,sv)=>{
     const p=v/inc*100,ok=sv?p>=tg:p<=tg;
@@ -115,10 +153,10 @@ const HEALTH=(()=>{
     const d=calc(all,m),M=MODELS[model()],hid='h-'+el.id;
     const head=`<div class="flex items-start justify-between gap-3"><div><h2 id="${hid}" class="text-title">Kesehatan keuangan</h2><p class="text-caption text-muted">Model ${M.l}${m?' \u00b7 '+dl(m,{month:'long',year:'numeric'}):''}</p></div><a href="#pengaturan" class="shrink-0 text-caption font-medium">Panduan \u2192</a></div>`;
     if(!d.inc){
-      el.innerHTML=head+'<p class="mt-4 text-body text-muted">Belum ada pemasukan di bulan ini. Catat pemasukan dulu agar porsi kebutuhan, keinginan, dan tabungan bisa dihitung.</p>'+(m?'':emergency(all,el.id))+coach('Catat pemasukan dulu ya, nanti aku hitungkan porsinya.','good');
+      el.innerHTML=head+'<p class="mt-4 text-body text-muted">Belum ada pemasukan di bulan ini. Catat pemasukan dulu agar porsi kebutuhan, keinginan, dan tabungan bisa dihitung.</p>'+(m?'':emergency(all,el.id))+coach([['Catat pemasukan dulu ya, nanti aku hitungkan porsinya.','good'],...(m?[]:efMsg(all))]);
       el.hidden=false;return;
     }
-    const rest=Math.max(d.inc-d.nd-d.wt-d.sv,0),ms=msg(d,M);
+    const rest=Math.max(d.inc-d.nd-d.wt-d.sv,0);
     const seg=(v,c)=>v>0?`<span class="grow-x rounded-[3px]" style="flex:${v};background:${c}"></span>`:'';
     el.innerHTML=head
       +`<div class="mt-5 flex h-3.5 gap-1" role="img" aria-label="Kebutuhan ${pc(d.nd/d.inc*100)}, keinginan ${pc(d.wt/d.inc*100)}, tabungan ${pc(d.sv/d.inc*100)} dari pemasukan bulan ini">${seg(d.nd,SER[0])}${seg(d.wt,SER[1])}${seg(d.sv,SER[4])}${rest>0?'<span class="rounded-[3px] bg-track" style="flex:'+rest+'"></span>':''}</div>`
@@ -126,7 +164,7 @@ const HEALTH=(()=>{
       +`<ul class="mt-3">${row(SER[0],'Kebutuhan',d.nd,d.inc,M.n,false)}${row(SER[1],'Keinginan',d.wt,d.inc,M.w,false)}${row(SER[4],'Tabungan & investasi',d.sv,d.inc,M.s,true)}</ul>`
       +(d.db>0?`<p class="mt-3 text-caption text-muted">Cicilan: <span class="num font-medium ${d.db/d.inc*100>DEBT_MAX?'text-danger':'text-ink'}">${pc(d.db/d.inc*100)}</span> dari pemasukan (batas sehat ${DEBT_MAX}%)</p>`:'')
       +(m?'':emergency(all,el.id))
-      +coach(ms[1],ms[0]);
+      +coach([...detail(d,M),...(m?[]:efMsg(all))]);
     el.hidden=false;
   };
 
