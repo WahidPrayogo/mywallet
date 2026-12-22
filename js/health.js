@@ -81,15 +81,21 @@ const HEALTH=(()=>{
   const TONE={good:'text-success',warn:'text-ink',bad:'text-danger'};
 
   /* Baris karakter di dasar kartu (gaya .coach di css/app.css). */
-  const GANTI=4000; /* jeda ganti pesan (ms) */
+  const GANTI=8000; /* jeda ganti pesan (ms) */
   let tick=0;
+  /* Pesan ditumpuk di satu sel: rata tengah vertikal, pudar dan naik halus saat berganti. */
+  if(document.head){
+    const st=document.createElement('style');
+    st.textContent='.cm{grid-area:1/1;align-self:center;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease,visibility 0s .35s}.cm.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease .25s,transform .6s cubic-bezier(.22,1,.36,1) .25s,visibility 0s .25s}@media (prefers-reduced-motion:reduce){.cm,.cm.on{transform:none;transition:none}}';
+    document.head.appendChild(st);
+  }
   const coach=list=>{
     const i=tick%list.length;
-    return `<div class="coach"><img src="img/full-calc.webp" alt="" width="134" height="300" decoding="async"><p class="coach-b${list[i][1]=='bad'?' bad':''} cursor-pointer" data-msgs title="Ketuk untuk pesan berikutnya"><span class="grid">${list.map((x,k)=>`<span data-tone="${x[1]}" class="${TONE[x[1]]||''}" style="grid-area:1/1;visibility:${k==i?'visible':'hidden'}">${x[0]}</span>`).join('')}</span></p></div>`;
+    return `<div class="coach"><img src="img/full-calc.webp" alt="" width="134" height="300" decoding="async"><p class="coach-b${list[i][1]=='bad'?' bad':''} flex cursor-pointer flex-col justify-center text-left" data-msgs title="Ketuk untuk pesan berikutnya"><span class="grid">${list.map((x,k)=>`<span data-tone="${x[1]}" class="cm${k==i?' on':''} ${TONE[x[1]]||''}">${x[0]}</span>`).join('')}</span></p></div>`;
   };
   const show=(b,i)=>{
     const l=b.querySelectorAll('[data-tone]');i%=l.length;
-    l.forEach((x,k)=>{x.style.visibility=k==i?'visible':'hidden'});
+    l.forEach((x,k)=>x.classList.toggle('on',k==i));
     b.classList.toggle('bad',l[i].dataset.tone=='bad');b.dataset.i=i;
   };
   const next=b=>show(b,(+b.dataset.i||tick%b.querySelectorAll('[data-tone]').length)+1);
