@@ -1,16 +1,111 @@
-<div id="authv" class="min-h-dvh items-center justify-center p-5">
-  <div class="w-full max-w-sm">
-    <div class="mb-6 flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-xl bg-accent font-semibold text-ink">W</span><span class="text-h1">Wallet</span></div>
-    <div class="card">
-      <h1 id="auth-title" class="text-title">Masuk</h1>
-      <p class="mt-1 text-body text-muted">Masuk untuk melihat data keuanganmu di semua perangkat.</p>
+<style>
+  @keyframes auth-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes auth-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .auth-float{animation:auth-float 5s ease-in-out infinite}
+  .auth-in{animation:auth-in .2s ease-out both}
+  .auth-msg-err{background:#FBEDEB;color:#B4443C}
+  .auth-msg-ok{background:#F1F3E6;color:#3F6B2A}
+  #authv svg{flex-shrink:0}
+  @media (prefers-reduced-motion:reduce){.auth-float,.auth-in{animation:none}}
+</style>
+
+<div id="authv" class="min-h-dvh items-start justify-center">
+  <div class="mx-auto w-full max-w-md" style="padding-bottom:max(env(safe-area-inset-bottom,0px),20px)">
+
+    <!-- HERO: penuh lebar, sudut bawah membulat, melebar sampai di bawah status bar -->
+    <header class="relative overflow-hidden rounded-b-hero bg-ink px-6 pb-14 text-white md:mt-6 md:rounded-hero" style="padding-top:calc(max(env(safe-area-inset-top,0px),24px) + 8px)">
+      <img src="img/logo.webp" alt="myWallet" width="90" height="96" class="block h-24 w-auto" decoding="async"
+           onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'text-h1',textContent:'myWallet'}))">
+
+      <h2 class="mt-2 max-w-[58%] text-h1">Catat uang, tanpa ribet.</h2>
+
+      <!-- Orbit tipis di belakang karakter -->
+      <span class="pointer-events-none absolute -right-11 bottom-[7px] h-[190px] w-[190px] rounded-full border border-white/10" aria-hidden="true"></span>
+      <span class="pointer-events-none absolute -right-[89px] -bottom-[38px] h-[280px] w-[280px] rounded-full border border-white/5" aria-hidden="true"></span>
+
+      <!-- Simbol keuangan melayang -->
+      <div class="pointer-events-none absolute right-0 h-[210px] w-[230px]" style="top:calc(max(env(safe-area-inset-top,0px),24px) + 8px)" aria-hidden="true">
+        <span class="auth-float absolute grid h-11 w-11 place-items-center rounded-full bg-accent text-ink" style="top:0;right:20px;animation-delay:0s;animation-duration:5s">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>
+        </span>
+        <span class="auth-float absolute grid h-10 w-10 place-items-center rounded-full bg-ink-soft text-white" style="top:10px;right:84px;animation-delay:-1.6s;animation-duration:6s">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>
+        </span>
+        <span class="auth-float absolute grid h-9 w-9 place-items-center rounded-full bg-ink-soft text-accent" style="top:70px;right:132px;animation-delay:-3.1s;animation-duration:5.5s">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        </span>
+        <span class="auth-float absolute grid h-10 w-10 place-items-center rounded-full bg-ink-soft text-white" style="top:122px;right:104px;animation-delay:-2.2s;animation-duration:6.5s">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+        </span>
+        <span class="auth-float absolute grid h-9 w-9 place-items-center rounded-full bg-ink-moss text-accent" style="top:170px;right:154px;animation-delay:-4s;animation-duration:5s">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+        </span>
+        <span class="auth-float absolute grid h-6 w-6 place-items-center rounded-full text-accent" style="top:44px;right:190px;animation-delay:-1s;animation-duration:4s">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+        </span>
+      </div>
+
+      <!-- Karakter berdiri di tepi kartu form -->
+      <img src="img/full-calc.webp" alt="" width="134" height="300" class="pointer-events-none absolute bottom-8 right-5 h-[140px] w-auto select-none" decoding="async">
+    </header>
+
+    <!-- FORM (menimpa hero) -->
+    <div id="auth-panel" class="card relative z-10 -mt-8 mx-5">
+      <div class="flex rounded-full bg-chip p-1" role="tablist" aria-label="Masuk atau daftar">
+        <button id="auth-tab-in" type="button" role="tab" aria-selected="true" class="h-10 flex-1 rounded-full bg-ink text-body font-medium text-white transition-colors">Masuk</button>
+        <button id="auth-tab-up" type="button" role="tab" aria-selected="false" class="h-10 flex-1 rounded-full text-body font-medium text-muted transition-colors">Daftar</button>
+      </div>
+
+      <h1 id="auth-title" class="mt-5 text-title">Masuk</h1>
+      <p id="auth-sub" class="mt-1 text-body text-muted">Masuk untuk melihat data keuanganmu di semua perangkat.</p>
+
+      <div id="auth-msg" class="mt-4 hidden items-start gap-2 rounded-xl p-3 text-caption" role="alert">
+        <svg id="auth-msg-ic-err" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        <svg id="auth-msg-ic-ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        <span id="auth-msg-text"></span>
+      </div>
+
       <label for="auth-email" class="mt-4 block text-caption font-medium text-muted">Email</label>
-      <input id="auth-email" type="email" autocomplete="email" class="field mt-1">
+      <div class="relative mt-1">
+        <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-soft" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <input id="auth-email" type="email" autocomplete="email" inputmode="email" placeholder="nama@email.com" class="field pl-11 transition-shadow focus:bg-surface focus:ring-2 focus:ring-ink">
+      </div>
+
       <label for="auth-pass" class="mt-3 block text-caption font-medium text-muted">Kata sandi</label>
-      <input id="auth-pass" type="password" autocomplete="current-password" class="field mt-1">
-      <p id="auth-msg" class="mt-2 min-h-4 text-caption text-danger" role="alert"></p>
-      <button id="auth-go" class="btn-dark mt-3 w-full">Masuk</button>
-      <button id="auth-switch" class="btn mt-2 w-full bg-chip text-ink">Belum punya akun? Daftar</button>
+      <div class="relative mt-1">
+        <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-soft" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input id="auth-pass" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" class="field pl-11 pr-12 transition-shadow focus:bg-surface focus:ring-2 focus:ring-ink">
+        <button id="auth-eye" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false" class="absolute right-0 top-0 grid h-12 w-12 place-items-center rounded-full text-muted">
+          <svg id="auth-eye-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg id="auth-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden"><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+        </button>
+      </div>
+
+      <!-- Kekuatan sandi (hanya saat Daftar) -->
+      <div id="auth-strength" class="mt-3 hidden" aria-live="polite">
+        <div class="flex gap-1">
+          <span data-seg class="h-1.5 flex-1 rounded-full bg-track transition-colors"></span>
+          <span data-seg class="h-1.5 flex-1 rounded-full bg-track transition-colors"></span>
+          <span data-seg class="h-1.5 flex-1 rounded-full bg-track transition-colors"></span>
+        </div>
+        <p id="auth-strength-label" class="mt-1 text-caption text-muted">Gunakan huruf dan angka agar lebih kuat.</p>
+      </div>
+
+      <button id="auth-go" type="button" class="btn-dark mt-5 w-full">
+        <svg id="auth-spin" class="hidden animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        <span id="auth-go-label">Masuk</span>
+        <svg id="auth-go-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+
+      <p class="mt-4 text-center text-body text-muted">
+        <span id="auth-switch-q">Belum punya akun?</span>
+        <button id="auth-switch" type="button" class="inline-flex min-h-11 items-center px-1 font-medium text-ink underline underline-offset-4">Daftar</button>
+      </p>
     </div>
+
+    <p class="mx-5 mt-5 flex items-center justify-center gap-2 text-center text-caption text-muted">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+      Datamu hanya bisa dilihat olehmu.
+    </p>
   </div>
 </div>

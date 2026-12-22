@@ -1,0 +1,22 @@
+<div id="wmsheet" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="wm-name">
+  <div class="absolute inset-0 bg-ink/50" data-wmclose></div>
+  <div class="absolute inset-x-0 bottom-0 rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[400px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
+    <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-track lg:hidden"></div>
+    <div class="flex items-center gap-3">
+      <span id="wm-icon" class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-chip text-ink"></span>
+      <div class="min-w-0 flex-1">
+        <h2 id="wm-name" class="truncate text-title"></h2>
+        <p id="wm-sub" class="truncate text-caption text-muted"></p>
+      </div>
+      <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-muted" aria-label="Tutup" data-wmclose><i data-i="x"></i></button>
+    </div>
+    <p id="wm-bal" class="mt-4 truncate text-kpi num"></p>
+    <p id="wm-note" class="mt-1 hidden text-caption text-muted"></p>
+    <button id="wm-expense" type="button" data-wm="expense" class="btn-accent mt-5 w-full"><i data-i="plus"></i>Catat transaksi</button>
+    <div class="mt-2 flex gap-2">
+      <button id="wm-transfer" type="button" data-wm="transfer" class="btn flex-1 bg-chip px-3 text-ink hover:brightness-95"><i data-i="swap" data-s="18"></i>Transfer</button>
+      <button id="wm-detail" type="button" data-wm="detail" class="btn flex-1 bg-chip px-3 text-ink hover:brightness-95" aria-label="Lihat detail dan riwayat wallet"><i data-i="bars" data-s="18"></i>Detail</button>
+      <button id="wm-edit" type="button" data-wm="edit" class="btn flex-1 bg-chip px-3 text-ink hover:brightness-95" aria-label="Ubah wallet"><i data-i="edit" data-s="18"></i>Ubah</button>
+    </div>
+  </div>
+</div>

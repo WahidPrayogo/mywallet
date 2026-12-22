@@ -6,7 +6,7 @@ let CT='expense';
 function renderCats(){
   const t=CT;document.querySelectorAll('[data-ct]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ct==t));
   $('#catlist').innerHTML=CATS[t].map(n=>{const h=CH.has(t+'|'+n),u=S.tx.filter(x=>x.t==t&&x.c==n).length;
-    const meta=[t=='income'?'':KLAB[CK[n]||'expense'],u+' transaksi',SYS(n)?'Sistem':'',h?'Disembunyikan':''].filter(Boolean).join(' \u00b7 ');
+    const meta=[t=='expense'&&['bill','debt'].includes(CK[n])?KLAB[CK[n]]:'',t=='expense'?needLabel(n):'',u+' transaksi',SYS(n)?'Sistem':'',h?'Disembunyikan':''].filter(Boolean).join(' \u00b7 ');
     return `<li class="border-b border-line last:border-0${h?' opacity-60':''}"><button data-ce="${esc(n)}" class="flex w-full items-center gap-3 rounded-xl py-3 text-left hover:bg-chip/60"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile bg-chip text-muted-soft">${ic(CI[n]||'wallet',18)}</span><div class="min-w-0 flex-1"><p class="truncate text-body font-medium">${esc(n)}</p><p class="text-micro text-muted">${meta}</p></div><span class="text-muted-soft">${ic('edit',18)}</span></button></li>`}).join('');
 }
 function renameCat(t,o,n){
@@ -47,7 +47,7 @@ function catEditForm(t,n,btn){
   const h=CH.has(t+'|'+n),sys=SYS(n);
   openG({title:'Ubah kategori',sub:sys?'Kategori sistem dipakai untuk setoran target, jadi nama dan statusnya tidak bisa diubah.':n,ok:sys?'Tutup':'Simpan nama',noArm:true,del:sys?null:(h?'Tampilkan kembali':'Sembunyikan kategori'),del2:sys?null:'Hapus kategori',remove2:()=>catDeleteForm(t,n,btn),
     fields:sys?[]:[{k:'n',l:'Nama kategori',t:'text',v:n},{k:'i',l:'Ikon',t:'icons',v:CI[n]||'wallet'}].concat(t=='expense'&&(CK[n]||'expense')=='expense'?[{k:'w',l:'Kelompok',t:'chips',opts:[['need','Kebutuhan'],['want','Keinginan']],v:HEALTH.ntype(n)}]:[]),
-    save:v=>{if(sys)return;const nn=v.n;if(!nn)return 'Isi nama kategori.';if(nn!=n&&CATS[t].some(x=>x!=n&&x.toLowerCase()==nn.toLowerCase()))return 'Nama kategori sudah dipakai.';const i0=CI[n]||'wallet';if(nn!=n)renameCat(t,n,nn);if(v.w)HEALTH.setNT(nn,v.w);if(v.i&&v.i!=i0){CI[nn]=v.i;persist('catIcon',t,nn,v.i)}renderCats();if(nn!=n||(v.i&&v.i!=i0))toast('Kategori diperbarui')},
+    save:v=>{if(sys)return;const nn=v.n;if(!nn)return 'Isi nama kategori.';if(nn!=n&&CATS[t].some(x=>x!=n&&x.toLowerCase()==nn.toLowerCase()))return 'Nama kategori sudah dipakai.';const i0=CI[n]||'wallet';if(nn!=n)renameCat(t,n,nn);const nc=!!v.w&&v.w!=HEALTH.ntype(nn);if(v.w)HEALTH.setNT(nn,v.w);if(v.i&&v.i!=i0){CI[nn]=v.i;persist('catIcon',t,nn,v.i)}renderCats();if(nc||nn!=n||(v.i&&v.i!=i0))toast('Kategori diperbarui')},
     remove:()=>{if(!h&&vis(t).length<=1){toast('Minimal harus ada satu kategori yang terlihat');return}
       if(h)CH.delete(t+'|'+n);else CH.add(t+'|'+n);persist('catHide',t,n,!h);renderCats();toast(h?'Kategori ditampilkan kembali':'Kategori disembunyikan')}},btn);
 }

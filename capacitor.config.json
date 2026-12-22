@@ -1,0 +1,9 @@
+{
+  "appId": "com.pryg.wallet",
+  "appName": "myWallet",
+  "webDir": "www",
+  "backgroundColor": "#1A262E",
+  "plugins": {
+    "StatusBar": { "style": "DARK", "backgroundColor": "#1A262E" }
+  }
+}

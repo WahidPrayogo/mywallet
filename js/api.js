@@ -24,9 +24,9 @@ async function loadAll(){
   const kind=Object.fromEntries(gr.map(x=>[x.id,x.kind]));
   ct.forEach(c=>{CID[(kind[c.group_id]=='income'?'income':'expense')+'|'+c.name]=c.id;CNAME[c.id]=c.name});
   const go=Object.fromEntries(gr.map(x=>[x.id,x.sort_order]));gr.forEach(x=>{KID[x.kind]=x.id});
-  CATS.income.length=0;CATS.expense.length=0;CH.clear();HEALTH.reset(pr&&pr.data&&pr.data.budget_model);
+  CATS.income.length=0;CATS.expense.length=0;CH.clear();HEALTH.reset(pr&&pr.data&&pr.data.budget_model);HEALTH.loadStatus(pr&&pr.data&&pr.data.emergency_status);
   ct.slice().sort((a,b)=>(go[a.group_id]-go[b.group_id])||(a.sort_order-b.sort_order)||a.name.localeCompare(b.name)).forEach(c=>{const k=kind[c.group_id],ty=k=='income'?'income':'expense';if(!CATS[ty].includes(c.name))CATS[ty].push(c.name);if(ty=='expense')CK[c.name]=k;if(c.is_archived)CH.add(ty+'|'+c.name);if(ty=='expense'&&k=='expense'&&c.need_type)HEALTH.load(c.name,c.need_type);if(okI(c.icon))CI[c.name]=c.icon});
-  S.wallets=ws.map(w=>({id:w.id,n:w.name,ty:w.type,ib:num(w.initial_balance),b:num(w.initial_balance),ar:!!w.is_archived,so:('sort_order' in w)?(w.sort_order||0):undefined,ic:okI(w.icon),nt:('note' in w)?(w.note||''):undefined,sh:('show_total' in w)?w.show_total!==false:undefined}));
+  S.wallets=ws.map(w=>({id:w.id,n:w.name,ty:w.type,ib:num(w.initial_balance),b:num(w.initial_balance),ar:!!w.is_archived,so:('sort_order' in w)?(w.sort_order||0):undefined,ic:okI(w.icon),nt:('note' in w)?(w.note||''):undefined,sh:('show_total' in w)?w.show_total!==false:undefined,ef:('is_emergency' in w)?!!w.is_emergency:undefined}));
   const W=Object.fromEntries(S.wallets.map(w=>[w.id,w]));
   tx.forEach(r=>{const a=num(r.amount);if(r.type=='income')W[r.wallet_id].b+=a;else{W[r.wallet_id].b-=a;if(r.type=='transfer'&&r.to_wallet_id)W[r.to_wallet_id].b+=a}});
   S.tx=tx.map(r=>({id:r.id,t:r.type,a:num(r.amount),w:r.wallet_id,tw:r.to_wallet_id||undefined,c:r.type=='transfer'?'Transfer':(CNAME[r.category_id]||'Lainnya'),i:r.item_name||'',d:pd(r.tx_date),g:r.goal_id||undefined,ext:r.external_id||undefined}));
@@ -35,9 +35,41 @@ async function loadAll(){
   if(!S.wallets.some(w=>w.id==F.w&&!w.ar)){const f=S.wallets.find(w=>!w.ar)||S.wallets[0];F.w=f?f.id:null}
 }
 const renderAll=()=>{renderHero();renderList();route()};
-const fail=e=>{console.error(e);toast('Gagal menyimpan: '+(e&&e.message?e.message:'coba lagi'));loadAll().then(renderAll).catch(console.error)};
+/* Antrean simpan: coba ulang saat jaringan putus dan tampilkan status offline. */
+const isNet=e=>!navigator.onLine||/fetch|network|load failed|timeout/i.test((e&&(e.message||e.details))||'');
+let PEND=0,RET=0;
+const nb=document.createElement('div');
+nb.id='netbar';nb.setAttribute('role','status');
+nb.className='pointer-events-none fixed inset-x-0 top-[calc(8px+env(safe-area-inset-top))] z-[70] hidden justify-center px-5';
+document.body.appendChild(nb);
+const netUI=()=>{
+  const off=!navigator.onLine,show=off||RET>0;
+  nb.classList.toggle('hidden',!show);nb.classList.toggle('flex',show);
+  if(!show)return;
+  const t=off?(PEND?`Offline: ${PEND} perubahan belum tersimpan`:'Offline: perubahan tidak bisa disimpan'):`Mengirim ulang ${PEND} perubahan...`;
+  nb.innerHTML=`<span class="inline-flex h-9 items-center rounded-full px-4 text-caption font-medium shadow-lg ${off?'bg-warn-soft text-warn':'bg-ink text-white'}">${t}</span>`;
+};
+addEventListener('online',netUI);addEventListener('offline',netUI);netUI();
+const waitOnline=ms=>new Promise(ok=>{
+  if(navigator.onLine)return setTimeout(ok,ms);
+  const done=()=>{removeEventListener('online',done);clearTimeout(t);ok()},t=setTimeout(done,60000);
+  addEventListener('online',done);
+});
+const fail=e=>{console.error(e);toast(isNet(e)?'Gagal menyimpan karena tidak ada koneksi. Perubahan dibatalkan.':'Gagal menyimpan: '+(e&&e.message?e.message:'coba lagi'));loadAll().then(renderAll).catch(console.error)};
 let Q=Promise.resolve();
-const run=f=>{Q=Q.then(f).then(r=>{if(r&&r.error)fail(r.error)},fail);return Q};
+const attempt=async f=>{
+  let r,retried=false;
+  for(let i=0;i<6;i++){
+    try{r=await f()}catch(e){r={error:e}}
+    if(!(r&&r.error&&isNet(r.error))||i==5)break;
+    if(!retried){retried=true;RET++}
+    netUI();
+    await waitOnline(1000*2**i);
+  }
+  if(retried)RET--;
+  return r;
+};
+const run=f=>{PEND++;netUI();Q=Q.then(()=>attempt(f)).then(r=>{if(r&&r.error)fail(r.error)},fail).finally(()=>{PEND--;netUI()});return Q};
 const API={
   tx:x=>run(()=>db.from('transactions').upsert({id:x.id,type:x.t,tx_date:ymd2(x.d),amount:x.a,wallet_id:x.w,category_id:x.t=='transfer'?null:CID[x.t+'|'+x.c],to_wallet_id:x.t=='transfer'?x.tw:null,goal_id:x.g||null,item_name:x.i||null,external_id:x.ext||null})),
   txDel:id=>run(()=>db.from('transactions').delete().eq('id',id)),
@@ -55,6 +87,8 @@ const API={
   catHide:(t,n,hide)=>run(()=>db.from('categories').update({is_archived:!!hide}).eq('id',CID[t+'|'+n])),
   catNeed:(t,n,v)=>run(()=>db.from('categories').update({need_type:v}).eq('id',CID[t+'|'+n])),
   model:k=>run(()=>db.from('profiles').upsert({user_id:UID,budget_model:k})),
+  walletEf:w=>run(()=>db.from('wallets').update({is_emergency:!!w.ef}).eq('id',w.id)),
+  emergency:v=>run(()=>db.from('profiles').upsert({user_id:UID,emergency_status:v})),
   budget:(m,c,a)=>{const cid=CID['expense|'+c],mo=ymd2(m);return run(()=>a>0?db.from('budgets').upsert({user_id:UID,category_id:cid,month:mo,amount:a},{onConflict:'user_id,category_id,month'}):db.from('budgets').delete().eq('category_id',cid).eq('month',mo))}
 };
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
