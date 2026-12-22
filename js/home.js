@@ -52,22 +52,65 @@ function renderNotif(){
   return `<li class="mb-1 last:mb-0"><a href="${n.h}" class="flex gap-3 rounded-xl p-3 ${bg}${n.bg?' hover:brightness-95':''}"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-tile ${tile}">${ic(n.i,18)}</span><span class="min-w-0"><span class="block text-body font-medium">${esc(n.t)}</span><span class="block text-caption ${sub}">${esc(n.d)}</span></span></a></li>`}).join(''):'<li class="px-3 py-6 text-center text-body text-muted">Semua aman. Tidak ada pengingat saat ini.</li>'}
 function renderCond(a,b,tb,ts,cs,all){
   const el=$('#cond');if(!el)return;
-  const left=tb-ts,over=tb>0&&left<0,pct=tb?Math.round(ts/tb*100):0,days=b.getDate()-today.getDate()+1;
+  const left=tb-ts,over=tb>0&&left<0,r=tb?ts/tb:0,pct=Math.round(r*100),dim=b.getDate(),days=dim-today.getDate()+1,time=today.getDate()/dim;
+  /* Per kategori yang punya anggaran: b = anggaran, v = terpakai bulan ini */
+  const cat=CATS.expense.map(c=>({c,b:BG[bkey(a,c)]||0,v:0,t:0})).filter(x=>x.b);
+  all.forEach(x=>{if(x.t!='expense'||x.d<a||x.d>b)return;const k=cat.find(k=>k.c==x.c);if(!k)return;k.v+=x.a;if(+x.d==+today)k.t+=x.a});
+  /* Jatah hari ini dihitung dari sisa anggaran sebelum transaksi hari ini */
+  const td=cat.reduce((s,k)=>s+k.t,0),quota=Math.max(0,Math.floor((left+td)/days)),rest=over?0:quota-td;
   $('#cond-sub').textContent=a.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   const L=$('#cond-left');
   L.textContent=tb?(over?'\u2212'+rp(-left):rp(left)):'Belum diatur';L.classList.toggle('text-danger',over);
-  $('#cond-day').textContent=tb?rp(over?0:Math.floor(left/days)):'\u2014';
-  const bar=$('#cond-bar');bar.style.width=(tb?Math.min(100,ts/tb*100):0)+'%';bar.classList.toggle('bg-danger',over);bar.classList.toggle('bg-ink',!over);
-  $('#cond-bartxt').textContent=!tb?'Atur anggaran agar batas harian terhitung.':over?`Melebihi anggaran ${rp(-left)} (${pct}%)`:`${pct}% terpakai \u00b7 ${days} hari lagi`;
-  const r=tb?ts/tb:0,per=over?0:Math.floor(left/days);
-  let hd,tx;
-  if(!tb){hd='Belum ada anggaran.';tx='Atur anggaran bulan ini supaya batas harian bisa dihitung.'}
-  else if(over){hd='Anggaran terlampaui.';tx=`Sudah lebih ${rp(-left)}. Tahan pengeluaran non-wajib sampai bulan depan.`}
-  else if(r>.9){hd='Hampir habis.';tx=`Sisa ${rp(left)} untuk ${days} hari. Jaga di bawah Rp ${cmp(per)} per hari.`}
-  else if(r>.5){hd='Sudah lewat separuh.';tx=`Jaga jajan di bawah Rp ${cmp(per)} per hari ya.`}
-  else{hd='Masih aman.';tx=`Jaga jajan di bawah Rp ${cmp(per)} per hari ya.`}
-  $('#cond-coach-t').innerHTML=`<b>${hd}</b> ${esc(tx)}`;
+  const D=$('#cond-day');
+  D.textContent=tb?(rest<0?'\u2212'+rp(-rest):rp(rest)):'\u2014';D.classList.toggle('text-danger',rest<0);
+  $('#cond-daysub').textContent=!tb?'':over?'Anggaran sudah habis':rest<0?`Lewat dari jatah ${rp(quota)}`:`dari ${rp(quota)}`;
+  /* Warna sama dengan notifikasi: di atas 50% kuning, di atas 90% merah */
+  const bar=$('#cond-bar');bar.style.width=Math.min(100,r*100)+'%';bar.style.backgroundColor=r>.9?'#B4443C':r>.5?'#D9A21B':'#1A262E';
+  const now=$('#cond-now');now.hidden=!tb;now.style.left=(time*100)+'%';
+  $('#cond-bartxt').textContent=!tb?'Atur anggaran agar batas harian terhitung.':over?`Melebihi anggaran ${rp(-left)} (${pct}%)`:`${pct}% terpakai \u00b7 ${days} hari lagi \u00b7 garis = hari ini`;
+  $('#cond-barwrap').setAttribute('aria-label',tb?`Anggaran terpakai ${pct} persen, bulan sudah berjalan ${Math.round(time*100)} persen`:'Anggaran belum diatur');
+  /* Daftar pesan bubble: [judul, isi] */
+  const msg=[],j=`bulan baru jalan ${Math.round(time*100)}%`;
+  if(!tb){msg.push(['Belum ada anggaran.','Atur anggaran bulan ini supaya batas harian bisa dihitung.'],['Mulai dari yang rutin.','Isi dulu anggaran makan dan transportasi.'])}
+  else{
+    const gap=r-time;
+    if(over)msg.push(['Anggaran terlampaui.','Tahan pengeluaran non-wajib sampai bulan depan.']);
+    else if(gap>.05)msg.push(['Terlalu cepat.',`Terpakai ${pct}%, padahal ${j}.`]);
+    else if(gap<-.05)msg.push(['Lebih hemat dari jadwal.',`Terpakai ${pct}%, sementara ${j}.`]);
+    else msg.push(['Sesuai jadwal.',`Terpakai ${pct}%, ${j}.`]);
+    /* Yang pas 100% dilewati (biasanya tagihan yang sudah lunas) */
+    const w=cat.filter(k=>k.v!=k.b&&k.v/k.b>.5).sort((p,q)=>q.v/q.b-p.v/p.b||q.v-p.v)[0];
+    if(w)msg.push(w.v>w.b?['Sudah lewat.',`${w.c} lebih Rp ${cmp(w.v-w.b)} dari anggaran.`]:['Rem dulu.',`${w.c} tinggal Rp ${cmp(w.b-w.v)}.`]);
+    if(cs.length&&cs[0][0]!='Lainnya')msg.push(['Paling besar bulan ini.',`${cs[0][0]}, Rp ${cmp(cs[0][1])}.`]);
+    if(!over){
+      msg.push(!td?['Hari ini masih bersih.',`Jatahmu Rp ${cmp(quota)}.`]:rest<0?['Jatah hari ini lewat.','Besok dikurangi jajannya, ya.']:['Hari ini aman.',`Terpakai Rp ${cmp(td)}, masih ada Rp ${cmp(rest)}.`]);
+      msg.push(['Rata-rata sejauh ini.',`Rp ${cmp(Math.round(ts/today.getDate()))} per hari. Ke depan, batasnya Rp ${cmp(Math.floor(left/days))}.`]);
+    }
+    msg.push(r>.5?['Tips.','Sebelum beli, tanya: perlu sekarang atau bisa ditunda?']:['Tips.','Sisa yang aman bisa disisihkan ke target tabungan.']);
+  }
   el.hidden=false;
+  rotateCoach(msg);
+}
+/* Ganti isi bubble tiap 6 detik. Ketuk bubble untuk lanjut ke pesan berikutnya. */
+function rotateCoach(msg){
+  const p=$('#cond-coach-t'),key=JSON.stringify(msg),R=rotateCoach;
+  if(R.key===key)return; /* data tidak berubah: biarkan putaran berjalan */
+  R.key=key;clearInterval(R.timer);clearTimeout(R.fade);
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,html=([h,t])=>`<b>${esc(h)}</b> ${esc(t)}`;
+  let n=0;
+  p.setAttribute('aria-live','off'); /* agar pembaca layar tidak membacakan tiap pergantian */
+  p.style.minHeight='';p.style.cursor='pointer';
+  p.innerHTML=`<span style="display:block;transition:${calm?'none':'opacity .3s ease,transform .3s ease'}">${html(msg[0])}</span>`;
+  const box=p.firstElementChild;
+  /* Samakan tinggi bubble dengan pesan terpanjang supaya kartu tidak naik turun */
+  requestAnimationFrame(()=>{let h=0;msg.forEach(m=>{box.innerHTML=html(m);h=Math.max(h,p.offsetHeight)});box.innerHTML=html(msg[n]);if(h)p.style.minHeight=h+'px'});
+  const next=()=>{
+    const show=()=>{n=(n+1)%msg.length;box.innerHTML=html(msg[n]);box.style.opacity=1;box.style.transform='none'};
+    if(calm)return show();
+    box.style.opacity=0;box.style.transform='translateY(-4px)';R.fade=setTimeout(show,300)};
+  const start=()=>{clearInterval(R.timer);if(msg.length>1)R.timer=setInterval(()=>{if(!document.hidden)next()},6000)};
+  p.onclick=()=>{clearTimeout(R.fade);next();start()};
+  start();
 }
 function renderGoalCard(){
   const el=$('#gcard');if(!el)return;
