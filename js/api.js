@@ -26,7 +26,7 @@ async function loadAll(){
   const go=Object.fromEntries(gr.map(x=>[x.id,x.sort_order]));gr.forEach(x=>{KID[x.kind]=x.id});
   CATS.income.length=0;CATS.expense.length=0;CH.clear();HEALTH.reset(pr&&pr.data&&pr.data.budget_model);HEALTH.loadStatus(pr&&pr.data&&pr.data.emergency_status);
   ct.slice().sort((a,b)=>(go[a.group_id]-go[b.group_id])||(a.sort_order-b.sort_order)||a.name.localeCompare(b.name)).forEach(c=>{const k=kind[c.group_id],ty=k=='income'?'income':'expense';if(!CATS[ty].includes(c.name))CATS[ty].push(c.name);if(ty=='expense')CK[c.name]=k;if(c.is_archived)CH.add(ty+'|'+c.name);if(ty=='expense'&&k=='expense'&&c.need_type)HEALTH.load(c.name,c.need_type);if(okI(c.icon))CI[c.name]=c.icon});
-  S.wallets=ws.map(w=>({id:w.id,n:w.name,ty:w.type,ib:num(w.initial_balance),b:num(w.initial_balance),ar:!!w.is_archived,so:('sort_order' in w)?(w.sort_order||0):undefined,ic:okI(w.icon),nt:('note' in w)?(w.note||''):undefined,sh:('show_total' in w)?w.show_total!==false:undefined}));
+  S.wallets=ws.map(w=>({id:w.id,n:w.name,ty:w.type,ib:num(w.initial_balance),b:num(w.initial_balance),ar:!!w.is_archived,so:('sort_order' in w)?(w.sort_order||0):undefined,ic:okI(w.icon),nt:('note' in w)?(w.note||''):undefined,sh:('show_total' in w)?w.show_total!==false:undefined,ef:('is_emergency' in w)?!!w.is_emergency:undefined}));
   const W=Object.fromEntries(S.wallets.map(w=>[w.id,w]));
   tx.forEach(r=>{const a=num(r.amount);if(r.type=='income')W[r.wallet_id].b+=a;else{W[r.wallet_id].b-=a;if(r.type=='transfer'&&r.to_wallet_id)W[r.to_wallet_id].b+=a}});
   S.tx=tx.map(r=>({id:r.id,t:r.type,a:num(r.amount),w:r.wallet_id,tw:r.to_wallet_id||undefined,c:r.type=='transfer'?'Transfer':(CNAME[r.category_id]||'Lainnya'),i:r.item_name||'',d:pd(r.tx_date),g:r.goal_id||undefined,ext:r.external_id||undefined}));
@@ -87,6 +87,7 @@ const API={
   catHide:(t,n,hide)=>run(()=>db.from('categories').update({is_archived:!!hide}).eq('id',CID[t+'|'+n])),
   catNeed:(t,n,v)=>run(()=>db.from('categories').update({need_type:v}).eq('id',CID[t+'|'+n])),
   model:k=>run(()=>db.from('profiles').upsert({user_id:UID,budget_model:k})),
+  walletEf:w=>run(()=>db.from('wallets').update({is_emergency:!!w.ef}).eq('id',w.id)),
   emergency:v=>run(()=>db.from('profiles').upsert({user_id:UID,emergency_status:v})),
   budget:(m,c,a)=>{const cid=CID['expense|'+c],mo=ymd2(m);return run(()=>a>0?db.from('budgets').upsert({user_id:UID,category_id:cid,month:mo,amount:a},{onConflict:'user_id,category_id,month'}):db.from('budgets').delete().eq('category_id',cid).eq('month',mo))}
 };
