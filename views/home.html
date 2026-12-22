@@ -48,9 +48,9 @@
     </div>
     <div class="mt-4 grid grid-cols-2">
       <div class="min-w-0"><p class="text-caption text-muted">Sisa anggaran</p><p id="cond-left" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p></div>
-      <div class="min-w-0 border-l border-line pl-4"><p class="text-caption text-muted">Aman per hari</p><p id="cond-day" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p></div>
+      <div class="min-w-0 border-l border-line pl-4"><p class="text-caption text-muted">Sisa hari ini</p><p id="cond-day" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p><p id="cond-daysub" class="num text-micro text-muted"></p></div>
     </div>
-    <div class="mt-4 h-1.5 rounded-full bg-track" role="img" id="cond-barwrap"><div id="cond-bar" class="h-full w-0 rounded-full bg-ink transition-[width] duration-500 ease-out motion-reduce:transition-none"></div></div>
+    <div class="mt-4 h-1.5 rounded-full bg-track" role="img" id="cond-barwrap" style="position:relative"><div id="cond-bar" class="h-full w-0 rounded-full bg-ink transition-[width] duration-500 ease-out motion-reduce:transition-none"></div><span id="cond-now" aria-hidden="true" hidden style="position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:#737C83"></span></div>
     <p id="cond-bartxt" class="mt-2 text-caption text-muted"></p>
     <div class="coach"><img src="img/full-thumbsup.webp" alt="" width="138" height="300" decoding="async"><p id="cond-coach-t" class="coach-b" role="status"></p></div>
   </section>
