@@ -1,21 +1,20 @@
 <div id="v-st" class="hidden">
-  <header class="rounded-b-hero bg-ink px-6 pb-7 pt-[calc(24px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-6">
-    <h1 class="text-h1">Statistik</h1>
-    <div class="seg-d mt-5 flex rounded-full bg-ink-soft p-1" role="tablist" aria-label="Periode">
-      <button role="tab" aria-selected="false" data-sg="week">Mingguan</button><button role="tab" aria-selected="true" data-sg="month">Bulanan</button><button role="tab" aria-selected="false" data-sg="year">Tahunan</button>
+  <header class="rounded-b-hero bg-ink px-6 pb-5 pt-[calc(16px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-5">
+    <h1 class="text-title">Statistik</h1>
+    <div class="mt-3 flex items-center gap-2">
+      <button id="sprev" class="icon-btn on-ink shrink-0" aria-label="Periode sebelumnya"><i data-i="back"></i></button>
+      <p id="slabel" class="min-w-0 flex-1 text-center text-body font-semibold" aria-live="polite"></p>
+      <button id="snext" class="icon-btn on-ink shrink-0 disabled:pointer-events-none disabled:opacity-40" aria-label="Periode berikutnya"><i data-i="next"></i></button>
+      <label for="sg" class="sr-only">Jenis periode</label>
+      <select id="sg" class="h-11 shrink-0 rounded-full border-0 bg-accent px-3 text-body font-medium text-ink"><option value="week">Mingguan</option><option value="month">Bulanan</option><option value="year">Tahunan</option></select>
     </div>
-    <div class="mt-4 flex items-center justify-between">
-      <button id="sprev" class="icon-btn on-ink" aria-label="Periode sebelumnya"><i data-i="back"></i></button>
-      <p id="slabel" class="text-title" aria-live="polite"></p>
-      <button id="snext" class="icon-btn on-ink disabled:pointer-events-none disabled:opacity-40" aria-label="Periode berikutnya"><i data-i="next"></i></button>
-    </div>
-    <div class="mt-6 grid grid-cols-2 border-t border-white/10 pt-5">
+    <div class="mt-4 grid grid-cols-2 border-t border-white/10 pt-3">
       <div><p class="text-caption text-muted-onink">Pemasukan</p><p id="sin" data-fit="22-10" class="kpi-h num text-accent"></p><p id="sdin" class="text-micro text-muted-onink"></p></div>
       <div class="border-l border-white/10 pl-5"><p class="text-caption text-muted-onink">Pengeluaran</p><p id="sout" data-fit="22-10" class="kpi-h num"></p><p id="sdout" class="text-micro text-muted-onink"></p></div>
     </div>
-    <p id="snet" class="mt-3 text-caption text-muted-onink"></p>
+    <p id="snet" class="mt-2 text-caption text-muted-onink"></p>
   </header>
-  <div class="mx-5 mt-5 space-y-5 md:mx-0 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
+  <div class="mx-5 mt-4 space-y-4 md:mx-0 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
     <div class="lg:col-span-2"><label for="sfsel" class="sr-only">Filter wallet</label><select id="sfsel" class="field sel !bg-surface"></select></div>
     <section class="card" aria-labelledby="h-sc">
       <h2 id="h-sc" class="text-title">Arus kas</h2><p class="text-caption text-muted">Pemasukan dan pengeluaran per periode</p>
