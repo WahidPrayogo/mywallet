@@ -53,3 +53,55 @@ sh.querySelectorAll('[data-fclose]').forEach(b=>b.addEventListener('click',close
 document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
 $('#tfreset').addEventListener('click',()=>{R.w='in';R.type='all';R.g='month';R.off=0;R.from=R.to=null;document.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.rt=='all'));renderTx()});
 window.addEventListener('hashchange',()=>{sh.classList.add('hidden');document.body.classList.remove('overflow-hidden')})}
+
+/* Dropdown periode untuk #tg (Transaksi) dan #sg (Statistik). */
+function periodMenu(sel){
+  if(!document.getElementById('pm-css')){
+    const s=document.createElement('style');s.id='pm-css';
+    s.textContent=`
+.pm-nav{display:flex;flex:1;min-width:0;align-items:center;border-radius:999px;background:#2A363E}
+.pm-nav>button{background:transparent}
+.pm-nav>p{line-height:18px}
+.pm{position:relative;flex:none}
+.pm-btn{display:flex;height:44px;align-items:center;gap:6px;padding:0 12px 0 16px;border-radius:999px;background:#D8F179;color:#1A262E;font-size:14px;font-weight:600;transition:transform .15s}
+.pm-btn:active{transform:scale(.95)}
+.pm-btn svg{transition:transform .25s}.pm.open .pm-btn svg{transform:rotate(180deg)}
+.pm-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:40;width:264px;padding:6px;border-radius:20px;background:#fff;color:#1A262E;box-shadow:0 16px 40px rgba(26,38,46,.28);transform-origin:top right;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.92);transition:opacity .18s,transform .25s cubic-bezier(.2,1.3,.4,1),visibility 0s .25s}
+.pm.open .pm-menu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.pm-item{display:flex;width:100%;align-items:center;gap:12px;padding:8px;border-radius:14px;text-align:left}
+.pm-item:hover{background:#F2F2EE}.pm-item[aria-checked=true]{background:#F1F3E6}
+.pm.open .pm-item{animation:pmIn .25s ease-out both;animation-delay:calc(var(--i)*45ms)}
+.pm-ic{display:grid;width:40px;height:40px;flex:none;place-items:center;border-radius:12px;background:#F2F2EE}
+.pm-item[aria-checked=true] .pm-ic{background:#1A262E;color:#D8F179}
+.pm-txt{flex:1;min-width:0}.pm-txt b{display:block;font-size:14px;font-weight:600}.pm-txt small{display:block;font-size:11px;color:#5F6A71}
+.pm-ok{display:grid;width:22px;height:22px;flex:none;place-items:center;border-radius:999px;background:#1A262E;color:#D8F179;visibility:hidden}
+.pm-item[aria-checked=true] .pm-ok{visibility:visible}
+@keyframes pmIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}`;
+    document.head.appendChild(s);
+  }
+  const row=sel.parentElement,[prev,label,next]=row.children,nav=document.createElement('div'),wrap=document.createElement('div');
+  nav.className='pm-nav';row.insertBefore(nav,prev);nav.append(prev,label,next);
+  const INFO={week:['Mingguan','Minggu ini','<path d="M8 15h8"/>'],month:['Bulanan','Bulan ini','<path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>'],year:['Tahunan','Tahun ini','<path d="m9 16 2 2 4-4"/>']};
+  const svg=(p,z)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  wrap.className='pm';
+  wrap.innerHTML=`<button type="button" class="pm-btn on-ink" aria-haspopup="menu" aria-expanded="false"><span></span>${svg('<path d="m6 9 6 6 6-6"/>',16)}</button><div class="pm-menu" role="menu" aria-label="Jenis periode">${Object.entries(INFO).map(([k,[name,now,p]],i)=>`<button type="button" role="menuitemradio" class="pm-item" data-pm="${k}" style="--i:${i}"><span class="pm-ic">${svg('<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>'+p,20)}</span><span class="pm-txt"><b>${name}</b><small>${now} · ${tlab(k,...period(k,0))}</small></span><span class="pm-ok">${ic('check',14)}</span></button>`).join('')}</div>`;
+  sel.after(wrap);sel.style.display='none';
+  const btn=wrap.firstElementChild,items=[...wrap.querySelectorAll('[data-pm]')];
+  const sync=()=>{const v=sel.value;btn.firstElementChild.textContent=INFO[v]?INFO[v][0]:'Kustom';items.forEach(x=>x.setAttribute('aria-checked',x.dataset.pm==v))};
+  const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  Object.defineProperty(sel,'value',{get(){return d.get.call(this)},set(v){d.set.call(this,v);sync()}});
+  const open=on=>{wrap.classList.toggle('open',on);btn.setAttribute('aria-expanded',on);if(on)setTimeout(()=>(items.find(x=>x.getAttribute('aria-checked')=='true')||items[0]).focus(),30)};
+  btn.addEventListener('click',()=>open(!wrap.classList.contains('open')));
+  items.forEach(x=>x.addEventListener('click',()=>{open(false);btn.focus();if(sel.value!=x.dataset.pm){sel.value=x.dataset.pm;sel.dispatchEvent(new Event('change',{bubbles:true}))}}));
+  wrap.addEventListener('keydown',e=>{
+    if(e.key=='Escape'){open(false);btn.focus()}
+    if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();const i=items.indexOf(document.activeElement);items[(i+(e.key=='ArrowDown'?1:-1)+items.length)%items.length].focus()}
+  });
+  document.addEventListener('click',e=>{if(!wrap.contains(e.target))open(false)});
+  addEventListener('hashchange',()=>open(false));
+  /* Label periode meluncur halus setiap berganti */
+  let last=label.textContent;
+  new MutationObserver(()=>{if(label.textContent==last)return;last=label.textContent;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)label.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}).observe(label,{childList:true});
+  sync();
+}
+periodMenu($('#tg'));
