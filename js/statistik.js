@@ -75,3 +75,5 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id=='sg'){ST.g=e.target.value;ST.off=0;ST.sel=null;renderStats()}else if(e.target.id=='sfsel'){ST.w=e.target.value;ST.sel=null;renderStats()}else if(e.target.id=='tfws'){R.w=e.target.value;renderTx()}});
 document.addEventListener('keydown',e=>{const bi=e.target.closest&&e.target.closest('[data-bi]');if(bi&&(e.key=='Enter'||e.key==' ')){e.preventDefault();ST.sel=+bi.dataset.bi;ST.kf=true;renderStats()}});
+
+periodMenu($('#sg'));
