@@ -55,3 +55,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .coach-b::before{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right-color:#F2F2EE}
 .coach-b.bad{background:#FBEDEB}
 .coach-b.bad::before{border-right-color:#FBEDEB}
+
+#v-tx header>div:first-child,#v-st header>h1{display:none}
+.hsw{margin-top:0}
+.hsw a{flex:1;margin:0;padding:12px 0;text-align:center;border-bottom-color:rgba(255,255,255,.1)}
