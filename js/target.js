@@ -2,6 +2,7 @@
 function renderTg(){
   const tot=GL.reduce((s,g)=>s+gs(g),0),tt=GL.reduce((s,g)=>s+g.t,0);
   $('#tgsaved').textContent=rp(tot);$('#tgbar').style.width=(tt?Math.min(100,Math.round(tot/tt*100)):0)+'%';
+  $('#tgtotal').textContent=rp(tt);requestAnimationFrame(fitAll);
   $('#tgsub').textContent=GL.length?`dari ${rp(tt)} pada ${GL.length} target`:'Belum ada target';
   $('#tglist').innerHTML=GL.length?GL.map(g=>{
     const s=gs(g),p=Math.max(0,Math.min(1,s/g.t)),pc=Math.round(p*100),rem=Math.max(0,g.t-s);let st='Target tercapai.';
