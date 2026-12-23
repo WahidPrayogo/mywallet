@@ -4,6 +4,9 @@ on:
   push:
     branches: [test]
 
+permissions:
+  contents: write   # untuk membuat GitHub Release
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -16,6 +19,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Siapkan keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "Secret KEYSTORE_BASE64 / KEYSTORE_PASSWORD belum diisi"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/wallet.keystore"
       - run: npm install
       - run: npm run www
       - run: npx cap add android
@@ -45,11 +58,46 @@ jobs:
             echo "assets/icon-foreground.png tidak ditemukan, langkah dilewati"
           fi
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Atur tanda tangan dan nomor versi
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              defaultConfig {
+                  versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER"))
+                  versionName "1.0." + System.getenv("GITHUB_RUN_NUMBER")
+              }
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("RUNNER_TEMP") + "/wallet.keystore")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias "wallet"
+                      keyPassword System.getenv("KEYSTORE_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          EOF
+      - name: Build APK release
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease
       - name: Ganti nama APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk "out/myWallet-${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/myWallet-${{ github.run_number }}.apk"
+      - name: Terbitkan ke GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          APK="out/myWallet-${{ github.run_number }}.apk"
+          gh release create "$TAG" "$APK" --title "myWallet $TAG" --notes "Build dari $GITHUB_SHA" --target "$GITHUB_SHA" \
+            || gh release upload "$TAG" "$APK" --clobber
       - uses: actions/upload-artifact@v7
         with:
           name: myWallet-apk
