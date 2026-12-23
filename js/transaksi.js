@@ -10,9 +10,11 @@ const CWARNA={'Makanan & Minuman':'#D6BF9D','Transportasi':'#B2BAC5','Rumah Tang
 const cwarna=c=>CWARNA[c]||SERI[[...String(c)].reduce((s,ch)=>s+ch.charCodeAt(0),0)%SERI.length];
 const CPENDEK={'Makanan & Minuman':'Makanan','Pakaian & Aksesori':'Pakaian','Langganan Aplikasi':'Langganan'};
 const cpendek=c=>CPENDEK[c]||c;
+/* Warna untuk satu bar/legenda: ikut warna kategori, diganti bila sudah terpakai. */
+const cwarnaUnik=cats=>{const pakai=new Set();return cats.map(c=>{let w=c=='Lainnya'?'#293A42':cwarna(c);if(pakai.has(w))w=[...SERI,'#293A42'].find(v=>!pakai.has(v))||w;pakai.add(w);return w})};
 /* Porsi pengeluaran per kategori dalam satu hari: 3 terbesar + Lainnya. */
 const dayBar=l=>{const m=new Map();l.filter(x=>x.t=='expense').forEach(x=>m.set(x.c,(m.get(x.c)||0)+x.a));if(m.size<2)return '';
-  const all=[...m].sort((x,y)=>y[1]-x[1]),tot=all.reduce((s,p)=>s+p[1],0),top=all.slice(0,3).map(([c,a])=>[cpendek(c),a,cwarna(c)]),rest=all.slice(3).reduce((s,p)=>s+p[1],0);
+  const all=[...m].sort((x,y)=>y[1]-x[1]),tot=all.reduce((s,p)=>s+p[1],0),wr=cwarnaUnik(all.slice(0,3).map(p=>p[0])),top=all.slice(0,3).map(([c,a],i)=>[cpendek(c),a,wr[i]]),rest=all.slice(3).reduce((s,p)=>s+p[1],0);
   if(rest)top.push(['Lainnya',rest,'#293A42']);
   return `<div class="mt-3" style="display:flex;gap:4px;height:8px" aria-hidden="true">${top.map(([,a,w])=>`<span style="flex:${a} 1 0;min-width:4px;border-radius:3px;background:${w}"></span>`).join('')}</div><p class="mt-2 text-micro text-muted" style="display:flex;flex-wrap:wrap;column-gap:12px">${top.map(([n,a,w])=>`<span><i style="display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:4px;background:${w}"></i>${esc(n)} ${a/tot<.01?'<1':Math.round(a/tot*100)}%</span>`).join('')}</p>`};
 const sgn=n=>(n<0?'−':'+')+rp(n);
