@@ -1,5 +1,5 @@
 /* View Wallet (#v-wl), detail wallet (#v-wd), sheet wallet, dan sheet urutan wallet. */
-const WT={cash:'Tunai',bank:'Bank',ewallet:'E-wallet',other:'Lainnya',investment:'Investasi'},WI={cash:'cash',bank:'bank',ewallet:'phone',other:'wallet',investment:'bank'};
+const WT={cash:'Tunai',bank:'Bank',ewallet:'E-wallet',other:'Lainnya',investment:'Investasi'},WI={cash:'cash',bank:'bank',ewallet:'phone',other:'wallet',investment:'trending'};
 let WID=null,WE=null,WTY='cash',wop=null;
 $('#warch').addEventListener('click',()=>{const w=WE;if(!w)return;
   if(!w.ar&&act().length<=1){$('#werr').textContent='Minimal harus ada satu wallet aktif.';return}
@@ -8,8 +8,18 @@ const ICONS=['wallet','cash','bank','phone','bag','case','home','utensils','coff
 const ICOL={wallet:'Dompet',cash:'Uang tunai',bank:'Bank',phone:'Ponsel',bag:'Belanja',case:'Pekerjaan',home:'Rumah',utensils:'Makan',coffee:'Kopi',car:'Kendaraan',plane:'Perjalanan',zap:'Listrik',wifi:'Internet',droplet:'Air',heart:'Kesehatan',book:'Pendidikan',shirt:'Pakaian',gift:'Hadiah',music:'Hiburan',gamepad:'Game',users:'Keluarga',receipt:'Tagihan',trending:'Investasi',target:'Target',star:'Favorit',wrench:'Perbaikan'};
 const okI=i=>ICONS.includes(i)?i:undefined;
 let WIC=null;
-const renderWI=()=>{$('#wicons').innerHTML=ICONS.map(n=>`<button type="button" class="icobtn" data-wi="${n}" aria-pressed="${(WIC||WI[WTY])==n}" aria-label="${ICOL[n]}" title="${ICOL[n]}">${ic(n,20)}</button>`).join('')};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(b){WIC=b.dataset.wi;renderWI()}});
+ICONS.push(...Object.keys(IKX));
+const curWI=()=>WIC||WI[WTY];
+function renderWP(){const ib=+($('#wbal').value.replace(/\D/g,'')||0),n=$('#wname').value.trim();
+  $('#wp-ic').innerHTML=ic(curWI(),24);$('#wp-pick').innerHTML=ic(curWI(),26);
+  $('#wp-name').textContent=(n||'Wallet baru')+' \u00b7 '+WT[WTY];$('#wp-bal').textContent=rp(WE?WE.b+ib-WE.ib:ib)}
+const renderWI=()=>{$('#wicons').innerHTML=ikRow(ikSaran($('#wname').value,curWI(),[WI[WTY],'wallet','piggy-bank','coins','credit-card']),curWI());renderWP()};
+const setWI=n=>{WIC=n;renderWI()};
+document.addEventListener('click',e=>{
+  const q=e.target.closest('#wsheet [data-ikq]');if(q){setWI(q.dataset.ikq);return}
+  const o=e.target.closest('#wsheet [data-ikopen]');if(o)ikOpen(curWI(),setWI,S.wallets.map(w=>w.ic||WI[w.ty]),'#wp-pick')});
+$('#wname').addEventListener('input',renderWI);
+$('#wbal').addEventListener('input',()=>setTimeout(renderWP));
 function walletDeleteForm(w,btn){
   if(!w)return;
   if(S.wallets.length<=1){toast('Minimal harus ada satu wallet');return}
@@ -66,8 +76,8 @@ function renderWallets(){
   const vis=ws.filter(w=>WF=='all'||w.ty==WF),list=vis.filter(w=>!w.ar&&(WTAB=='my')==(w.sh!==false)),ar=vis.filter(w=>w.ar);
   const chev=`<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${WDD?'m6 15 6-6 6 6':'m6 9 6 6 6-6'}"/></svg>`,tick='<span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-accent"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>';
   const opt=k=>{const l=ws.filter(w=>!w.ar&&(WTAB=='my')==(w.sh!==false)&&(k=='all'||w.ty==k)),on=WF==k;
-    return `<button type="button" role="menuitemradio" aria-checked="${on}" data-wfo="${k}" class="flex w-full items-center gap-3 rounded-2xl p-2 text-left ${on?'bg-surface':''}"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl ${k=='all'?'bg-ink text-accent':'text-ink'}" style="${k=='all'?'':'background:'+WTINT[k]+';'}box-shadow:0 0 0 2px #fff">${ic(k=='all'?'wallet':WI[k],20)}</span><span class="min-w-0 flex-1"><span class="block text-body font-semibold">${k=='all'?'Semua jenis':WT[k]}</span><span class="num block text-caption text-muted">${l.length} wallet \u00b7 ${bal(l.reduce((s,w)=>s+w.b,0))}</span></span>${on?tick:''}</button>`};
-  const sel=present.length>1?`<div class="relative shrink-0" data-wfdd><button type="button" id="wfbtn" aria-haspopup="menu" aria-expanded="${WDD}" class="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-body font-semibold text-ink">${WF=='all'?'Semua jenis':WT[WF]}${chev}</button>${WDD?`<div id="wfmenu" role="menu" aria-label="Filter tipe wallet" class="absolute right-0 top-full z-20 mt-2 w-72 overflow-y-auto rounded-3xl p-2" style="background:#E9E7F5;border:1.5px solid #8E85C6;box-shadow:0 16px 40px rgba(26,38,46,.22);max-width:calc(100vw - 72px);max-height:60vh;scroll-margin-bottom:120px">${['all',...present].map(opt).join('')}</div>`:''}</div>`:'';
+    return `<button type="button" role="menuitemradio" aria-checked="${on}" data-wfo="${k}" class="flex w-full items-center gap-3 rounded-2xl p-2 text-left ${on?'bg-accent-tint':''}"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl ${on?'bg-ink text-accent':'bg-chip text-ink'}">${ic(k=='all'?'wallet':WI[k],20)}</span><span class="min-w-0 flex-1"><span class="block text-body font-semibold">${k=='all'?'Semua jenis':WT[k]}</span><span class="num block text-caption text-muted">${l.length} wallet \u00b7 ${bal(l.reduce((s,w)=>s+w.b,0))}</span></span>${on?tick:''}</button>`};
+  const sel=present.length>1?`<div class="relative shrink-0" data-wfdd><button type="button" id="wfbtn" aria-haspopup="menu" aria-expanded="${WDD}" class="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-body font-semibold text-ink">${WF=='all'?'Semua jenis':WT[WF]}${chev}</button>${WDD?`<div id="wfmenu" role="menu" aria-label="Filter tipe wallet" class="absolute right-0 top-full z-20 mt-2 w-72 overflow-y-auto rounded-3xl bg-surface p-2 shadow-xl" style="max-width:calc(100vw - 72px);max-height:60vh;scroll-margin-bottom:120px">${['all',...present].map(opt).join('')}</div>`:''}</div>`:'';
   const tabs=[['my','MyWallet'],['add','Additional Wallet']].map(([k,l])=>`<button type="button" role="tab" data-wtab="${k}" aria-selected="${WTAB==k}">${l}</button>`).join('');
   const body=WORDER.map(k=>{const l=list.filter(w=>w.ty==k);return l.length?wgroup(k,l):''}).join('')||`<p class="py-8 text-center text-caption text-muted">Belum ada wallet di tab ini${WF=='all'?'':' untuk jenis '+WT[WF]}.</p>`;
   $('#wgrid').innerHTML=`<div class="card"><div class="flex items-center justify-between gap-3"><h2 class="text-title">Daftar wallet</h2>${sel}</div><div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Kelompok wallet">${tabs}</div>${body}${ar.length?wfold('ar','Diarsipkan',ar):''}</div>`;
@@ -94,7 +104,7 @@ function renderWD(){
   $('#wdlist').innerHTML=rows.length?grp(rows):`<div class="card py-10 text-center"><p class="text-body font-medium">Belum ada transaksi</p><p class="mt-1 text-caption text-muted">Tidak ada transaksi di wallet ini dalam 7 hari terakhir.</p></div>`;
   return true;
 }
-const renderWT=()=>{$('#wtype').innerHTML=Object.entries(WT).map(([k,l])=>`<button class="chipbtn" data-wt="${k}" aria-pressed="${WTY==k}">${l}</button>`).join('')};
+const renderWT=()=>{$('#wtype').innerHTML=Object.entries(WT).map(([k,l])=>`<button type="button" data-wt="${k}" aria-pressed="${WTY==k}" aria-label="${l}" title="${l}">${ic(WI[k],20)}<span>${l}</span></button>`).join('')};
 function openWS(w,b){wop=b;WE=w||null;WTY=w?w.ty:'cash';$('#wname').value=w?w.n:'';$('#wbal').value=w&&w.ib?w.ib.toLocaleString('id-ID'):'';$('#wnote').value=w&&w.nt?w.nt:'';$('#wshow').checked=!(w&&w.sh===false);$('#werr').textContent='';$('#ws-title').textContent=w?'Ubah wallet':'Tambah wallet';$('#wsave').textContent=w?'Simpan perubahan':'Simpan wallet';const ab=$('#warch');ab.classList.toggle('hidden',!w);ab.textContent=w&&w.ar?'Aktifkan kembali wallet':'Arsipkan wallet';const wd=$('#wdel');wd.classList.toggle('hidden',!w);wd.textContent='Hapus wallet';WIC=w&&w.ic?w.ic:null;renderWT();renderWI();$('#wsheet').classList.remove('hidden');setTimeout(()=>$('#wname').focus(),50)}
 function closeWS(){$('#wsheet').classList.add('hidden');if(wop)wop.focus()}
 function saveW(){
@@ -107,7 +117,7 @@ function saveW(){
 document.addEventListener('click',e=>{
   const a=e.target.closest('#wadd');if(a){openWS(null,a);return}
   const ed=e.target.closest('[data-wedit]');if(ed){openWS(S.wallets.find(w=>w.id===ed.dataset.wedit),ed);return}
-  const t=e.target.closest('[data-wt]');if(t){WTY=t.dataset.wt;renderWT();renderWI();return}
+  const t=e.target.closest('[data-wt]');if(t){WTY=t.dataset.wt;renderWT();renderWI();document.querySelector(`[data-wt="${WTY}"]`).focus();return}
   if(e.target.closest('[data-wclose]'))closeWS();
   if(e.target.closest('#wsave'))saveW();
 });
