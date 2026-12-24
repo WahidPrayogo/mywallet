@@ -30,7 +30,7 @@ function deleteWallet(w){
 $('#wdel').addEventListener('click',()=>{const w=WE;closeWS();walletDeleteForm(w,null)});
 let OL=[];
 const upI='<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',dnI='<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-function renderOrder(f){$('#o-list').innerHTML=OL.map((id,i)=>{const w=S.wallets.find(x=>x.id==id);return `<li class="flex items-center gap-3 border-b border-line px-2 py-2 last:border-0"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-chip text-ink">${ic(w.ic||WI[w.ty],22)}</span><span class="min-w-0 flex-1"><span class="block truncate text-body font-medium"><span class="num mr-1 text-muted">${i+1}.</span>${esc(w.n)}</span><span class="block truncate text-caption text-muted">${w.sh===false?'Additional Wallet':'MyWallet'}</span></span><button type="button" data-om="${i}" data-dir="-1" aria-label="Naikkan ${esc(w.n)}" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink disabled:opacity-30" ${i==0?'disabled':''}>${upI}</button><button type="button" data-om="${i}" data-dir="1" aria-label="Turunkan ${esc(w.n)}" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink disabled:opacity-30" ${i==OL.length-1?'disabled':''}>${dnI}</button></li>`}).join('');
+function renderOrder(f){$('#o-list').innerHTML=OL.map((id,i)=>{const w=S.wallets.find(x=>x.id==id);return `<li class="flex items-center gap-3 border-b border-line px-2 py-2 last:border-0"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-ink" style="background:${WTINT[w.ty]||WTINT.other}">${ic(w.ic||WI[w.ty],22)}</span><span class="min-w-0 flex-1"><span class="block truncate text-body font-medium"><span class="num mr-1 text-muted">${i+1}.</span>${esc(w.n)}</span><span class="block truncate text-caption text-muted">${w.sh===false?'Additional Wallet':'MyWallet'}</span></span><button type="button" data-om="${i}" data-dir="-1" aria-label="Naikkan ${esc(w.n)}" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink disabled:opacity-30" ${i==0?'disabled':''}>${upI}</button><button type="button" data-om="${i}" data-dir="1" aria-label="Turunkan ${esc(w.n)}" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink disabled:opacity-30" ${i==OL.length-1?'disabled':''}>${dnI}</button></li>`}).join('');
   if(f){const b=document.querySelector(`#o-list [data-om="${f[0]}"][data-dir="${f[1]}"]`)||document.querySelector(`#o-list [data-om="${f[0]}"]:not(:disabled)`);if(b)b.focus()}}
 function openOrder(){OL=stripWallets().map(w=>w.id);renderOrder();$('#osheet').classList.remove('hidden')}
 function closeO(){$('#osheet').classList.add('hidden');const b=$('#word');if(b)b.focus()}
@@ -41,13 +41,16 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#o-save')){const ws=OL.map((id,i)=>{const w=S.wallets.find(x=>x.id==id);w.so=100+i;return w});API.order(ws);renderHero();closeO();toast('Urutan wallet disimpan');return}
   if(e.target.closest('#o-reset')){const ws=S.wallets.filter(w=>!w.ar&&w.so>=100);ws.forEach(w=>{w.so=0});if(ws.length)API.order(ws);renderHero();closeO();toast('Urutan kembali otomatis')}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#osheet').classList.contains('hidden')&&!PK)closeO()});
-const WORDER=['cash','bank','ewallet','investment','other'],WCOL={cash:'#293A42',bank:'#8E85C6',ewallet:'#B2BAC5',investment:'#D6BF9D',other:'#C6CDAE'};
-let WF='all';
+const WORDER=['cash','bank','ewallet','investment','other'],WCOL={cash:'#D8F179',bank:'#8E85C6',ewallet:'#B2BAC5',investment:'#D6BF9D',other:'#C6CDAE'};
+let WF='all',WTAB='my';
+/* warna latar ikon per tipe wallet */
+const WTINT={cash:'#E8F6B5',bank:'#DCD8F2',ewallet:'#F0E4CF',investment:'#DDE3CC',other:'#E3E6EA'};
 const WOPEN={};
 const wrow=(w,showType)=>{const t=WT[w.ty]||'',same=w.n.trim().toLowerCase()==t.toLowerCase(),sub=[showType&&!same?t:'',w.nt||''].filter(Boolean).join(' \u00b7 ');
-  return `<li><button type="button" data-wmenu="${w.id}" aria-haspopup="dialog" aria-label="${esc(w.n)}, saldo ${bal(w.b)}. Buka menu wallet" class="flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-chip/60${w.ar||w.sh===false?' opacity-75':''}"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-chip text-ink">${ic(w.ic||WI[w.ty],20)}</span><span class="min-w-0 flex-1"><span class="block truncate text-body font-semibold">${esc(w.n)}</span>${sub?`<span class="block truncate text-caption text-muted">${esc(sub)}</span>`:''}</span><span class="num shrink-0 text-body font-semibold">${bal(w.b)}</span></button></li>`};
-const wlist=(l,showType)=>`<ul class="card divide-y divide-line overflow-hidden !p-0">${l.map(w=>wrow(w,showType)).join('')}</ul>`;
-const wfold=(key,t,l)=>`<details data-wsec="${key}" class="group"${WOPEN[key]?' open':''}><summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-xl px-1 text-caption font-medium text-muted [&::-webkit-details-marker]:hidden"><span>${t} \u00b7 ${l.length}</span><span class="transition-transform group-open:rotate-90">${ic('next',16)}</span></summary><div class="mt-1">${wlist(l,true)}</div></details>`;
+  return `<li><button type="button" data-wmenu="${w.id}" aria-haspopup="dialog" aria-label="${esc(w.n)}, saldo ${bal(w.b)}. Buka menu wallet" class="flex min-h-[64px] w-full items-center gap-3 px-1 py-3 text-left transition-colors hover:bg-chip/60${w.ar||w.sh===false?' opacity-75':''}"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink" style="background:${WTINT[w.ty]||WTINT.other}">${ic(w.ic||WI[w.ty],20)}</span><span class="min-w-0 flex-1"><span class="block truncate text-body font-semibold">${esc(w.n)}</span>${sub?`<span class="block truncate text-caption text-muted">${esc(sub)}</span>`:''}</span><span class="num shrink-0 text-body font-semibold">${bal(w.b)}</span></button></li>`};
+const wlist=(l,showType)=>`<ul class="divide-y divide-line">${l.map(w=>wrow(w,showType)).join('')}</ul>`;
+const wgroup=(k,l)=>`<section class="mt-3"><div class="flex items-baseline justify-between rounded-lg bg-canvas px-3 py-1.5"><h3 class="text-caption font-medium text-muted">${WT[k]} \u00b7 ${l.length}</h3><p class="num text-caption font-semibold">${bal(l.reduce((s,w)=>s+w.b,0))}</p></div>${wlist(l,false)}</section>`;
+const wfold=(key,t,l)=>`<details data-wsec="${key}" class="group mt-3 border-t border-line pt-1"${WOPEN[key]?' open':''}><summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-xl px-3 text-caption font-medium text-muted [&::-webkit-details-marker]:hidden"><span>${t} \u00b7 ${l.length}</span><span class="transition-transform group-open:rotate-90">${ic('next',16)}</span></summary>${wlist(l,true)}</details>`;
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wsec)WOPEN[d.dataset.wsec]=d.open},true);
 function renderWallets(){
   requestAnimationFrame(fitAll);
@@ -57,18 +60,17 @@ function renderWallets(){
   // komposisi saldo per tipe (hanya wallet yang dihitung di total)
   const by={};tot.forEach(w=>{if(w.b>0)by[w.ty]=(by[w.ty]||0)+w.b});
   const ks=WORDER.filter(k=>by[k]),sum=ks.reduce((s,k)=>s+by[k],0);
-  $('#wbar').innerHTML=sum?`<div class="mt-4 flex h-2 gap-1" role="img" aria-label="Komposisi saldo per tipe wallet">${ks.map(k=>`<span style="flex:${by[k]};background:${WCOL[k]};border-radius:3px"></span>`).join('')}</div><ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">${ks.map(k=>`<li class="flex items-center gap-1.5 text-micro text-muted-onink"><i class="h-2 w-2 rounded-full" style="background:${WCOL[k]}"></i>${WT[k]} <span class="num">${Math.round(by[k]/sum*100)}%</span></li>`).join('')}</ul>`:'';
-  // chip filter tipe
+  $('#wbar').innerHTML=sum?`<div class="mt-4 flex h-2 gap-1" aria-hidden="true">${ks.map(k=>`<span style="flex:${by[k]};background:${WCOL[k]};border-radius:3px"></span>`).join('')}</div><ul class="mt-3 grid grid-cols-2 gap-2">${ks.map(k=>`<li class="min-w-0 rounded-xl bg-ink-soft px-3 py-2"><p class="flex items-center gap-1.5 text-micro text-muted-onink"><i class="h-2 w-2 rounded-full" style="background:${WCOL[k]}"></i>${WT[k]} <span class="num">${Math.round(by[k]/sum*100)}%</span></p><p class="num truncate text-body font-semibold">${bal(by[k])}</p></li>`).join('')}</ul>`:'';
+  // satu kartu: filter tipe, tab MyWallet / Additional Wallet, lalu grup per tipe
   const present=WORDER.filter(k=>ws.some(w=>w.ty===k));if(WF!=='all'&&!present.includes(WF))WF='all';
-  $('#wfilter').innerHTML=present.length>1?['all',...present].map(k=>`<button type="button" class="chipbtn shrink-0" data-wf="${k}" aria-pressed="${WF==k}">${k=='all'?'Semua':WT[k]}</button>`).join(''):'';
-  // grup per tipe (satu kartu per grup) + bagian lipat untuk yang tidak dihitung / diarsipkan
-  const vis=ws.filter(w=>WF=='all'||w.ty==WF),parts=[];
-  WORDER.forEach(k=>{const l=vis.filter(w=>w.ty==k&&!w.ar&&w.sh!==false);if(l.length)parts.push(`<section><div class="mb-2 flex items-baseline justify-between px-1"><h2 class="text-caption font-medium text-muted">${WT[k]} \u00b7 ${l.length}</h2><p class="num text-caption font-semibold">${bal(l.reduce((s,w)=>s+w.b,0))}</p></div>${wlist(l,false)}</section>`)});
-  const ex=vis.filter(w=>!w.ar&&w.sh===false);if(ex.length)parts.push(wfold('ex','Tidak dihitung di total',ex));
-  const ar=vis.filter(w=>w.ar);if(ar.length)parts.push(wfold('ar','Diarsipkan',ar));
-  $('#wgrid').innerHTML=parts.join('');
+  const vis=ws.filter(w=>WF=='all'||w.ty==WF),list=vis.filter(w=>!w.ar&&(WTAB=='my')==(w.sh!==false)),ar=vis.filter(w=>w.ar);
+  const sel=present.length>1?`<select id="wfsel" aria-label="Filter tipe wallet" class="h-11 rounded-full bg-chip px-3 text-[16px] font-medium text-ink">${['all',...present].map(k=>`<option value="${k}"${WF==k?' selected':''}>${k=='all'?'Semua jenis':WT[k]}</option>`).join('')}</select>`:'';
+  const tabs=[['my','MyWallet'],['add','Additional Wallet']].map(([k,l])=>`<button type="button" role="tab" data-wtab="${k}" aria-selected="${WTAB==k}">${l}</button>`).join('');
+  const body=WORDER.map(k=>{const l=list.filter(w=>w.ty==k);return l.length?wgroup(k,l):''}).join('')||`<p class="py-8 text-center text-caption text-muted">Belum ada wallet di tab ini${WF=='all'?'':' untuk jenis '+WT[WF]}.</p>`;
+  $('#wgrid').innerHTML=`<div class="card"><div class="flex items-center justify-between gap-3"><h2 class="text-title">Daftar wallet</h2>${sel}</div><div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Kelompok wallet">${tabs}</div>${body}${ar.length?wfold('ar','Diarsipkan',ar):''}</div>`;
 }
-document.addEventListener('click',e=>{const f=e.target.closest('[data-wf]');if(f){WF=f.dataset.wf;renderWallets()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-wtab]');if(t){WTAB=t.dataset.wtab;renderWallets();document.querySelector(`[data-wtab="${WTAB}"]`).focus()}});
+document.addEventListener('change',e=>{if(e.target.id=='wfsel'){WF=e.target.value;renderWallets();$('#wfsel').focus()}});
 function renderWD(){
   const w=S.wallets.find(x=>x.id===WID);if(!w)return false;
   const from=ago(6),rows=S.tx.filter(x=>(x.w===w.id||x.tw===w.id)&&x.d>=from&&x.d<=today).sort((a,b)=>b.d-a.d);
@@ -109,7 +111,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#wsheet').classL
 let WMI=null,WMB=null;
 function openWM(w,b){
   WMI=w.id;WMB=b;
-  $('#wm-icon').innerHTML=ic(w.ic||WI[w.ty],22);
+  $('#wm-icon').innerHTML=ic(w.ic||WI[w.ty],22);$('#wm-icon').style.background=WTINT[w.ty]||WTINT.other;
   $('#wm-name').textContent=w.n;
   $('#wm-sub').textContent=[WT[w.ty],w.ar?'Diarsipkan':w.sh===false?'Tidak dihitung di total':''].filter(Boolean).join(' \u00b7 ');
   $('#wm-bal').textContent=bal(w.b);
