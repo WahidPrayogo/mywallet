@@ -13,20 +13,18 @@ const ikRow=(list,cur)=>list.map(n=>ikBtn(n,cur,'data-ikq')).join('')+'<button t
 /* panel semua ikon */
 let IKS=null;
 function ikOpen(cur,done,used,back){
-  IKS={cur,done,back,tab:Object.keys(IKG).find(g=>IKG[g].includes(cur))||'Uang',used:[...new Set(used)].filter(n=>IKX[n]||(typeof ICONS!='undefined'&&ICONS.includes(n))).slice(0,6)};
+  IKS={cur,done,back};
   const d=document.createElement('div');d.id='iksheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Pilih ikon');
   d.innerHTML=`<div class="ik-bg" data-ikx></div><div class="ik-pan"><div class="ik-head"><h2 class="text-title">Pilih ikon</h2><button type="button" class="ik-x" data-ikx aria-label="Tutup">${ic('x',20)}</button></div><input id="ikq" class="ik-q" type="search" placeholder="Cari, mis. bensin" aria-label="Cari ikon" autocomplete="off"><div id="ikbody"></div></div>`;
   document.body.appendChild(d);ikDraw();d.querySelector('.ik-x').focus()}
 function ikDraw(){
-  const q=document.getElementById('ikq').value.trim().toLowerCase(),grid=l=>`<div class="ik-grid">${l.map(n=>ikBtn(n,IKS.cur,'data-ikv')).join('')}</div>`;
-  let h;
-  if(q){const l=Object.entries(IKG).flatMap(([g,a])=>a.filter(n=>(ikLabel(n)+' '+n+' '+g).toLowerCase().includes(q)));h=l.length?grid([...new Set(l)]):'<p class="ik-l">Ikon tidak ditemukan. Coba kata lain.</p>'}
-  else h=(IKS.used.length?'<p class="ik-l">Sudah dipakai</p>'+grid(IKS.used):'')+`<div class="ik-tabs" role="tablist">${Object.keys(IKG).map(g=>`<button type="button" role="tab" data-iktab="${g}" aria-selected="${g==IKS.tab}">${g}</button>`).join('')}</div>`+grid(IKG[IKS.tab]);
-  document.getElementById('ikbody').innerHTML=h}
+  const q=document.getElementById('ikq').value.trim().toLowerCase();
+  const h=Object.entries(IKG).map(([g,a])=>{const l=a.filter(n=>!q||(ikLabel(n)+' '+n+' '+g).toLowerCase().includes(q));
+    return l.length?`<h3 class="ik-l">${g}</h3><div class="ik-grid">${l.map(n=>ikBtn(n,IKS.cur,'data-ikv')).join('')}</div>`:''}).join('');
+  document.getElementById('ikbody').innerHTML=h||'<p class="ik-l">Ikon tidak ditemukan. Coba kata lain.</p>'}
 function ikClose(){const d=document.getElementById('iksheet');if(!d)return;d.remove();const b=IKS&&IKS.back&&document.querySelector(IKS.back);IKS=null;if(b)b.focus()}
 document.addEventListener('click',e=>{if(!IKS)return;
   if(e.target.closest('[data-ikx]')){ikClose();return}
-  const t=e.target.closest('[data-iktab]');if(t){IKS.tab=t.dataset.iktab;ikDraw();document.querySelector(`[data-iktab="${IKS.tab}"]`).focus();return}
   const v=e.target.closest('[data-ikv]');if(v){const f=IKS.done,n=v.dataset.ikv;f(n);ikClose()}});
 document.addEventListener('input',e=>{if(e.target.id=='ikq')ikDraw()});
 window.addEventListener('keydown',e=>{if(IKS&&e.key=='Escape'){e.stopPropagation();ikClose()}},true);
@@ -47,7 +45,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ik-q{width:100%;height:48px;border-radius:14px;background:#F2F2EE;padding:0 14px;font-size:16px;margin-top:8px}
 .ik-l{font-size:12px;font-weight:600;color:#5F6A71;margin:14px 0 8px}
 .ik-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));justify-items:center;gap:12px 6px;margin-top:8px}
-.ik-tabs{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 6px;padding:2px 20px}.ik-tabs button{flex:none;height:44px;padding:0 14px;border-radius:99px;background:#F2F2EE;font-size:13px}.ik-tabs button[aria-selected=true]{background:#1A262E;color:#fff}
 .ik-dd{margin-top:16px;border-radius:18px;background:#E9E7F5;padding:6px}.ik-dd button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 12px;border-radius:12px;text-align:left}
 .ik-dd button>span{flex:1}.ik-dd b{display:block;font-size:14px}.ik-dd small{display:block;font-size:11px;color:#5F6A71}.ik-dd [aria-checked=true]{background:#fff}
 .ik-two{display:flex;gap:4px;padding:4px;border-radius:18px;background:#F2F2EE;margin-top:8px}.ik-two button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px}.ik-two b{font-size:14px}.ik-two small{font-size:11px;color:#5F6A71}
