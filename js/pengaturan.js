@@ -3,12 +3,32 @@ const KLAB={expense:'Pengeluaran',bill:'Tagihan',debt:'Hutang',saving:'Tabungan'
 const SYS=n=>n=='Tabungan';
 const persist=(fn,...a)=>{if(typeof API!=='undefined'&&API[fn])API[fn](...a)};
 let CT='expense';
+/* Warna ikon kategori. Satu-satunya tempat yang perlu diubah agar sama dengan warna di daftar transaksi. */
+const TINTS=['#C6CDAE','#D6BF9D','#B2BAC5','#D3CEE3','#D8F179','#E9E7F5'];
+const catTint=n=>TINTS[[...n].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%TINTS.length];
+const CLOSED=new Set();
+const GRUP=[/^kebutuhan/i,/^keinginan/i,/^(tabungan|investasi)/i];
+const gpos=g=>{const i=GRUP.findIndex(r=>r.test(g));return i<0?GRUP.length:i};
+const catGroup=n=>needLabel(n)||KLAB[CK[n]]||'Lainnya';
+function catRow(t,n,u,g){
+  const h=CH.has(t+'|'+n),k=t=='expense'&&['bill','debt'].includes(CK[n])?KLAB[CK[n]]:'';
+  const meta=[k!=g?k:'',u+' transaksi',SYS(n)?'Sistem':'',h?'Disembunyikan':''].filter(Boolean).join(' \u00b7 ');
+  return `<li class="border-b border-line last:border-0${h?' opacity-60':''}"><button data-ce="${esc(n)}" class="flex w-full items-center gap-3 rounded-xl py-3 text-left hover:bg-chip/60"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile text-ink" style="background:${catTint(n)}">${ic(CI[n]||'wallet',18)}</span><div class="min-w-0 flex-1"><p class="truncate text-body font-medium">${esc(n)}</p><p class="text-micro text-muted">${meta}</p></div><span class="text-muted-soft">${ic('edit',18)}</span></button></li>`;
+}
 function renderCats(){
   const t=CT;document.querySelectorAll('[data-ct]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ct==t));
-  $('#catlist').innerHTML=CATS[t].map(n=>{const h=CH.has(t+'|'+n),u=S.tx.filter(x=>x.t==t&&x.c==n).length;
-    const meta=[t=='expense'&&['bill','debt'].includes(CK[n])?KLAB[CK[n]]:'',t=='expense'?needLabel(n):'',u+' transaksi',SYS(n)?'Sistem':'',h?'Disembunyikan':''].filter(Boolean).join(' \u00b7 ');
-    return `<li class="border-b border-line last:border-0${h?' opacity-60':''}"><button data-ce="${esc(n)}" class="flex w-full items-center gap-3 rounded-xl py-3 text-left hover:bg-chip/60"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile bg-chip text-muted-soft">${ic(CI[n]||'wallet',18)}</span><div class="min-w-0 flex-1"><p class="truncate text-body font-medium">${esc(n)}</p><p class="text-micro text-muted">${meta}</p></div><span class="text-muted-soft">${ic('edit',18)}</span></button></li>`}).join('');
+  const use={};S.tx.forEach(x=>{if(x.t==t)use[x.c]=(use[x.c]||0)+1});
+  /* yang disembunyikan di bawah, sisanya dari yang paling sering dipakai */
+  const list=[...CATS[t]].sort((a,b)=>CH.has(t+'|'+a)-CH.has(t+'|'+b)||(use[b]||0)-(use[a]||0)||a.localeCompare(b,'id'));
+  const rows=(names,g)=>names.map(n=>catRow(t,n,use[n]||0,g)).join('');
+  if(t!='expense'){$('#catlist').innerHTML=rows(list,'');return}
+  const G={};list.forEach(n=>(G[catGroup(n)]=G[catGroup(n)]||[]).push(n));
+  $('#catlist').innerHTML=Object.keys(G).sort((a,b)=>gpos(a)-gpos(b)||a.localeCompare(b,'id')).map(g=>{
+    const total=G[g].reduce((s,n)=>s+(use[n]||0),0);
+    return `<li><details class="group" data-grp="${esc(g)}"${CLOSED.has(g)?'':' open'}><summary class="mt-2 flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 rounded-xl bg-chip px-3"><span class="text-body font-semibold">${esc(g)}</span><span class="flex items-center gap-2 text-micro text-muted">${G[g].length} kategori \u00b7 ${total} transaksi<svg class="group-open:rotate-180" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><ul>${rows(G[g],g)}</ul></details></li>`;
+  }).join('');
 }
+document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.grp;if(g)e.target.open?CLOSED.delete(g):CLOSED.add(g)},true);
 function renameCat(t,o,n){
   CATS[t][CATS[t].indexOf(o)]=n;
   if(t=='expense'&&CK[o]){CK[n]=CK[o];delete CK[o]}
