@@ -85,6 +85,7 @@ async function authGo(){
   await start(r.data.session.user);
 }
 async function start(user){
+  if(syncDemo(user.email))return; // akun demo: muat ulang agar tanggal terkunci berlaku
   try{
     UID=user.id;const nm=(user.email||'Pengguna').split('@')[0];$('#uname').textContent=nm;$('#uemail').textContent=user.email||'';
     await ensureSeed();await loadAll();document.body.classList.remove('authing');renderAll();
