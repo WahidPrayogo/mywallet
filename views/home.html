@@ -44,13 +44,13 @@
   <section id="cond" hidden class="card has-coach mx-5 mt-5 md:mx-0" aria-labelledby="h-cond">
     <div class="flex items-start justify-between gap-3">
       <div><h2 id="h-cond" class="text-title">Kondisi bulan ini</h2><p id="cond-sub" class="text-caption text-muted"></p></div>
-      <a href="#anggaran" class="shrink-0 text-caption font-medium">Anggaran →</a>
+      <a href="#anggaran" aria-label="Buka anggaran" title="Anggaran" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-4"/><path d="M13 17V7"/><path d="M18 17v-8"/></svg></a>
     </div>
     <div class="mt-4 grid grid-cols-2">
       <div class="min-w-0"><p class="text-caption text-muted">Sisa anggaran</p><p id="cond-left" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p></div>
-      <div class="min-w-0 border-l border-line pl-4"><p class="text-caption text-muted">Aman per hari</p><p id="cond-day" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p></div>
+      <div class="min-w-0 border-l border-line pl-4"><p class="text-caption text-muted">Sisa hari ini</p><p id="cond-day" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p><p id="cond-daysub" class="num text-micro text-muted"></p></div>
     </div>
-    <div class="mt-4 h-1.5 rounded-full bg-track" role="img" id="cond-barwrap"><div id="cond-bar" class="h-full w-0 rounded-full bg-ink transition-[width] duration-500 ease-out motion-reduce:transition-none"></div></div>
+    <div class="mt-4 h-1.5 rounded-full bg-track" role="img" id="cond-barwrap" style="position:relative"><div id="cond-bar" class="h-full w-0 rounded-full bg-ink transition-[width] duration-500 ease-out motion-reduce:transition-none"></div><span id="cond-now" aria-hidden="true" hidden style="position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:#737C83"></span></div>
     <p id="cond-bartxt" class="mt-2 text-caption text-muted"></p>
     <div class="coach"><img src="img/full-thumbsup.webp" alt="" width="138" height="300" decoding="async"><p id="cond-coach-t" class="coach-b" role="status"></p></div>
   </section>
@@ -63,13 +63,16 @@
 
   <div class="mx-5 mt-5 space-y-5 md:mx-0 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0">
     <section class="card lg:col-span-7" aria-labelledby="h-df">
-      <div class="flex items-start justify-between gap-3"><div><h2 id="h-df" class="text-title">Arus kas</h2><p class="text-caption text-muted">Pemasukan dan pengeluaran 6 bulan terakhir</p></div><a href="#statistik" class="shrink-0 text-caption font-medium">Statistik →</a></div>
+      <div class="flex items-start justify-between gap-3"><div><h2 id="h-df" class="text-title">Arus kas</h2><p class="text-caption text-muted">Pemasukan dan pengeluaran 6 bulan terakhir</p></div><a href="#statistik" aria-label="Buka statistik" title="Buka statistik" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></a></div>
       <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted"><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-ink"></i>Pemasukan</span><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-iris"></i>Pengeluaran</span><span class="flex items-center gap-2"><i class="inline-block w-4 border-t-2 border-dashed border-muted-soft"></i>Bulan berjalan</span></div>
       <div id="dflow" class="mt-2"></div>
-      <p id="dnet" class="mt-2 text-caption"></p>
+      <div class="mt-3 flex items-center gap-3" style="margin-bottom:-20px">
+        <img src="img/full-reading.webp" alt="" width="72" height="128" decoding="async" class="shrink-0" style="width:72px;height:128px;object-fit:contain;object-position:bottom">
+        <div class="min-w-0"><p id="dnet" class="text-body font-medium"></p><p id="dnote" class="text-caption text-muted"></p></div>
+      </div>
     </section>
     <section class="card lg:col-span-5" aria-labelledby="h-db">
-      <div class="flex items-start justify-between gap-3"><div><h2 id="h-db" class="text-title">Rincian pengeluaran</h2><p class="text-caption text-muted">Ke mana uangmu pergi bulan ini</p></div><a href="#statistik" class="shrink-0 text-caption font-medium">Detail →</a></div>
+      <div class="flex items-start justify-between gap-3"><div><h2 id="h-db" class="text-title">Rincian pengeluaran</h2><p class="text-caption text-muted">Ke mana uangmu pergi bulan ini</p></div><a href="#statistik" aria-label="Lihat detail pengeluaran" title="Lihat detail pengeluaran" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg></a></div>
       <div id="dbar" class="mt-5 flex h-3.5 gap-1" role="img" aria-label="Rincian pengeluaran bulan ini per kategori"></div>
       <ul id="dleg" class="mt-4"></ul>
       <div id="dbud" class="mt-5 border-t border-line pt-4"></div>
@@ -77,7 +80,7 @@
   </div>
 
   <section class="card mx-5 mt-5 md:mx-0" aria-labelledby="h-tx">
-    <div class="flex items-center justify-between"><h2 id="h-tx" class="text-title">Transaksi hari ini</h2><a href="#transaksi" class="text-caption font-medium">Lihat semua →</a></div>
+    <div class="flex items-center justify-between"><h2 id="h-tx" class="text-title">Transaksi hari ini</h2><a href="#transaksi" aria-label="Lihat semua transaksi" title="Lihat semua transaksi" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></svg></a></div>
     <div class="seg mt-4 flex rounded-full bg-chip p-1" role="tablist" aria-label="Jenis transaksi">
       <button role="tab" id="tab-expense" aria-selected="true" aria-controls="list" data-t="expense">Pengeluaran</button>
       <button role="tab" id="tab-income" aria-selected="false" aria-controls="list" data-t="income">Pemasukan</button>

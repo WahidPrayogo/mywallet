@@ -1,18 +1,20 @@
 <div id="v-ag" class="hidden">
-  <header class="rounded-b-hero bg-ink px-6 pb-7 pt-[calc(24px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-6">
-    <h1 class="text-h1">Anggaran</h1>
-    <div class="mt-4 flex items-center justify-between">
-      <button id="aprev" class="icon-btn on-ink" aria-label="Bulan sebelumnya"><i data-i="back"></i></button>
-      <p id="amonth" class="text-title" aria-live="polite"></p>
-      <button id="anext" class="icon-btn on-ink disabled:pointer-events-none disabled:opacity-40" aria-label="Bulan berikutnya"><i data-i="next"></i></button>
-    </div>
-    <p id="alabel" class="mt-6 text-body text-muted-onink"></p>
-    <p id="asisa" class="text-display num"></p>
-    <div class="mt-3 h-1.5 rounded-full bg-ink-soft"><div id="abar" class="grow-x h-full rounded-full bg-accent" style="width:0"></div></div>
-    <p id="atext" class="mt-2 text-caption text-muted-onink"></p>
-    <p id="anote" class="mt-1 text-micro text-muted"></p>
-  </header>
-  <div class="mx-5 mt-5 space-y-5 md:mx-0 lg:mx-auto lg:max-w-3xl">
+  <header class="rounded-b-hero bg-ink px-6 pb-5 pt-[calc(16px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-5">
+  <h1 class="sr-only">Anggaran</h1>
+  <div class="mt-3 flex items-center gap-2">
+    <button id="aprev" class="icon-btn on-ink shrink-0" aria-label="Bulan sebelumnya"><i data-i="back"></i></button>
+    <p id="amonth" class="min-w-0 flex-1 text-center text-body font-semibold" aria-live="polite"></p>
+    <button id="anext" class="icon-btn on-ink shrink-0 disabled:pointer-events-none disabled:opacity-40" aria-label="Bulan berikutnya"><i data-i="next"></i></button>
+  </div>
+  <div class="mt-4 grid grid-cols-2 border-t border-white/10 pt-3">
+    <div><p id="alabel" class="text-caption text-muted-onink"></p><p id="asisa" data-fit="22-10" class="kpi-h num text-accent"></p></div>
+    <div class="border-l border-white/10 pl-5"><p class="text-caption text-muted-onink">Terpakai</p><p id="aused" data-fit="22-10" class="kpi-h num"></p></div>
+  </div>
+  <div class="mt-3 h-1.5 rounded-full bg-ink-soft"><div id="abar" class="grow-x h-full rounded-full bg-accent" style="width:0"></div></div>
+  <p id="atext" class="mt-2 text-caption text-muted-onink"></p>
+  <p id="anote" class="mt-1 text-micro text-muted-onink"></p>
+</header>
+  <div class="mx-5 mt-4 space-y-4 md:mx-0 lg:mx-auto lg:max-w-3xl">
     <div class="seg flex rounded-full bg-chip p-1" role="tablist" aria-label="Tampilan anggaran"><button role="tab" aria-selected="true" data-agt="kat">Per kategori</button><button role="tab" aria-selected="false" data-agt="stat">Statistik bulanan</button></div>
     <section id="ag-health" hidden class="card" aria-labelledby="h-ag-health"></section>
     <section id="ag-kat" class="card" aria-labelledby="h-ag">

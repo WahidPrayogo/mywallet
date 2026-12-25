@@ -1,10 +1,13 @@
 <div id="v-tg" class="hidden">
-  <header class="rounded-b-hero bg-ink px-6 pb-7 pt-[calc(24px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-6">
-    <div class="flex items-center justify-between"><h1 class="text-h1">Target</h1><button id="gnew" class="btn-accent on-ink"><i data-i="plus"></i>Tambah</button></div>
-    <p class="mt-6 text-body text-muted-onink">Total terkumpul</p>
-    <p id="tgsaved" class="text-display num"></p>
-    <div class="mt-3 h-1.5 rounded-full bg-ink-soft"><div id="tgbar" class="grow-x h-full rounded-full bg-accent" style="width:0"></div></div>
-    <p id="tgsub" class="mt-2 text-caption text-muted-onink"></p>
-  </header>
+  <header class="rounded-b-hero bg-ink px-6 pb-5 pt-[calc(16px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-5">
+  <h1 class="sr-only">Target</h1>
+  <div class="mt-3 grid grid-cols-2">
+    <div><p class="text-caption text-muted-onink">Terkumpul</p><p id="tgsaved" data-fit="22-10" class="kpi-h num text-accent"></p></div>
+    <div class="border-l border-white/10 pl-5"><p class="text-caption text-muted-onink">Total target</p><p id="tgtotal" data-fit="22-10" class="kpi-h num"></p></div>
+  </div>
+  <div class="mt-3 h-1.5 rounded-full bg-ink-soft"><div id="tgbar" class="grow-x h-full rounded-full bg-accent" style="width:0"></div></div>
+  <p id="tgsub" class="mt-2 text-caption text-muted-onink"></p>
+</header>
   <ul id="tglist" class="mx-5 mt-5 grid gap-5 md:mx-0 md:grid-cols-2 lg:grid-cols-3"></ul>
+  <div class="mx-5 mt-5 md:mx-0"><button id="gnew" type="button" class="btn w-full bg-surface text-ink md:w-auto"><i data-i="plus"></i>Target baru</button></div>
 </div>

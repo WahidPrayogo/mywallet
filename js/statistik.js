@@ -5,7 +5,7 @@ function renderStats(){
   if(!['in','out','all'].includes(ST.w)&&!S.wallets.some(w=>w.id==ST.w))ST.w='in';
   const [a,b]=period(ST.g,ST.off),[pa,pb]=period(ST.g,ST.off-1),all=S.tx.filter(x=>wmx(ST.w,x)),lab=plabel(a,b);
   const inc=sumR(all,'income',a,b),out=sumR(all,'expense',a,b),pi=sumR(all,'income',pa,pb),po=sumR(all,'expense',pa,pb);
-  document.querySelectorAll('[data-sg]').forEach(x=>x.setAttribute('aria-selected',x.dataset.sg==ST.g));
+  $('#sg').value=ST.g;
   $('#slabel').textContent=lab;$('#snext').disabled=ST.off>=0;
   $('#sfsel').innerHTML=[['in','MyWallet'],['out','Additional Wallet'],['all','Semua wallet'],...S.wallets.map(w=>[w.id,w.n+(w.ar?' (arsip)':'')])].map(([k,l])=>`<option value="${k}"${ST.w==k?' selected':''}>${esc(l)}</option>`).join('');
   const dlt=(c,p)=>{if(!p)return 'Belum ada pembanding';const d=(c-p)/p*100;return `${d>=0?'\u2191':'\u2193'} ${Math.abs(d).toFixed(1).replace('.',',')}% vs ${ST.g=='week'?'minggu':ST.g=='month'?'bulan':'tahun'} lalu`};
@@ -63,7 +63,6 @@ sdet.innerHTML=`<p class="text-caption font-medium">${esc(bk[sel][3])}</p>${cf==
   $('#sbig').innerHTML=big?`<a href="#detail-${big.id}" class="hover:underline">${esc(big.i||big.c)}</a>`:'\u2014';$('#sbigamt').textContent=big?rp(big.a):'';
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-sg]');if(g){ST.g=g.dataset.sg;ST.off=0;ST.sel=null;renderStats();return}
   const w=e.target.closest('[data-sw]');if(w){ST.w=w.dataset.sw;ST.sel=null;renderStats();return}
   const c=e.target.closest('[data-sc]');if(c){ST.cf=c.dataset.sc;renderStats();return}
   const bi=e.target.closest('[data-bi]');if(bi){ST.sel=+bi.dataset.bi;renderStats();return}
@@ -74,5 +73,7 @@ document.addEventListener('click',e=>{
   const gk=e.target.closest('[data-gk]');if(gk){const cur=new Set(ST.ok||[...document.querySelectorAll('[data-gk][aria-expanded=true]')].map(x=>x.dataset.gk));cur.has(gk.dataset.gk)?cur.delete(gk.dataset.gk):cur.add(gk.dataset.gk);ST.ok=[...cur];renderStats();return}
   if(e.target.closest('[data-sall]')){ST.all=!ST.all;renderStats()}
 });
-document.addEventListener('change',e=>{if(e.target.id=='sfsel'){ST.w=e.target.value;ST.sel=null;renderStats()}else if(e.target.id=='tfws'){R.w=e.target.value;renderTx()}});
+document.addEventListener('change',e=>{if(e.target.id=='sg'){ST.g=e.target.value;ST.off=0;ST.sel=null;renderStats()}else if(e.target.id=='sfsel'){ST.w=e.target.value;ST.sel=null;renderStats()}else if(e.target.id=='tfws'){R.w=e.target.value;renderTx()}});
 document.addEventListener('keydown',e=>{const bi=e.target.closest&&e.target.closest('[data-bi]');if(bi&&(e.key=='Enter'||e.key==' ')){e.preventDefault();ST.sel=+bi.dataset.bi;ST.kf=true;renderStats()}});
+
+periodMenu($('#sg'));

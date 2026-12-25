@@ -3,12 +3,12 @@
   <div id="wpanel" class="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
     <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-track lg:hidden"></div>
     <div class="flex items-center justify-between"><h2 id="ws-title" class="text-title">Tambah wallet</h2><button class="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted" aria-label="Tutup" data-wclose><i data-i="x"></i></button></div>
+    <div class="ik-card" aria-hidden="true"><span id="wp-ic"></span><div class="min-w-0"><p id="wp-name" class="truncate text-caption text-muted-onink"></p><p id="wp-bal" class="num truncate text-kpi"></p></div></div>
     <label for="wname" class="mt-4 block text-caption font-medium text-muted">Nama wallet</label>
-    <input id="wname" class="field mt-1" maxlength="30" placeholder="Mis. Bank BCA" autocomplete="off">
+    <div class="ik-name"><button type="button" id="wp-pick" class="ik-cur" data-ikopen aria-label="Ganti ikon"></button><input id="wname" maxlength="30" placeholder="Mis. Bank BCA" autocomplete="off"></div>
+    <div id="wicons" class="ik-row" role="group" aria-label="Saran ikon"></div>
     <p class="mt-4 text-caption font-medium text-muted" id="lwt">Tipe</p>
-    <div id="wtype" class="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="lwt"></div>
-    <p class="mt-4 text-caption font-medium text-muted" id="lwi">Ikon</p>
-    <div id="wicons" class="mt-2 grid grid-cols-6 gap-2" role="group" aria-labelledby="lwi"></div>
+    <div id="wtype" class="ik-seg" role="group" aria-labelledby="lwt"></div>
     <label for="wbal" class="mt-4 block text-caption font-medium text-muted">Saldo awal</label>
     <div class="flex items-baseline gap-2"><span class="text-kpi text-muted-soft">Rp</span><input id="wbal" inputmode="numeric" autocomplete="off" placeholder="0" class="w-full bg-transparent text-kpi num outline-none placeholder:text-track"></div>
     <p class="mt-1 text-caption text-muted">Saldo saat ini dihitung dari saldo awal ditambah semua transaksi wallet ini.</p>
