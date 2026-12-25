@@ -40,20 +40,50 @@
       </div>
     </section>
   </div>
+  <style>
+    #lp-panel{animation:lpup .22s ease-out} @keyframes lpup{from{transform:translateY(24px);opacity:0}}
+    #lp .lp-hero{background:#1A262E;color:#fff;border-radius:20px;padding:12px 12px 16px}
+    #lp .lp-nav{width:44px;height:44px;border-radius:99px;background:#2A363E;display:grid;place-items:center;flex:none}
+    #lp .lp-nav:disabled{opacity:.35}
+    #lp .lp-scope{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+    #lp .lp-scope button{min-height:60px;border-radius:16px;background:#F2F2EE;font-size:12px;font-weight:600;line-height:16px;padding:8px;transition:background .18s,transform .12s}
+    #lp .lp-scope button:active{transform:scale(.96)}
+    #lp .lp-scope button[aria-pressed=true]{background:#D8F179}
+    #lp-pick{display:flex;width:100%;height:48px;margin-top:8px;align-items:center;justify-content:space-between;gap:8px;padding:0 18px;border-radius:99px;background:#F2F2EE;font-size:14px;font-weight:500}
+    #lp-pick svg{transition:transform .2s} #lp-pick[aria-expanded=true] svg{transform:rotate(180deg)}
+    #lp-pick.on{background:#D8F179}
+    #lp-list{margin-top:8px;padding:6px;border-radius:20px;background:#E9E7F5;max-height:236px;overflow-y:auto;animation:lpup .18s ease-out}
+    #lp-list button{display:flex;width:100%;min-height:48px;align-items:center;gap:12px;padding:6px 10px;border-radius:14px;font-size:14px;text-align:left}
+    #lp-list button[aria-pressed=true]{background:#fff;font-weight:600}
+    #lp-list .av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:600;color:#1A262E}
+    #lp-list p{padding:8px 10px 2px;font-size:11px;font-weight:600;color:#5F6A71}
+    #lp-go{display:flex;width:100%;height:52px;margin-top:16px;align-items:center;justify-content:center;gap:8px;border-radius:99px;background:#1A262E;color:#D8F179;font-size:15px;font-weight:600}
+    #lp-go:disabled{opacity:.6}
+    @media (prefers-reduced-motion:reduce){#lp *{animation:none!important;transition:none!important}}
+  </style>
   <div id="lp" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="lp-title">
     <div id="lp-scrim" class="absolute inset-0 bg-ink/50"></div>
-    <div class="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
+    <div id="lp-panel" class="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
       <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-track lg:hidden"></div>
       <div class="flex items-center justify-between"><h2 id="lp-title" class="text-title">Unduh laporan</h2><button id="lp-close" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted" aria-label="Tutup"><i data-i="x"></i></button></div>
-      <div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Jenis laporan"><button role="tab" aria-selected="true" data-lt="month">Bulanan</button><button role="tab" aria-selected="false" data-lt="year">Tahunan</button></div>
-      <div class="mt-4 flex items-center gap-2">
-        <button id="lp-prev" type="button" class="h-11 shrink-0 rounded-full bg-chip px-3 text-body font-medium" aria-label="Periode sebelumnya">&lsaquo;</button>
-        <p id="lp-label" class="min-w-0 flex-1 text-center text-body font-semibold" aria-live="polite"></p>
-        <button id="lp-next" type="button" class="h-11 shrink-0 rounded-full bg-chip px-3 text-body font-medium disabled:opacity-40" aria-label="Periode berikutnya">&rsaquo;</button>
+      <div class="seg mt-2 flex rounded-full bg-chip p-1" role="tablist" aria-label="Jenis laporan"><button role="tab" aria-selected="true" data-lt="month">Bulanan</button><button role="tab" aria-selected="false" data-lt="year">Tahunan</button></div>
+      <div class="lp-hero mt-3" aria-live="polite">
+        <div class="flex items-center gap-2">
+          <button id="lp-prev" type="button" class="lp-nav" aria-label="Periode sebelumnya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <p id="lp-label" class="min-w-0 flex-1 text-center text-body font-semibold"></p>
+          <button id="lp-next" type="button" class="lp-nav" aria-label="Periode berikutnya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="mt-3 grid grid-cols-2" style="padding:0 8px">
+          <div><p class="text-caption text-muted-onink">Pemasukan</p><p id="lp-in" class="text-title num text-accent"></p></div>
+          <div><p class="text-caption text-muted-onink">Pengeluaran</p><p id="lp-out" class="text-title num"></p></div>
+        </div>
+        <p id="lp-info" class="mt-2 text-caption text-muted-onink" style="padding:0 8px"></p>
       </div>
-      <label for="lp-w" class="mt-4 block text-caption font-medium text-muted">Wallet</label>
-      <select id="lp-w" class="field sel mt-2"></select>
-      <button id="lp-go" type="button" class="btn-dark mt-5 w-full">Unduh PDF</button>
+      <p class="mt-4 text-caption font-medium text-muted">Wallet yang diunduh</p>
+      <div class="lp-scope" role="group" aria-label="Kelompok wallet"><button type="button" data-lw="all">Semua wallet</button><button type="button" data-lw="in">MyWallet</button><button type="button" data-lw="out">Additional Wallet</button></div>
+      <button id="lp-pick" type="button" aria-expanded="false" aria-controls="lp-list"><span id="lp-picked" class="truncate"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div id="lp-list" class="hidden"></div>
+      <button id="lp-go" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg><span id="lp-gotext">Unduh PDF</span></button>
     </div>
   </div>
   <div id="srk" class="hidden bg-canvas" role="dialog" aria-modal="true" aria-labelledby="srk-title" style="position:fixed;inset:0;z-index:60;overflow-y:auto">
