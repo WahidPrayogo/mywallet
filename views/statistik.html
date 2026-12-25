@@ -16,7 +16,10 @@
     <button id="srk-open" type="button" class="mt-3 hidden h-11 w-full rounded-full bg-accent text-body font-medium text-ink">Lihat rekap</button>
   </header>
   <div class="mx-5 mt-4 space-y-4 md:mx-0 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
-    <div class="lg:col-span-2"><label for="sfsel" class="sr-only">Filter wallet</label><select id="sfsel" class="field sel !bg-surface"></select></div>
+    <div class="flex gap-2 lg:col-span-2">
+      <div class="min-w-0 flex-1"><label for="sfsel" class="sr-only">Filter wallet</label><select id="sfsel" class="field sel !bg-surface"></select></div>
+      <button id="lp-open" type="button" class="inline-flex shrink-0 items-center justify-center rounded-full bg-surface text-ink" style="width:48px;height:48px" aria-label="Unduh laporan PDF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></button>
+    </div>
     <section class="card" aria-labelledby="h-sc">
       <h2 id="h-sc" class="text-title">Arus kas</h2><p class="text-caption text-muted">Pemasukan dan pengeluaran per periode</p>
       <div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Tampilkan grafik"><button role="tab" aria-selected="true" data-sc="both">Keduanya</button><button role="tab" aria-selected="false" data-sc="out">Pengeluaran</button><button role="tab" aria-selected="false" data-sc="in">Pemasukan</button></div>
@@ -36,6 +39,22 @@
         <div class="col-span-2 rounded-xl bg-chip p-3 sm:col-span-1"><p class="text-caption text-muted">Pengeluaran terbesar</p><p id="sbig" class="mt-1 truncate text-body font-semibold"></p><p id="sbigamt" class="text-caption text-muted num"></p></div>
       </div>
     </section>
+  </div>
+  <div id="lp" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="lp-title">
+    <div id="lp-scrim" class="absolute inset-0 bg-ink/50"></div>
+    <div class="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
+      <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-track lg:hidden"></div>
+      <div class="flex items-center justify-between"><h2 id="lp-title" class="text-title">Unduh laporan</h2><button id="lp-close" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted" aria-label="Tutup"><i data-i="x"></i></button></div>
+      <div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Jenis laporan"><button role="tab" aria-selected="true" data-lt="month">Bulanan</button><button role="tab" aria-selected="false" data-lt="year">Tahunan</button></div>
+      <div class="mt-4 flex items-center gap-2">
+        <button id="lp-prev" type="button" class="h-11 shrink-0 rounded-full bg-chip px-3 text-body font-medium" aria-label="Periode sebelumnya">&lsaquo;</button>
+        <p id="lp-label" class="min-w-0 flex-1 text-center text-body font-semibold" aria-live="polite"></p>
+        <button id="lp-next" type="button" class="h-11 shrink-0 rounded-full bg-chip px-3 text-body font-medium disabled:opacity-40" aria-label="Periode berikutnya">&rsaquo;</button>
+      </div>
+      <label for="lp-w" class="mt-4 block text-caption font-medium text-muted">Wallet</label>
+      <select id="lp-w" class="field sel mt-2"></select>
+      <button id="lp-go" type="button" class="btn-dark mt-5 w-full">Unduh PDF</button>
+    </div>
   </div>
   <div id="srk" class="hidden bg-canvas" role="dialog" aria-modal="true" aria-labelledby="srk-title" style="position:fixed;inset:0;z-index:60;overflow-y:auto">
     <div class="mx-auto" style="max-width:480px;padding-bottom:calc(24px + env(safe-area-inset-bottom))">
