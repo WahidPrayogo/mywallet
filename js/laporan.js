@@ -109,10 +109,26 @@ function build(JsPDF){
   doc.save(`laporan-${R.type=='year'?R.d.getFullYear():ymd2(R.d).slice(0,7)}.pdf`);
 }
 
+const rupiah=v=>'Rp '+n(v);
+const one=()=>!['in','out','all'].includes(R.w);
+const COL=['#D8F179','#B2BAC5','#D6BF9D','#C6CDAE','#fff'];
+function listWallets(){
+  const row=(w,i)=>`<button type="button" data-lw="${esc(w.id)}" aria-pressed="${w.id==R.w}"><span class="av" style="background:${COL[i%COL.length]}">${esc(Array.from(w.n)[0]||'?')}</span><span class="min-w-0 flex-1 truncate">${esc(w.n)}${w.ar?' (arsip)':''}</span>${w.id==R.w?'<span aria-hidden="true">✓</span>':''}</button>`;
+  const group=(title,f)=>{const a=S.wallets.filter(f);return a.length?`<p>${title}</p>`+a.map(row).join(''):''};
+  $('#lp-list').innerHTML=group('MyWallet',w=>w.sh!==false)+group('Additional Wallet',w=>w.sh===false);
+}
+const openList=o=>{$('#lp-list').classList.toggle('hidden',!o);$('#lp-pick').setAttribute('aria-expanded',o);if(o){listWallets();$('#lp-list').scrollIntoView({block:'nearest'})}};
 function draw(){
   document.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-selected',x.dataset.lt==R.type));
   $('#lp-label').textContent=label();
   $('#lp-next').disabled=range()[1]>=today;
+  const c=collect(),count=S.tx.filter(x=>x.d>=c.a&&x.d<=c.b&&(c.ids.has(x.w)||c.ids.has(x.tw))).length;
+  $('#lp-in').textContent=rupiah(c.inc);$('#lp-out').textContent=rupiah(c.out);
+  $('#lp-info').textContent=count?`${count} transaksi dari ${c.per.length} wallet`:'Belum ada transaksi di periode ini';
+  document.querySelectorAll('.lp-scope [data-lw]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lw==R.w));
+  const w=one()&&S.wallets.find(x=>x.id==R.w);
+  $('#lp-picked').textContent=w?w.n:'Atau pilih satu wallet';
+  $('#lp-pick').classList.toggle('on',!!w);
 }
 function toggle(open){
   $('#lp').classList.toggle('hidden',!open);
@@ -121,26 +137,28 @@ function toggle(open){
   // isi awal mengikuti pilihan di halaman Statistik
   R.type=ST.g=='year'?'year':'month';
   const s=period(ST.g,ST.off)[0];R.d=new Date(s.getFullYear(),s.getMonth(),1);
-  $('#lp-w').innerHTML=$('#sfsel').innerHTML;$('#lp-w').value=R.w=ST.w;
+  R.w=ST.w;openList(false);
   draw();$('#lp-close').focus();
 }
 const step=k=>{R.d=R.type=='year'?new Date(R.d.getFullYear()+k,R.d.getMonth(),1):new Date(R.d.getFullYear(),R.d.getMonth()+k,1);if(R.d>today)R.d=new Date(today.getFullYear(),today.getMonth(),1);draw()};
 
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-lt]');
+  const w=e.target.closest('[data-lw]');
   if(t){R.type=t.dataset.lt;draw()}
+  else if(w){R.w=w.dataset.lw;openList(false);draw()}
+  else if(e.target.closest('#lp-pick'))openList($('#lp-list').classList.contains('hidden'));
   else if(e.target.closest('#lp-open'))toggle(true);
   else if(e.target.closest('#lp-close')||e.target.id=='lp-scrim'){toggle(false);$('#lp-open').focus()}
   else if(e.target.closest('#lp-prev'))step(-1);
   else if(e.target.closest('#lp-next'))step(1);
   else if(e.target.closest('#lp-go')){
-    const b=$('#lp-go');b.disabled=true;b.textContent='Membuat PDF...';
+    const b=$('#lp-go'),l=$('#lp-gotext');b.disabled=true;l.textContent='Membuat PDF...';
     try{build(await lib());toggle(false);toast('Laporan diunduh')}
     catch(err){console.error(err);toast(err.message||'Gagal membuat laporan')}
-    b.disabled=false;b.textContent='Unduh PDF';
+    b.disabled=false;l.textContent='Unduh PDF';
   }
 });
-document.addEventListener('change',e=>{if(e.target.id=='lp-w')R.w=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#lp').classList.contains('hidden'))toggle(false)});
 window.addEventListener('hashchange',()=>{if(!$('#lp').classList.contains('hidden'))toggle(false)});
 })();
