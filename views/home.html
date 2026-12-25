@@ -40,6 +40,13 @@
     </div>
   </header>
 
+  <!-- Pengingat rekap bulanan: tampil tanggal 1-7, diisi renderRekapCard() di js/home.js -->
+  <section id="rkcard" hidden class="card mx-5 mt-5 md:mx-0">
+    <p id="rkcard-t" class="text-title"></p>
+    <p class="text-caption text-muted">Lihat ke mana uangmu pergi bulan lalu.</p>
+    <button id="rkcard-open" type="button" class="mt-3 h-11 w-full rounded-full bg-accent text-body font-medium text-ink">Lihat rekap</button>
+  </section>
+
   <!-- Kartu baru: Kondisi bulan ini. Tetap tersembunyi sampai JS mengisinya dan menghapus atribut hidden. -->
   <section id="cond" hidden class="card has-coach mx-5 mt-5 md:mx-0" aria-labelledby="h-cond">
     <div class="flex items-start justify-between gap-3">
