@@ -1,5 +1,6 @@
 /* Router hash: route(), dan render navigasi (bottom tab, sidebar). */
 function route(){
+  syncToday();
   const dm=/^#detail-([0-9a-f-]{36})$/.exec(location.hash),list=location.hash=='#transaksi',tx=list||!!dm,wl=location.hash=='#wallet',st=location.hash=='#statistik',ag=location.hash=='#anggaran',tg=location.hash=='#target',pg=location.hash=='#pengaturan',gm=/^#target-([0-9a-f-]{36})$/.exec(location.hash),wm=/^#wallet-([0-9a-f-]{36})$/.exec(location.hash);DID=dm?dm[1]:null;WID=wm?wm[1]:null;GID=gm?gm[1]:null;
   if(!tx){R.c=null;R.q='';$('#tq').value=''}if(!st)ST._ak=null;
   $('#v-home').classList.toggle('hidden',tx||wl||!!wm||st||ag||tg||!!gm||pg);$('#v-st').classList.toggle('hidden',!st);$('#v-ag').classList.toggle('hidden',!ag);$('#v-tg').classList.toggle('hidden',!tg);$('#v-gd').classList.toggle('hidden',!gm);$('#v-pg').classList.toggle('hidden',!pg);$('#v-wl').classList.toggle('hidden',!wl);$('#v-wd').classList.toggle('hidden',!wm);$('#v-tx').classList.toggle('hidden',!list);$('#v-detail').classList.toggle('hidden',!dm);

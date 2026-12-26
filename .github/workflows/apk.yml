@@ -58,14 +58,30 @@ jobs:
             echo "assets/icon-foreground.png tidak ditemukan, langkah dilewati"
           fi
       - run: npx cap sync android
+      - name: Baca versi dari package.json
+        id: ver
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ -z "$VERSION" ] || [ "$VERSION" = "undefined" ]; then
+            echo "Field version belum diisi di package.json"
+            exit 1
+          fi
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'; then
+            echo "Format version di package.json tidak valid: $VERSION"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versi APK: $VERSION"
       - name: Atur tanda tangan dan nomor versi
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
         run: |
           cat >> android/app/build.gradle <<'EOF'
 
           android {
               defaultConfig {
                   versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER"))
-                  versionName "1.0." + System.getenv("GITHUB_RUN_NUMBER")
+                  versionName System.getenv("APP_VERSION")
               }
               signingConfigs {
                   release {
@@ -85,22 +101,26 @@ jobs:
       - name: Build APK release
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          APP_VERSION: ${{ steps.ver.outputs.version }}
         run: cd android && chmod +x gradlew && ./gradlew assembleRelease
       - name: Ganti nama APK
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk "out/myWallet-${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/myWallet-v${APP_VERSION}.apk"
       - name: Terbitkan ke GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          TAG="v1.0.${{ github.run_number }}"
-          APK="out/myWallet-${{ github.run_number }}.apk"
-          gh release create "$TAG" "$APK" --title "myWallet $TAG" --notes "Build dari $GITHUB_SHA" --target "$GITHUB_SHA" \
+          TAG="v${APP_VERSION}"
+          APK="out/myWallet-v${APP_VERSION}.apk"
+          gh release create "$TAG" "$APK" --title "myWallet $TAG" --notes "Build #${{ github.run_number }} dari $GITHUB_SHA" --target "$GITHUB_SHA" \
             || gh release upload "$TAG" "$APK" --clobber
       - uses: actions/upload-artifact@v7
         with:
-          name: myWallet-apk
+          name: myWallet-v${{ steps.ver.outputs.version }}
           path: out/*.apk
       - uses: actions/upload-artifact@v7
         with:

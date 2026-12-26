@@ -40,27 +40,6 @@
       </div>
     </section>
   </div>
-  <style>
-    #lp-panel{animation:lpup .22s ease-out} @keyframes lpup{from{transform:translateY(24px);opacity:0}}
-    #lp .lp-hero{background:#1A262E;color:#fff;border-radius:20px;padding:12px 12px 16px}
-    #lp .lp-nav{width:44px;height:44px;border-radius:99px;background:#2A363E;display:grid;place-items:center;flex:none}
-    #lp .lp-nav:disabled{opacity:.35}
-    #lp .lp-scope{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-    #lp .lp-scope button{min-height:60px;border-radius:16px;background:#F2F2EE;font-size:12px;font-weight:600;line-height:16px;padding:8px;transition:background .18s,transform .12s}
-    #lp .lp-scope button:active{transform:scale(.96)}
-    #lp .lp-scope button[aria-pressed=true]{background:#D8F179}
-    #lp-pick{display:flex;width:100%;height:48px;margin-top:8px;align-items:center;justify-content:space-between;gap:8px;padding:0 18px;border-radius:99px;background:#F2F2EE;font-size:14px;font-weight:500}
-    #lp-pick svg{transition:transform .2s} #lp-pick[aria-expanded=true] svg{transform:rotate(180deg)}
-    #lp-pick.on{background:#D8F179}
-    #lp-list{margin-top:8px;padding:6px;border-radius:20px;background:#E9E7F5;max-height:236px;overflow-y:auto;animation:lpup .18s ease-out}
-    #lp-list button{display:flex;width:100%;min-height:48px;align-items:center;gap:12px;padding:6px 10px;border-radius:14px;font-size:14px;text-align:left}
-    #lp-list button[aria-pressed=true]{background:#fff;font-weight:600}
-    #lp-list .av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:600;color:#1A262E}
-    #lp-list p{padding:8px 10px 2px;font-size:11px;font-weight:600;color:#5F6A71}
-    #lp-go{display:flex;width:100%;height:52px;margin-top:16px;align-items:center;justify-content:center;gap:8px;border-radius:99px;background:#1A262E;color:#D8F179;font-size:15px;font-weight:600}
-    #lp-go:disabled{opacity:.6}
-    @media (prefers-reduced-motion:reduce){#lp *{animation:none!important;transition:none!important}}
-  </style>
   <div id="lp" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="lp-title">
     <div id="lp-scrim" class="absolute inset-0 bg-ink/50"></div>
     <div id="lp-panel" class="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">

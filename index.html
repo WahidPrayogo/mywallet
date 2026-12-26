@@ -3,22 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<title>Dashboard Wallet</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1A262E">
+<meta name="description" content="Catat pemasukan, pengeluaran, anggaran, dan target tabungan dengan tenang dan rapi.">
+<meta property="og:title" content="myWallet — Catatan Keuangan">
+<meta property="og:description" content="Catat pemasukan, pengeluaran, anggaran, dan target tabungan dengan tenang dan rapi.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="myWallet">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>myWallet — Dashboard Wallet</title>
+<script>
+(function(){try{var p=localStorage.getItem('wl_theme');var m=p==='light'||p==='dark'?p:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=m;var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute('content',m==='dark'?'#0B1014':'#1A262E')}catch(e){document.documentElement.dataset.theme='light'}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<link rel="stylesheet" href="css/tailwind.css?v=8">
-<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="stylesheet" href="css/tailwind.css?v=10">
+<link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body class="antialiased authing booting">
+
+<div id="boot-skel" class="min-h-dvh bg-canvas md:pl-20 lg:pl-60" aria-hidden="true">
+  <div class="mx-auto max-w-6xl md:px-6 lg:px-8">
+    <div class="skel-hero rounded-b-hero px-6 pb-7 pt-[calc(24px+env(safe-area-inset-top))] md:mt-6 md:rounded-hero md:pt-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3"><span class="skel-blk h-11 w-11 rounded-full"></span><span class="skel-blk h-5 w-28 rounded-full"></span></div>
+        <span class="skel-blk h-11 w-11 rounded-full"></span>
+      </div>
+      <div class="skel-blk mt-8 h-4 w-28 rounded-full"></div>
+      <div class="skel-blk mt-3 h-10 w-52 rounded-xl"></div>
+      <div class="mt-6 flex gap-3 overflow-hidden"><span class="skel-blk h-24 w-36 shrink-0 rounded-card"></span><span class="skel-blk h-24 w-36 shrink-0 rounded-card"></span></div>
+    </div>
+    <div class="mx-5 mt-5 space-y-5 md:mx-0">
+      <div class="card space-y-3"><div class="skel-blk h-5 w-40 rounded-full"></div><div class="skel-blk h-3 w-full rounded-full"></div><div class="skel-blk h-3 w-3/4 rounded-full"></div></div>
+      <div class="card space-y-3"><div class="skel-blk h-5 w-36 rounded-full"></div><div class="skel-blk h-20 w-full rounded-xl"></div></div>
+    </div>
+  </div>
+</div>
 
 <aside id="side" class="fixed inset-y-0 left-0 z-30 hidden w-20 flex-col gap-1 bg-ink p-3 text-white md:flex lg:w-60 lg:p-4" aria-label="Navigasi utama"></aside>
 
 <main class="pb-[calc(104px+env(safe-area-inset-bottom))] md:pb-10 md:pl-20 lg:pl-60">
-<div class="mx-auto max-w-6xl md:px-6 lg:px-8"></div>
+  <div id="demobar" hidden class="mx-auto max-w-6xl px-5 pt-3 md:px-6 lg:px-8">
+    <div class="demobar-inner">
+      <div class="flex min-w-0 items-center gap-2">
+        <span class="demobar-badge">Demo</span>
+        <span id="demobar-txt" class="truncate text-caption font-medium">Mode Demo · Data lokal di browser</span>
+      </div>
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button id="demobar-reset" type="button" class="demobar-btn">Reset</button>
+        <button id="demobar-exit" type="button" class="demobar-btn demobar-btn-exit">Keluar</button>
+      </div>
+    </div>
+  </div>
+  <div id="views-root" class="mx-auto max-w-6xl md:px-6 lg:px-8"></div>
 </main>
 
 <nav class="fixed inset-x-0 bottom-0 z-30 md:hidden" aria-label="Navigasi utama">
@@ -28,8 +72,8 @@
 </nav>
 
 
-<script src="js/demo.js?v=1"></script>
-<script src="js/loader.js"></script>
-<script src="js/laporan.js?v=8"></script>
+<script src="js/demo.js?v=10"></script>
+<script src="js/loader.js?v=10"></script>
+<script src="js/laporan.js?v=10"></script>
 </body>
 </html>

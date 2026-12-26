@@ -8,6 +8,20 @@
     <p id="pgcount" class="mt-5 text-body text-muted-onink"></p>
   </header>
   <div class="mx-5 mt-5 space-y-5 md:mx-0 lg:mx-auto lg:max-w-3xl">
+    <section class="card" aria-labelledby="h-tm">
+      <h2 id="h-tm" class="text-title">Tampilan</h2>
+      <p class="mt-1 text-caption text-muted">Pilih tema terang, gelap, atau ikuti pengaturan perangkat.</p>
+      <div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Pilih tema tampilan">
+        <button role="tab" aria-selected="true" data-theme-pick="auto">Otomatis</button>
+        <button role="tab" aria-selected="false" data-theme-pick="light">Terang</button>
+        <button role="tab" aria-selected="false" data-theme-pick="dark">Gelap</button>
+      </div>
+    </section>
+    <section id="pwa-card" class="card hidden" aria-labelledby="h-pwa">
+      <h2 id="h-pwa" class="text-title">Pasang aplikasi</h2>
+      <p id="pwa-hint" class="mt-1 text-caption text-muted">Pasang myWallet di layar utama agar lebih cepat dibuka.</p>
+      <button id="pwa-install" type="button" class="btn-dark mt-4 w-full">Pasang aplikasi</button>
+    </section>
     <section class="card" aria-labelledby="h-kt">
       <div class="flex items-center justify-between gap-3"><h2 id="h-kt" class="text-title">Kategori</h2><button id="cat-add" class="inline-flex h-9 items-center gap-1 rounded-full bg-chip px-3 text-caption font-medium"><i data-i="plus" data-s="14"></i>Tambah</button></div>
       <div class="seg mt-3 flex rounded-full bg-chip p-1" role="tablist" aria-label="Jenis kategori"><button role="tab" aria-selected="true" data-ct="expense">Pengeluaran</button><button role="tab" aria-selected="false" data-ct="income">Pemasukan</button></div>
@@ -15,21 +29,70 @@
       <ul id="catlist" class="mt-1"></ul>
     </section>
     <section id="hlth-set" class="card" aria-labelledby="h-hs"></section>
+    <section class="card" aria-labelledby="h-nt">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="h-nt" class="text-title">Notifikasi cerdas</h2>
+          <p class="mt-1 text-caption text-muted">Pilih jenis pengingat otomatis yang ingin ditampilkan di ikon lonceng.</p>
+        </div>
+      </div>
+      <div id="notif-rules" class="mt-3 divide-y divide-line"></div>
+      <button id="nreset" type="button" class="btn mt-4 w-full bg-chip text-ink">Reset riwayat baca &amp; bisukan</button>
+    </section>
     <section class="card" aria-labelledby="h-ex">
       <h2 id="h-ex" class="text-title">Ekspor data</h2>
-      <p class="mt-1 text-caption text-muted">Simpan cadangan atau buka datamu di Excel.</p>
+      <p class="mt-1 text-caption text-muted">Saring transaksi sebelum mengunduh cadangan JSON, CSV, atau Excel.</p>
       <div class="mt-4 grid gap-3 sm:grid-cols-2">
-        <button id="exp-json" class="btn-dark">Unduh JSON</button>
-        <button id="exp-csv" class="btn bg-chip text-ink">Unduh CSV transaksi</button>
+        <label class="block text-caption font-medium text-muted">Dari tanggal
+          <input id="exp-from" type="date" class="field mt-1 w-full">
+        </label>
+        <label class="block text-caption font-medium text-muted">Sampai tanggal
+          <input id="exp-to" type="date" class="field mt-1 w-full">
+        </label>
+        <label class="block text-caption font-medium text-muted">Wallet
+          <select id="exp-w" class="field sel mt-1 w-full"><option value="">Semua wallet</option></select>
+        </label>
+        <label class="block text-caption font-medium text-muted">Jenis transaksi
+          <select id="exp-type" class="field sel mt-1 w-full">
+            <option value="">Semua jenis</option>
+            <option value="income">Pemasukan</option>
+            <option value="expense">Pengeluaran</option>
+            <option value="transfer">Transfer</option>
+          </select>
+        </label>
       </div>
-      <p class="mt-3 text-caption text-muted">JSON berisi semuanya (wallet, kategori, transaksi, anggaran, target) dan dipakai untuk memulihkan data. CSV hanya berisi transaksi.</p>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-chip px-3 py-2.5">
+        <p id="exp-count" class="text-caption font-medium text-ink">0 transaksi siap diekspor</p>
+        <label class="flex items-center gap-2 text-micro text-muted">Pemisah CSV
+          <select id="exp-sep" class="rounded-lg bg-surface px-2 py-1 text-caption font-medium text-ink">
+            <option value=",">Koma (,)</option>
+            <option value=";">Titik koma (;)</option>
+          </select>
+        </label>
+      </div>
+      <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
+        <button id="exp-json" type="button" class="btn-dark">Unduh JSON</button>
+        <button id="exp-csv" type="button" class="btn bg-chip text-ink">Unduh CSV</button>
+        <button id="exp-xlsx" type="button" class="btn bg-chip text-ink">Unduh Excel (.xlsx)</button>
+        <button id="exp-tpl" type="button" class="btn bg-chip text-ink">Template CSV</button>
+      </div>
+      <p class="mt-3 text-micro text-muted">JSON memuat wallet, kategori, transaksi, anggaran, dan target (mengikuti filter transaksi bila diisi). CSV dan Excel cocok dibuka di spreadsheet.</p>
     </section>
     <section class="card" aria-labelledby="h-im">
       <h2 id="h-im" class="text-title">Impor data</h2>
-      <p class="mt-1 text-caption text-muted">Pilih file JSON hasil ekspor aplikasi ini, CSV transaksi, atau Excel (.xlsx) yang punya sheet Transaction.</p>
+      <p class="mt-1 text-caption text-muted">Mendukung JSON cadangan, CSV (header bahasa Indonesia atau Inggris), serta Excel (.xlsx).</p>
       <input id="imp-file" type="file" accept=".json,.csv,.xlsx,.xls" class="sr-only">
-      <label for="imp-file" class="btn mt-4 w-full cursor-pointer bg-chip text-ink">Pilih file</label>
+      <label id="imp-drop" for="imp-file" class="imp-drop mt-4 flex min-h-[104px] cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed border-line bg-chip/50 px-4 py-5 text-center transition-colors hover:bg-chip">
+        <span class="grid h-10 w-10 place-items-center rounded-full bg-surface text-ink shadow-sm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+        <span class="mt-2 text-body font-medium text-ink">Pilih atau tarik file ke sini</span>
+        <span class="mt-0.5 text-micro text-muted">.json, .csv, .xlsx · Maksimal 10 MB</span>
+      </label>
       <div id="impbox" class="mt-4"></div>
+    </section>
+    <section id="reset-card" class="card" aria-labelledby="h-rs">
+      <h2 id="h-rs" class="text-title">Data &amp; reset</h2>
+      <p id="reset-desc" class="mt-1 text-caption text-muted">Kelola data aplikasi atau kembalikan ke kondisi awal.</p>
+      <div id="reset-actions" class="mt-4 grid gap-2.5 sm:grid-cols-2"></div>
     </section>
   </div>
 </div>

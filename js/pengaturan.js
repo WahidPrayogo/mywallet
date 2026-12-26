@@ -3,9 +3,7 @@ const KLAB={expense:'Pengeluaran',bill:'Tagihan',debt:'Hutang',saving:'Tabungan'
 const SYS=n=>n=='Tabungan';
 const persist=(fn,...a)=>{if(typeof API!=='undefined'&&API[fn])API[fn](...a)};
 let CT='expense';
-/* Warna ikon kategori. Satu-satunya tempat yang perlu diubah agar sama dengan warna di daftar transaksi. */
-const TINTS=['#C6CDAE','#D6BF9D','#B2BAC5','#D3CEE3','#D8F179','#E9E7F5'];
-const catTint=n=>TINTS[[...n].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%TINTS.length];
+/* Warna ikon kategori disatukan lewat cwarna() di core.js agar sama di seluruh aplikasi. */
 const CLOSED=new Set();
 const GRUP=[/^kebutuhan/i,/^keinginan/i,/^(tabungan|investasi)/i];
 const gpos=g=>{const i=GRUP.findIndex(r=>r.test(g));return i<0?GRUP.length:i};
@@ -13,7 +11,7 @@ const catGroup=n=>needLabel(n)||KLAB[CK[n]]||'Lainnya';
 function catRow(t,n,u,g){
   const h=CH.has(t+'|'+n),k=t=='expense'&&['bill','debt'].includes(CK[n])?KLAB[CK[n]]:'';
   const meta=[k!=g?k:'',u+' transaksi',SYS(n)?'Sistem':'',h?'Disembunyikan':''].filter(Boolean).join(' \u00b7 ');
-  return `<li class="border-b border-line last:border-0${h?' opacity-60':''}"><button data-ce="${esc(n)}" class="flex w-full items-center gap-3 rounded-xl py-3 text-left hover:bg-chip/60"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile text-ink" style="background:${catTint(n)}">${ic(CI[n]||'wallet',18)}</span><div class="min-w-0 flex-1"><p class="truncate text-body font-medium">${esc(n)}</p><p class="text-micro text-muted">${meta}</p></div><span class="text-muted-soft">${ic('edit',18)}</span></button></li>`;
+  return `<li class="border-b border-line last:border-0${h?' opacity-60':''}"><button data-ce="${esc(n)}" class="flex w-full items-center gap-3 rounded-xl py-3 text-left hover:bg-chip/60"><span class="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-tile text-ink" style="background:${cwarna(n)}59">${ic(CI[n]||'wallet',18)}</span><div class="min-w-0 flex-1"><p class="truncate text-body font-medium">${esc(n)}</p><p class="text-micro text-muted">${meta}</p></div><span class="text-muted-soft">${ic('edit',18)}</span></button></li>`;
 }
 function renderCats(){
   const t=CT;document.querySelectorAll('[data-ct]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ct==t));
@@ -113,19 +111,101 @@ document.addEventListener('click',e=>{
 });
 const KMAP={Penghasilan:'income',Pengeluaran:'expense',Tagihan:'bill',Hutang:'debt',Tabungan:'saving',Investasi:'investment'};
 const okD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T00:00:00'));
-const numIn=s=>{s=String(s).replace(/Rp|\s/gi,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');return +s};
+const pad2=n=>String(n).padStart(2,'0');
+function parseFlexDate(v){
+  if(v==null||v==='')return '';
+  if(typeof v=='number'&&v>20000&&v<90000){
+    const dt=new Date(Math.round((v-25569)*864e5));
+    return isNaN(dt)?'':dt.toISOString().slice(0,10);
+  }
+  const s=String(v).trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)){const d=s.slice(0,10);return okD(d)?d:''}
+  const m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if(m){
+    const a=+m[1],b=+m[2],y=+m[3];
+    const day=a>12?a:(b>12?b:a);
+    const mo=a>12?b:(b>12?a:b);
+    const iso=`${y}-${pad2(mo)}-${pad2(day)}`;
+    return okD(iso)?iso:'';
+  }
+  return '';
+}
+function normType(v){
+  const s=String(v||'').trim().toLowerCase();
+  if(/^(income|pemasukan|masuk|penghasilan|kredit|credit|in|\+)$/.test(s))return 'income';
+  if(/^(expense|pengeluaran|keluar|debet|debit|out|\-)$/.test(s))return 'expense';
+  if(/^(transfer|pindah|pindah saldo|mutasi|switch)$/.test(s))return 'transfer';
+  return s;
+}
+const FIELD_DEFS=[
+  ['date','Tanggal',true],
+  ['type','Tipe / Jenis',true],
+  ['wallet','Wallet',true],
+  ['amount','Nominal',true],
+  ['to_wallet','Wallet tujuan',false],
+  ['category','Kategori',false],
+  ['item','Keterangan',false],
+  ['goal','Target tabungan',false]
+];
+const FIELD_ALIASES={
+  date:['date','tanggal','tgl','tx_date','waktu'],
+  type:['type','tipe','jenis','arus','kind'],
+  wallet:['wallet','dompet','pos','akun','rekening','sumber'],
+  to_wallet:['to_wallet','wallet_tujuan','ke_wallet','tujuan','to','destination'],
+  category:['category','kategori','subkategori','sub_kategori','cat'],
+  item:['item','item_name','keterangan','deskripsi','catatan','note','notes','memo','uraian'],
+  amount:['amount','jumlah','nominal','total','nilai','rp'],
+  goal:['goal','target','goal_name','tabungan']
+};
+function autoMapHeaders(headers){
+  const norm=headers.map(h=>String(h||'').trim().toLowerCase().replace(/\s+/g,'_'));
+  const map={};
+  Object.entries(FIELD_ALIASES).forEach(([field,aliases])=>{
+    const idx=norm.findIndex(h=>aliases.includes(h)||aliases.includes(h.replace(/_/g,'')));
+    if(idx>=0)map[field]=idx;
+  });
+  return map;
+}
+const numIn=s=>{s=String(s??'').replace(/Rp|\s/gi,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');return +s};
 const wtype=n=>/tunai|cash|dompet/i.test(n)?'cash':/bank|bri|bca|bni|mandiri|btn|bsi|jago/i.test(n)?'bank':/pay|ovo|dana|gopay|shopee|linkaja/i.test(n)?'ewallet':/invest|saham|reksa|emas/i.test(n)?'investment':'other';
 const chk=t=>!okD(t.date)?'tanggal tidak valid':!['income','expense','transfer'].includes(t.type)?'tipe tidak dikenal':!(t.amount>0)?'nominal tidak valid':!t.wallet?'wallet kosong':t.type=='transfer'?(!t.to_wallet||t.to_wallet.toLowerCase()==t.wallet.toLowerCase()?'wallet tujuan tidak valid':''):(!t.category?'kategori kosong':'');
 function parseCSV(t,sep){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==sep){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);f='';if(r.length>1||r[0]!=='')rows.push(r);r=[]}else f+=c}if(f!==''||r.length){r.push(f);rows.push(r)}return rows}
+const cleanCell=v=>String(v==null?'':v).trim().replace(/^'([=+\-@])/,'$1');
+function buildFromMappedRows(rows,map,src){
+  const g=(r,k)=>{const i=map[k];return i!=null&&i>=0?cleanCell(r[i]):''};
+  return {
+    src,
+    transactions:rows.map(r=>{
+      const type=normType(g(r,'type'));
+      const cat=g(r,'category')||(type=='transfer'?'':'Lainnya');
+      return {
+        date:parseFlexDate(g(r,'date')),
+        type,
+        wallet:g(r,'wallet'),
+        to_wallet:g(r,'to_wallet'),
+        category:cat,
+        item:g(r,'item'),
+        amount:numIn(g(r,'amount')),
+        goalName:g(r,'goal')
+      };
+    })
+  };
+}
 function fromCSV(t){
-  t=t.replace(/^\ufeff/,'');const f=t.split(/\r?\n/,1)[0],sep=f.includes(';')&&!f.includes(',')?';':',',rows=parseCSV(t,sep),H=rows[0].map(h=>h.trim().toLowerCase());
-  for(const k of ['date','type','wallet','amount'])if(!H.includes(k))throw new Error('Kolom "'+k+'" tidak ditemukan. Header wajib: date, type, wallet, amount (opsional: to_wallet, category, item, goal).');
-  const g=(r,k)=>(r[H.indexOf(k)]||'').trim().replace(/^'([=+\-@])/,'$1');
-  return {src:'CSV',transactions:rows.slice(1).map(r=>({date:g(r,'date'),type:g(r,'type').toLowerCase(),wallet:g(r,'wallet'),to_wallet:g(r,'to_wallet'),category:g(r,'category'),item:g(r,'item'),amount:numIn(g(r,'amount')),goalName:g(r,'goal')}))};
+  t=t.replace(/^\ufeff/,'');
+  const first=t.split(/\r?\n/,1)[0]||'';
+  const sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
+  const rows=parseCSV(t,sep);
+  if(rows.length<2)throw new Error('File CSV kosong atau tidak memiliki baris data.');
+  const headers=rows[0].map(h=>cleanCell(h)),body=rows.slice(1);
+  const map=autoMapHeaders(headers);
+  const req=['date','type','wallet','amount'];
+  if(req.every(k=>map[k]!=null))return {ready:true,data:buildFromMappedRows(body,map,'CSV')};
+  return {ready:false,raw:{src:'CSV',headers,rows:body,map}};
 }
 function fromExcel(rows){
-  const warn=[],init={},tx=[],sw=[],dt=v=>typeof v=='number'?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):/^\d{4}-\d{2}-\d{2}/.test(String(v))?String(v).slice(0,10):'';
-  rows.forEach(r=>{const kat=String(r['Kategori']||'').trim(),pos=String(r['POS']||'').trim(),amount=+r['Jumlah'],date=dt(r['Date']);let sub=String(r['SubKategori']||'').trim()||'Lainnya';
+  const warn=[],init={},tx=[],sw=[];
+  rows.forEach(r=>{const kat=String(r['Kategori']||'').trim(),pos=String(r['POS']||'').trim(),amount=+r['Jumlah'],date=parseFlexDate(r['Date']);let sub=String(r['SubKategori']||'').trim()||'Lainnya';
     if(!kat||!pos||!(amount>0)||!date)return;
     if(sub=='Start'){init[pos]=(init[pos]||0)+amount;return}
     if(sub=='Unknown')sub='Lainnya';
@@ -143,7 +223,7 @@ function fromExcel(rows){
 }
 function normP(D){
   const warn=D.warn||[],tx=[];
-  (D.transactions||[]).forEach((t,i)=>{t.amount=+t.amount;const e=chk(t);if(e)warn.push('Baris '+(i+1)+' dilewati: '+e);else tx.push(t)});
+  (D.transactions||[]).forEach((t,i)=>{t.amount=+t.amount;t.date=parseFlexDate(t.date);t.type=normType(t.type);const e=chk(t);if(e)warn.push('Baris '+(i+1)+' dilewati: '+e);else tx.push(t)});
   const ws=new Map((D.wallets||[]).map(w=>[w.name.toLowerCase(),w])),cs=new Map((D.categories||[]).map(c=>[c.type+'|'+c.name,c]));
   tx.forEach(t=>{[t.wallet,t.to_wallet].forEach(n=>{if(n&&!ws.has(n.toLowerCase()))ws.set(n.toLowerCase(),{name:n,type:wtype(n),initial_balance:0})});
     if(t.type!='transfer'&&!cs.has(t.type+'|'+t.category))cs.set(t.type+'|'+t.category,{name:t.category,type:t.type,kind:'expense'})});
@@ -173,62 +253,330 @@ function applyImport(D,mode){
   return res;
 }
 const wname=id=>{const w=S.wallets.find(x=>x.id==id);return w?w.n:''};
-function buildExport(){
+function expFilterState(){
+  return {
+    from:($('#exp-from')&&$('#exp-from').value)||'',
+    to:($('#exp-to')&&$('#exp-to').value)||'',
+    w:($('#exp-w')&&$('#exp-w').value)||'',
+    type:($('#exp-type')&&$('#exp-type').value)||'',
+    sep:($('#exp-sep')&&$('#exp-sep').value)==';'?';':','
+  };
+}
+function filteredExportTx(){
+  const f=expFilterState();
+  return S.tx.filter(x=>{
+    const d=ymd2(x.d);
+    if(f.from&&d<f.from)return false;
+    if(f.to&&d>f.to)return false;
+    if(f.w&&x.w!=f.w&&x.tw!=f.w)return false;
+    if(f.type&&x.t!=f.type)return false;
+    return true;
+  }).sort((a,b)=>a.d-b.d);
+}
+function syncExportUI(){
+  const sel=$('#exp-w');
+  if(sel){
+    const cur=sel.value;
+    sel.innerHTML='<option value="">Semua wallet</option>'+S.wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.n)}${w.ar?' (arsip)':''}</option>`).join('');
+    if(cur&&S.wallets.some(w=>w.id==cur))sel.value=cur;
+  }
+  const c=$('#exp-count');
+  if(c){
+    const n=filteredExportTx().length;
+    c.textContent=n?`${n} transaksi siap diekspor`:'Tidak ada transaksi sesuai filter';
+  }
+}
+function buildExport(txList){
+  const list=txList||S.tx;
   const cats=[];['income','expense'].forEach(t=>CATS[t].forEach(n=>cats.push({name:n,type:t,kind:t=='income'?'income':(CK[n]||'expense'),hidden:CH.has(t+'|'+n),icon:CI[n]||''})));
   return {app:'personal-wallet',version:2,exported_at:new Date().toISOString(),
     wallets:S.wallets.map(w=>({name:w.n,type:w.ty,initial_balance:w.ib,archived:!!w.ar,icon:w.ic||'',note:w.nt||'',show_total:w.sh!==false})),categories:cats,
     goals:GL.map(g=>({id:g.id,name:g.n,target:g.t,date:g.d?ymd2(g.d):null,items:(g.items||[]).map(i=>({name:i.n,min:i.min,max:i.max}))})),
-    transactions:S.tx.map(x=>({date:ymd2(x.d),type:x.t,amount:x.a,wallet:wname(x.w),to_wallet:x.tw?wname(x.tw):'',category:x.t=='transfer'?'':x.c,item:x.i||'',goal:x.g||''})),
+    transactions:list.map(x=>({date:ymd2(x.d),type:x.t,amount:x.a,wallet:wname(x.w),to_wallet:x.tw?wname(x.tw):'',category:x.t=='transfer'?'':x.c,item:x.i||'',goal:x.g||''})),
     budgets:Object.entries(BG).map(([k,a])=>{const [m,c]=k.split('|'),[y,mo]=m.split('-');return {month:y+'-'+mo.padStart(2,'0')+'-01',category:c,amount:a}})};
 }
 const sfile=(n,m,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 const csvc=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function expCSV(){
+  const list=filteredExportTx(),sep=expFilterState().sep;
+  if(!list.length){toast('Tidak ada transaksi untuk diekspor');return}
   const gn=id=>(GL.find(g=>g.id==id)||{}).n||'';
-  const rows=[['date','type','wallet','to_wallet','category','item','amount','goal'],...S.tx.slice().sort((a,b)=>a.d-b.d).map(x=>[ymd2(x.d),x.t,wname(x.w),x.tw?wname(x.tw):'',x.t=='transfer'?'':x.c,x.i||'',x.a,gn(x.g)])];
-  sfile('transaksi-'+ymd2(new Date())+'.csv','text/csv;charset=utf-8','\ufeff'+rows.map(r=>r.map(csvc).join(',')).join('\r\n'));toast('CSV diunduh');
+  const rows=[['date','type','wallet','to_wallet','category','item','amount','goal'],...list.map(x=>[ymd2(x.d),x.t,wname(x.w),x.tw?wname(x.tw):'',x.t=='transfer'?'':x.c,x.i||'',x.a,gn(x.g)])];
+  sfile('transaksi-'+ymd2(new Date())+'.csv','text/csv;charset=utf-8','\ufeff'+rows.map(r=>r.map(csvc).join(sep)).join('\r\n'));toast(`CSV diunduh (${list.length} transaksi)`);
+}
+function expTemplateCSV(){
+  const sep=expFilterState().sep;
+  const rows=[
+    ['date','type','wallet','to_wallet','category','item','amount','goal'],
+    [ymd2(new Date()),'expense','Tunai','','Makanan & Minuman','Makan siang','35000',''],
+    [ymd2(new Date()),'income','BCA','','Gaji','Gaji bulanan','5000000',''],
+    [ymd2(new Date()),'transfer','BCA','GoPay','','Top up saldo','200000','']
+  ];
+  sfile('template-transaksi.csv','text/csv;charset=utf-8','\ufeff'+rows.map(r=>r.map(csvc).join(sep)).join('\r\n'));toast('Template CSV diunduh');
+}
+async function expXLSX(){
+  const list=filteredExportTx();
+  if(!list.length){toast('Tidak ada transaksi untuk diekspor');return}
+  try{
+    await loadXLSX();
+    const gn=id=>(GL.find(g=>g.id==id)||{}).n||'';
+    const txRows=list.map(x=>({
+      Tanggal:ymd2(x.d),
+      Tipe:x.t=='income'?'Pemasukan':x.t=='expense'?'Pengeluaran':'Transfer',
+      Wallet:wname(x.w),
+      'Wallet Tujuan':x.tw?wname(x.tw):'',
+      Kategori:x.t=='transfer'?'':x.c,
+      Keterangan:x.i||'',
+      Nominal:x.a,
+      Target:gn(x.g)
+    }));
+    const wRows=S.wallets.map(w=>({Wallet:w.n,Jenis:WT[w.ty]||w.ty,'Saldo Awal':w.ib,'Saldo Saat Ini':w.b,Status:w.ar?'Arsip':'Aktif'}));
+    const inc=list.filter(x=>x.t=='income').reduce((s,x)=>s+x.a,0);
+    const out=list.filter(x=>x.t=='expense').reduce((s,x)=>s+x.a,0);
+    const trf=list.filter(x=>x.t=='transfer').reduce((s,x)=>s+x.a,0);
+    const sumRows=[
+      {Metrik:'Jumlah Transaksi',Nilai:list.length},
+      {Metrik:'Total Pemasukan',Nilai:inc},
+      {Metrik:'Total Pengeluaran',Nilai:out},
+      {Metrik:'Total Transfer',Nilai:trf},
+      {Metrik:'Selisih Bersih',Nilai:inc-out}
+    ];
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(txRows),'Transaksi');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(wRows),'Wallet');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sumRows),'Ringkasan');
+    XLSX.writeFile(wb,'wallet-'+ymd2(new Date())+'.xlsx');
+    toast(`Excel diunduh (${list.length} transaksi)`);
+  }catch(e){
+    console.error(e);toast(e.message||'Gagal membuat file Excel');
+  }
 }
 const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Pustaka Excel gagal dimuat. Periksa koneksi internet.'));document.head.appendChild(s)});
-let PG={D:null,name:''};
+let PG={D:null,raw:null,name:''};
 const refresh=()=>{renderHero();renderList();route()};
 async function handleFile(f){
-  if(!f)return;const ext=f.name.split('.').pop().toLowerCase();
+  if(!f)return;const ext=(f.name.split('.').pop()||'').toLowerCase();
   try{
     if(f.size>10*1024*1024)throw new Error('Ukuran file maksimal 10 MB.');
-    let D;
-    if(ext=='json'){const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.transactions))throw new Error('Format JSON tidak dikenali. Pakai file hasil ekspor aplikasi ini.');D={...j,src:'JSON'}}
-    else if(ext=='csv')D=fromCSV(await f.text());
-    else if(ext=='xlsx'||ext=='xls'){await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets['Transaction'];if(!ws)throw new Error('Sheet Transaction tidak ditemukan di file Excel.');D=fromExcel(XLSX.utils.sheet_to_json(ws,{defval:''}))}
-    else throw new Error('Format file tidak didukung. Pakai .json, .csv, atau .xlsx.');
-    D=normP(D);if(!D.transactions.length&&!D.wallets.length&&!D.goals.length)throw new Error('Tidak ada data yang bisa diimpor dari file ini.');
-    PG={D,name:f.name};
-  }catch(e){PG={D:null,name:''};toast(e.message||'File tidak bisa dibaca')}
-  $('#imp-file').value='';renderPg();
+    if(ext=='json'){
+      const j=JSON.parse(await f.text());
+      if(!j||!Array.isArray(j.transactions))throw new Error('Format JSON tidak dikenali. Pakai file hasil ekspor aplikasi ini.');
+      const D=normP({...j,src:'JSON'});
+      if(!D.transactions.length&&!D.wallets.length&&!D.goals.length)throw new Error('Tidak ada data yang bisa diimpor dari file ini.');
+      PG={D,raw:null,name:f.name};
+    }else if(ext=='csv'){
+      const parsed=fromCSV(await f.text());
+      if(parsed.ready){
+        const D=normP(parsed.data);
+        if(!D.transactions.length)throw new Error('Tidak ada transaksi valid di file CSV ini.');
+        PG={D,raw:null,name:f.name};
+      }else{
+        PG={D:null,raw:parsed.raw,name:f.name};
+      }
+    }else if(ext=='xlsx'||ext=='xls'){
+      await loadXLSX();
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+      if(wb.Sheets['Transaction']){
+        const D=normP(fromExcel(XLSX.utils.sheet_to_json(wb.Sheets['Transaction'],{defval:''})));
+        if(!D.transactions.length&&!D.wallets.length)throw new Error('Tidak ada data yang bisa diimpor dari sheet Transaction.');
+        PG={D,raw:null,name:f.name};
+      }else{
+        const firstName=wb.SheetNames[0];
+        const ws=firstName?wb.Sheets[firstName]:null;
+        if(!ws)throw new Error('Sheet Excel tidak ditemukan.');
+        const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}).filter(r=>r.some(c=>String(c).trim()!==''));
+        if(aoa.length<2)throw new Error('File Excel tidak memiliki baris data.');
+        const headers=aoa[0].map(h=>cleanCell(h)),body=aoa.slice(1);
+        const map=autoMapHeaders(headers);
+        if(['date','type','wallet','amount'].every(k=>map[k]!=null)){
+          const D=normP(buildFromMappedRows(body,map,'Excel'));
+          if(!D.transactions.length)throw new Error('Tidak ada transaksi valid di file Excel ini.');
+          PG={D,raw:null,name:f.name};
+        }else{
+          PG={D:null,raw:{src:'Excel',headers,rows:body,map},name:f.name};
+        }
+      }
+    }else throw new Error('Format file tidak didukung. Pakai .json, .csv, atau .xlsx.');
+  }catch(e){PG={D:null,raw:null,name:''};toast(e.message||'File tidak bisa dibaca')}
+  const fi=$('#imp-file');if(fi)fi.value='';
+  renderPg();
 }
-function renderPg(){
-  renderCats();HEALTH.renderSettings();$('#pgcount').textContent='Data saat ini: '+S.wallets.length+' wallet, '+S.tx.length+' transaksi, '+GL.length+' target';
-  const b=$('#impbox'),D=PG.D;if(!D){b.innerHTML='';return}
+function syncThemeUI(){
+  const cur=getTheme();
+  document.querySelectorAll('[data-theme-pick]').forEach(b=>b.setAttribute('aria-selected',b.dataset.themePick==cur));
+}
+let deferredPrompt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
+function syncInstallUI(){
+  const sec=$('#pwa-card'),btn=$('#pwa-install'),hint=$('#pwa-hint');
+  if(!sec||!btn)return;
+  if(isStandalone()){sec.classList.add('hidden');return}
+  sec.classList.remove('hidden');
+  if(deferredPrompt){hint.textContent='Pasang myWallet di layar utama agar lebih cepat dibuka dan nyaman seperti aplikasi.';btn.textContent='Pasang aplikasi'}
+  else if(isIOS()){hint.textContent='Tambahkan myWallet ke layar utama lewat menu Bagikan di Safari.';btn.textContent='Cara pasang di iPhone'}
+  else{hint.textContent='Tambahkan myWallet ke layar utama perangkatmu lewat menu browser.';btn.textContent='Cara pasang'}
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;syncInstallUI()});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;syncInstallUI();toast('Aplikasi berhasil dipasang')});
+
+const NOTIF_RULE_LABELS=[
+  ['budget50','Anggaran di atas 50%','Peringatan dini saat pemakaian kategori melewati separuh anggaran.'],
+  ['budget90','Anggaran hampir habis & terlampaui','Notifikasi penting saat anggaran mencapai >90% atau melebihi batas.'],
+  ['spike','Lonjakan pengeluaran (+40%)','Deteksi pintar jika kategori naik minimal 40% dibanding bulan lalu.'],
+  ['goal','Tenggat target tabungan','Pengingat target yang kurang dari 30 hari atau melewati tenggat.'],
+  ['walletNeg','Saldo wallet minus','Peringatan segera jika saldo aktif salah satu wallet negatif.'],
+  ['rekap','Pengingat rekap bulanan','Muncul di awal bulan (tanggal 1–7) saat rekap bulan lalu siap.']
+];
+function renderNotifRules(){
+  const box=$('#notif-rules');
+  if(!box||typeof getNotifRules!=='function')return;
+  const rules=getNotifRules();
+  box.innerHTML=NOTIF_RULE_LABELS.map(([k,t,d])=>`<label class="flex cursor-pointer items-center justify-between gap-3 py-3"><span class="min-w-0"><span class="block text-body font-medium">${t}</span><span class="block text-caption text-muted">${d}</span></span><input type="checkbox" data-nrule="${k}"${rules[k]!==false?' checked':''} class="h-5 w-5 shrink-0 accent-[#1A262E]"></label>`).join('');
+}
+function renderResetCard(){
+  const desc=$('#reset-desc'),actBox=$('#reset-actions');
+  if(!desc||!actBox)return;
+  const local=typeof isLocalDemo==='function'&&isLocalDemo();
+  if(local){
+    desc.textContent='Kamu sedang memakai Mode Demo lokal. Semua perubahan hanya tersimpan di browser ini.';
+    actBox.innerHTML='<button id="rs-demo" type="button" class="btn bg-chip text-ink">Reset data demo</button><button id="rs-exit-demo" type="button" class="btn bg-danger-soft text-danger">Keluar Mode Demo</button>';
+  }else{
+    desc.textContent='Hapus seluruh wallet, transaksi, anggaran, dan target lalu mulai dari nol dengan satu wallet Tunai. Kategori tetap disimpan.';
+    actBox.innerHTML='<button id="rs-all" type="button" class="btn bg-danger-soft text-danger sm:col-span-2">Reset semua data</button>';
+  }
+}
+
+document.addEventListener('change',e=>{
+  const nr=e.target.closest('[data-nrule]');
+  if(nr&&typeof getNotifRules==='function'){
+    const rules=getNotifRules();
+    rules[nr.dataset.nrule]=nr.checked;
+    saveNotifRules(rules);
+    if(typeof renderNotif==='function')renderNotif();
+    toast('Preferensi notifikasi disimpan');
+    return;
+  }
+  if(['exp-from','exp-to','exp-w','exp-type','exp-sep'].includes(e.target.id))syncExportUI();
+});
+
+document.addEventListener('click',async e=>{
+  const tp=e.target.closest('[data-theme-pick]');
+  if(tp){setTheme(tp.dataset.themePick);syncThemeUI();toast('Tampilan diperbarui');return}
+  if(e.target.closest('#nreset')){
+    if(typeof resetNotifPrefs==='function')resetNotifPrefs();
+    toast('Riwayat baca & bisukan direset');
+    return;
+  }
+  const rd=e.target.closest('#rs-demo');
+  if(rd){
+    openG({title:'Reset data demo?',sub:'Semua perubahan selama mode demo akan dihapus lalu diganti ulang dengan data contoh awal.',ok:'Ya, reset demo',fields:[],save:async()=>{
+      try{await resetAllData();renderAll();toast('Data demo direset')}catch(err){console.error(err);toast('Gagal mereset data demo')}
+    }},rd);
+    return;
+  }
+  const rxd=e.target.closest('#rs-exit-demo');
+  if(rxd){
+    if(typeof leaveLocalDemo==='function')leaveLocalDemo();
+    return;
+  }
+  const ra=e.target.closest('#rs-all');
+  if(ra){
+    openG({title:'Reset semua data?',sub:'Semua wallet, transaksi, anggaran, dan target akan dihapus permanen lalu dibuat ulang 1 wallet Tunai (saldo Rp 0). Sebaiknya unduh JSON dulu sebagai cadangan.',ok:'Ya, reset semua',fields:[],save:async()=>{
+      try{await resetAllData();renderAll();toast('Semua data berhasil direset')}catch(err){console.error(err);toast('Gagal mereset data: '+(err.message||err))}
+    }},ra);
+    return;
+  }
+  const pb=e.target.closest('#pwa-install');
+  if(!pb)return;
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const res=await deferredPrompt.userChoice.catch(()=>null);
+    deferredPrompt=null;syncInstallUI();
+    if(res&&res.outcome=='accepted')toast('Aplikasi sedang dipasang');
+  }else if(isIOS()){
+    openG({title:'Pasang di iPhone / iPad',sub:'1. Ketuk tombol Bagikan (ikon kotak dengan panah ke atas) di Safari.\n2. Gulir ke bawah lalu pilih "Tambahkan ke Layar Utama".\n3. Ketuk "Tambah" di pojok kanan atas.',ok:'Mengerti',noArm:true,fields:[],save:()=>{}},pb);
+  }else{
+    openG({title:'Pasang aplikasi',sub:'Buka menu browser (ikon tiga titik di pojok kanan atas), lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama".',ok:'Mengerti',noArm:true,fields:[],save:()=>{}},pb);
+  }
+});
+BUS.on('theme:change',syncThemeUI);
+
+function renderImpBox(){
+  const b=$('#impbox');if(!b)return;
+  if(PG.raw){
+    const r=PG.raw;
+    const opts=sel=>'<option value="-1">— Abaikan —</option>'+r.headers.map((h,i)=>`<option value="${i}"${sel===i?' selected':''}>${esc(h||('Kolom '+(i+1)))}</option>`).join('');
+    b.innerHTML=`<div class="rounded-xl bg-chip p-4">
+      <p class="break-all text-body font-semibold">${esc(PG.name)} <span class="text-caption font-normal text-muted">(${r.src} · ${r.rows.length} baris)</span></p>
+      <p class="mt-1 text-caption text-muted">Beberapa kolom wajib belum cocok otomatis. Pilih pemetaan kolom di bawah:</p>
+      <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+        ${FIELD_DEFS.map(([k,l,req])=>`<label class="block text-caption font-medium text-muted">${l}${req?' <span class="text-danger">*</span>':''}<select data-imap="${k}" class="field sel mt-1 w-full bg-surface">${opts(r.map[k]!=null?r.map[k]:-1)}</select></label>`).join('')}
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-3">
+        <button id="imp-cancel" type="button" class="btn bg-surface text-ink">Batal</button>
+        <button id="imp-map-go" type="button" class="btn-dark">Terapkan pemetaan</button>
+      </div>
+    </div>`;
+    return;
+  }
+  const D=PG.D;if(!D){b.innerHTML='';return}
   const ds=D.transactions.map(t=>t.date).sort(),li=(n,l)=>n?`<li>${n} ${l}</li>`:'';
-  b.innerHTML=`<div class="rounded-xl bg-chip p-4"><p class="break-all text-body font-semibold">${esc(PG.name)} <span class="text-caption font-normal text-muted">(${D.src})</span></p><ul class="mt-2 list-inside list-disc text-body text-muted">${li(D.transactions.length,'transaksi'+(ds.length?' ('+ds[0]+' s.d. '+ds[ds.length-1]+')':''))}${li(D.wallets.length,'wallet')}${li(D.categories.length,'kategori')}${li(D.goals.length,'target')}${li(D.budgets.length,'anggaran')}</ul>${D.warn.length?`<p class="mt-3 text-caption font-semibold text-danger">Perhatian</p><ul class="list-inside list-disc text-caption text-muted">${D.warn.slice(0,5).map(w=>'<li>'+esc(w)+'</li>').join('')}${D.warn.length>5?'<li>dan '+(D.warn.length-5)+' lainnya</li>':''}</ul>`:''}</div>
+  const prev=D.transactions.slice(0,5);
+  const prevHtml=prev.length?`<div class="mt-3 overflow-x-auto rounded-xl border border-line bg-surface"><table class="imp-prev w-full text-left text-micro"><thead><tr><th>Tanggal</th><th>Tipe</th><th>Wallet</th><th>Kategori</th><th class="text-right">Nominal</th></tr></thead><tbody>${prev.map(t=>`<tr><td class="whitespace-nowrap">${esc(t.date)}</td><td>${esc(t.type)}</td><td class="truncate max-w-[90px]">${esc(t.wallet)}</td><td class="truncate max-w-[100px]">${esc(t.type=='transfer'?'→ '+t.to_wallet:t.category)}</td><td class="num whitespace-nowrap text-right font-medium">${rp(t.amount)}</td></tr>`).join('')}</tbody></table></div>${D.transactions.length>5?`<p class="mt-1.5 text-micro text-muted">Menampilkan 5 dari ${D.transactions.length} transaksi.</p>`:''}`:'';
+  b.innerHTML=`<div class="rounded-xl bg-chip p-4"><p class="break-all text-body font-semibold">${esc(PG.name)} <span class="text-caption font-normal text-muted">(${D.src})</span></p><ul class="mt-2 list-inside list-disc text-body text-muted">${li(D.transactions.length,'transaksi'+(ds.length?' ('+ds[0]+' s.d. '+ds[ds.length-1]+')':''))}${li(D.wallets.length,'wallet')}${li(D.categories.length,'kategori')}${li(D.goals.length,'target')}${li(D.budgets.length,'anggaran')}</ul>${prevHtml}${D.warn.length?`<p class="mt-3 text-caption font-semibold text-danger">Perhatian</p><ul class="list-inside list-disc text-caption text-muted">${D.warn.slice(0,5).map(w=>'<li>'+esc(w)+'</li>').join('')}${D.warn.length>5?'<li>dan '+(D.warn.length-5)+' lainnya</li>':''}</ul>`:''}</div>
   <fieldset class="mt-4"><legend class="text-caption font-medium text-muted">Cara impor</legend>
     <label class="mt-2 flex items-start gap-3 text-body"><input type="radio" name="impmode" value="merge" checked class="mt-1"><span><span class="font-medium">Gabungkan</span><br><span class="text-caption text-muted">Tambah data baru. Transaksi yang sama persis dilewati; wallet dan target yang namanya sudah ada tidak diubah.</span></span></label>
     <label class="mt-3 flex items-start gap-3 text-body"><input type="radio" name="impmode" value="replace" class="mt-1"><span><span class="font-medium">Ganti semua</span><br><span class="text-caption text-muted">Hapus wallet, transaksi, anggaran, dan target saat ini, lalu isi dari file.</span></span></label>
   </fieldset>
-  <div class="mt-4 grid grid-cols-2 gap-3"><button id="imp-cancel" class="btn bg-chip text-ink">Batal</button><button id="imp-go" class="btn-dark">Impor</button></div>`;
+  <div class="mt-4 grid grid-cols-2 gap-3"><button id="imp-cancel" type="button" class="btn bg-chip text-ink">Batal</button><button id="imp-go" type="button" class="btn-dark">Impor</button></div>`;
+}
+function renderPg(){
+  renderCats();HEALTH.renderSettings();syncThemeUI();syncInstallUI();renderNotifRules();syncExportUI();renderResetCard();
+  $('#pgcount').textContent='Data saat ini: '+S.wallets.length+' wallet, '+S.tx.length+' transaksi, '+GL.length+' target';
+  renderImpBox();
 }
 async function doImport(mode){
   const D=PG.D;if(!D)return;const res=applyImport(D,mode);
   try{if(typeof persistImport=='function')await persistImport(res)}
-  catch(e){console.error(e);toast('Impor gagal: '+(e.message||e));if(typeof loadAll=='function')await loadAll().catch(()=>{});PG={D:null,name:''};refresh();return}
-  PG={D:null,name:''};refresh();toast('Impor selesai: '+res.tx.length+' transaksi baru'+(res.skipped?', '+res.skipped+' dilewati':''));
+  catch(e){console.error(e);toast('Impor gagal: '+(e.message||e));if(typeof loadAll=='function')await loadAll().catch(()=>{});PG={D:null,raw:null,name:''};refresh();return}
+  PG={D:null,raw:null,name:''};refresh();toast('Impor selesai: '+res.tx.length+' transaksi baru'+(res.skipped?', '+res.skipped+' dilewati':''));
 }
 document.addEventListener('click',e=>{
   const T=s=>e.target.closest(s);
-  if(T('#exp-json')){sfile('cadangan-wallet-'+ymd2(new Date())+'.json','application/json',JSON.stringify(buildExport(),null,2));toast('JSON diunduh');return}
+  if(T('#exp-json')){
+    const list=filteredExportTx();
+    sfile('cadangan-wallet-'+ymd2(new Date())+'.json','application/json',JSON.stringify(buildExport(list),null,2));
+    toast(`JSON diunduh (${list.length} transaksi)`);
+    return;
+  }
   if(T('#exp-csv')){expCSV();return}
-  if(T('#imp-cancel')){PG={D:null,name:''};renderPg();return}
+  if(T('#exp-xlsx')){expXLSX();return}
+  if(T('#exp-tpl')){expTemplateCSV();return}
+  if(T('#imp-cancel')){PG={D:null,raw:null,name:''};renderPg();return}
+  if(T('#imp-map-go')&&PG.raw){
+    const map={};
+    document.querySelectorAll('[data-imap]').forEach(s=>{const v=+s.value;if(v>=0)map[s.dataset.imap]=v});
+    const miss=['date','type','wallet','amount'].filter(k=>map[k]==null);
+    if(miss.length){toast('Lengkapi kolom wajib: '+miss.join(', '));return}
+    try{
+      const D=normP(buildFromMappedRows(PG.raw.rows,map,PG.raw.src));
+      if(!D.transactions.length)throw new Error('Tidak ada transaksi valid dari pemetaan kolom tersebut.');
+      PG={D,raw:null,name:PG.name};
+      renderImpBox();
+    }catch(err){toast(err.message||'Pemetaan gagal')}
+    return;
+  }
   if(T('#imp-go')){const m=document.querySelector('input[name=impmode]:checked').value;
     if(m=='replace')openG({title:'Ganti semua data?',sub:'Semua wallet, transaksi, anggaran, dan target saat ini akan dihapus lalu diganti isi file. Kategori tidak dihapus. Sebaiknya unduh JSON dulu sebagai cadangan.',fields:[],ok:'Ya, ganti semua',save:()=>{doImport('replace')}},T('#imp-go'));
     else doImport('merge')}
 });
 $('#imp-file').addEventListener('change',e=>handleFile(e.target.files[0]));
+{
+  const dz=$('#imp-drop');
+  if(dz){
+    ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));
+    ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));
+    dz.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)handleFile(f)});
+  }
+}

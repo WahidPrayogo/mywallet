@@ -3,20 +3,43 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: '#1A262E', soft: '#2A363E', moss: '#2A3A36' },
-        lavender: { DEFAULT: '#E9E7F5', track: '#D3CEE3' },
-        warn: { DEFAULT: '#7A5600', soft: '#FFF3CD' },
-        accent: { DEFAULT: '#D8F179', tint: '#F1F3E6' },
-        canvas: '#F6F5F1',
-        surface: '#FFFFFF',
-        chip: '#F2F2EE',
-        track: '#ECEFE8',
-        line: '#F0F1EC',
-        iris: { DEFAULT: '#8E85C6', deep: '#5B52A0' },
-        info: { DEFAULT: '#2F5D9E', soft: '#EAF1FB' },
-        muted: { DEFAULT: '#5F6A71', soft: '#737C83', onink: '#A9B6BE' },
-        danger: '#B4443C',
-        success: '#3F6B2A'
+        ink: {
+          DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)',
+          soft: 'rgb(var(--c-ink-soft) / <alpha-value>)',
+          moss: 'rgb(var(--c-ink-moss) / <alpha-value>)'
+        },
+        lavender: {
+          DEFAULT: 'rgb(var(--c-lavender) / <alpha-value>)',
+          track: 'rgb(var(--c-lavender-track) / <alpha-value>)'
+        },
+        warn: {
+          DEFAULT: 'rgb(var(--c-warn) / <alpha-value>)',
+          soft: 'rgb(var(--c-warn-soft) / <alpha-value>)'
+        },
+        accent: {
+          DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)',
+          tint: 'rgb(var(--c-accent-tint) / <alpha-value>)'
+        },
+        canvas: 'rgb(var(--c-canvas) / <alpha-value>)',
+        surface: 'rgb(var(--c-surface) / <alpha-value>)',
+        chip: 'rgb(var(--c-chip) / <alpha-value>)',
+        track: 'rgb(var(--c-track) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        iris: {
+          DEFAULT: 'rgb(var(--c-iris) / <alpha-value>)',
+          deep: 'rgb(var(--c-iris-deep) / <alpha-value>)'
+        },
+        info: {
+          DEFAULT: 'rgb(var(--c-info) / <alpha-value>)',
+          soft: 'rgb(var(--c-info-soft) / <alpha-value>)'
+        },
+        muted: {
+          DEFAULT: 'rgb(var(--c-muted) / <alpha-value>)',
+          soft: 'rgb(var(--c-muted-soft) / <alpha-value>)',
+          onink: 'rgb(var(--c-muted-onink) / <alpha-value>)'
+        },
+        danger: 'rgb(var(--c-danger) / <alpha-value>)',
+        success: 'rgb(var(--c-success) / <alpha-value>)'
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']

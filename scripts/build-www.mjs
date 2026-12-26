@@ -5,7 +5,7 @@ const OUT = 'www', W = [400, 500, 600, 700];
 await rm(OUT, { recursive: true, force: true });
 await mkdir(`${OUT}/vendor`, { recursive: true });
 
-for (const p of ['config.js', 'css', 'js', 'views', 'overlays', 'img'])
+for (const p of ['config.js', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'build', 'icons', 'views', 'overlays', 'img'])
   if (existsSync(p)) await cp(p, `${OUT}/${p}`, { recursive: true });
 
 await cp('node_modules/@supabase/supabase-js/dist/umd/supabase.js', `${OUT}/vendor/supabase.js`);

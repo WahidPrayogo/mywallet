@@ -11,16 +11,35 @@
           <div class="px-3 pb-2 pt-1"><p class="text-caption text-muted">Masuk sebagai</p><p id="uemail" class="truncate text-body font-medium"></p></div>
           <div class="border-t border-line pt-1">
             <a role="menuitem" href="#pengaturan" class="flex h-11 items-center gap-3 rounded-xl px-3 text-body hover:bg-chip"><i data-i="gear"></i>Pengaturan</a>
+            <button role="menuitem" id="theme-toggle" type="button" class="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-body hover:bg-chip"></button>
             <button role="menuitem" id="logout" type="button" class="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-body text-danger hover:bg-chip"><i data-i="logout"></i>Keluar</button>
           </div>
         </div>
       </div>
-      <div class="relative shrink-0">
-        <button id="nbtn" type="button" class="icon-btn on-ink relative" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false" aria-controls="nmenu"><i data-i="bell"></i><span id="ndot" hidden class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-accent ring-2 ring-ink-soft"></span></button>
-        <div id="nmenu" role="group" aria-label="Notifikasi" hidden class="absolute right-0 top-[calc(100%+12px)] z-40 w-[min(22rem,calc(100vw-2.5rem))] rounded-card bg-surface p-2 text-ink shadow-lg">
-          <div class="flex items-center justify-between px-3 pb-2 pt-1"><p class="text-body font-semibold">Notifikasi</p><p id="ncount" class="text-caption text-muted"></p></div>
-          <ul id="nlist" class="max-h-[60dvh] overflow-y-auto border-t border-line pt-1"></ul>
-          <p class="border-t border-line px-3 pb-1 pt-2 text-micro text-muted">Pengingat dihitung otomatis dari anggaran bulan ini, target tabungan, dan saldo wallet.</p>
+      <div class="flex shrink-0 items-center gap-2">
+        <button id="rbtn" type="button" class="icon-btn on-ink" aria-label="Perbarui data" title="Perbarui data">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <div class="relative shrink-0">
+          <button id="nbtn" type="button" class="icon-btn on-ink relative" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false" aria-controls="nmenu"><i data-i="bell"></i><span id="ndot" hidden class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-accent ring-2 ring-ink-soft"></span></button>
+          <div id="nmenu" role="group" aria-label="Notifikasi" hidden class="absolute right-0 top-[calc(100%+12px)] z-40 w-[min(23rem,calc(100vw-2.5rem))] rounded-card bg-surface p-2 text-ink shadow-lg">
+            <div class="flex items-center justify-between gap-2 px-3 pb-2 pt-1">
+              <div class="min-w-0">
+                <p class="text-body font-semibold leading-tight">Notifikasi</p>
+                <p id="ncount" class="text-micro text-muted"></p>
+              </div>
+              <button id="nreadall" type="button" class="shrink-0 rounded-full bg-chip px-2.5 py-1.5 text-micro font-semibold text-ink hover:brightness-95">Tandai dibaca</button>
+            </div>
+            <div class="mx-2 mb-2 flex gap-1 rounded-full bg-chip p-1" role="tablist" aria-label="Filter notifikasi">
+              <button type="button" role="tab" aria-selected="true" data-ntab="active" class="ntab flex-1">Aktif <span id="ntab-act-c" class="num opacity-75"></span></button>
+              <button type="button" role="tab" aria-selected="false" data-ntab="muted" class="ntab flex-1">Dibisukan <span id="ntab-mut-c" class="num opacity-75"></span></button>
+            </div>
+            <ul id="nlist" class="max-h-[55dvh] overflow-y-auto border-t border-line pt-1"></ul>
+            <div class="flex items-center justify-between gap-2 border-t border-line px-3 pb-1 pt-2">
+              <p class="text-micro text-muted">Atur jenis pengingat di Pengaturan.</p>
+              <a href="#pengaturan" class="shrink-0 text-micro font-semibold text-iris-deep hover:underline">Atur</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -39,6 +58,9 @@
       <div class="border-l border-white/10 pl-5"><p class="text-caption text-muted-onink">Pengeluaran</p><p id="kout" data-fit="22-10" class="kpi-h num"></p><p class="text-micro text-muted-onink">Bulan ini</p></div>
     </div>
   </header>
+
+  <!-- Checklist Mulai cepat: tampil saat belum ada transaksi -->
+  <section id="onbcard" hidden class="card mx-5 mt-5 md:mx-0" aria-labelledby="h-onb"></section>
 
   <!-- Pengingat rekap bulanan: tampil tanggal 1-7, diisi renderRekapCard() di js/home.js -->
   <section id="rkcard" hidden class="card mx-5 mt-5 md:mx-0">

@@ -28,9 +28,10 @@ function renderBubble(){
 function onFormChange(e){const t=e.target;if(t.id=='fw'){F.w=t.value;renderForm()}else if(t.id=='fc')F.c=t.value;else if(t.id=='ftw'){F.tw=t.value;renderBubble()}}
 document.addEventListener('change',onFormChange);
 let opener=null;
-function feeOf(x){if(!x||x.t!='transfer')return null;const dn=(S.wallets.find(v=>v.id==x.tw)||{}).n||'';return S.tx.find(t=>t.ext==='fee:'+x.id)||S.tx.find(t=>!t.ext&&t.t=='expense'&&t.c=='Langganan Aplikasi'&&t.w==x.w&&+t.d==+x.d&&(t.i||'').startsWith('Biaya admin transfer ke '+dn))||null}
+function feeCat(ex){if(ex&&ex.c)return ex.c;const prefs=['Langganan Aplikasi','Biaya Admin','Administrasi','Tagihan','Lainnya'];for(const p of prefs){const f=CATS.expense.find(c=>c.toLowerCase()==p.toLowerCase());if(f)return f}return vis('expense')[0]||CATS.expense[0]||null}
+function feeOf(x){if(!x||x.t!='transfer')return null;const dn=(S.wallets.find(v=>v.id==x.tw)||{}).n||'';return S.tx.find(t=>t.ext==='fee:'+x.id)||S.tx.find(t=>!t.ext&&t.t=='expense'&&t.c=='Langganan Aplikasi'&&t.w==x.w&&+t.d==+x.d&&(t.i||'').startsWith('Biaya admin transfer ke '+dn))||S.tx.find(t=>!t.ext&&t.t=='expense'&&t.w==x.w&&+t.d==+x.d&&(t.i||'').startsWith('Biaya admin transfer ke '+dn))||null}
 function openSheet(b,x){opener=b;EDIT=x||null;if(!S.wallets.some(w=>w.id==F.w))F.w=S.wallets[0]?S.wallets[0].id:null;if(x){F.t=x.t;F.w=x.w;F.c=x.c;F.tw=x.tw||null}else{const a=S.wallets.find(w=>w.id==F.w);if(!a||a.ar){const f=S.wallets.find(w=>!w.ar);if(f)F.w=f.id}}
-  $('#amt').value=x?x.a.toLocaleString('id-ID'):'';{const fe=x?feeOf(x):null;$('#ffee').value=fe?fe.a.toLocaleString('id-ID'):'';feeChips();$('#ffeehint').textContent=x&&x.t=='transfer'?'Mengubah nominal memperbarui pengeluaran biaya admin yang terkait. Kosongkan untuk menghapusnya.':'Dicatat sebagai pengeluaran terpisah di kategori Langganan Aplikasi, diambil dari wallet asal.'}$('#item').value=x?x.i:'';$('#err').textContent='';$('#date').value=ymd(x?x.d:today);
+  $('#amt').value=x?x.a.toLocaleString('id-ID'):'';{const fe=x?feeOf(x):null,fc=feeCat(fe);$('#ffee').value=fe?fe.a.toLocaleString('id-ID'):'';feeChips();$('#ffeehint').textContent=x&&x.t=='transfer'?'Mengubah nominal memperbarui pengeluaran biaya admin yang terkait. Kosongkan untuk menghapusnya.':fc?`Dicatat sebagai pengeluaran terpisah di kategori ${fc}, diambil dari wallet asal.`:'Buat minimal satu kategori pengeluaran di Pengaturan > Kategori untuk mencatat biaya admin.'}$('#item').value=x?x.i:'';$('#err').textContent='';$('#date').value=ymd(x?x.d:today);
   $('#sh-title').textContent=x?'Ubah transaksi':'Tambah transaksi';$('#save').textContent=x?'Simpan perubahan':'Simpan transaksi';
   renderForm();$('#sheet').classList.remove('hidden');setTimeout(()=>$('#amt').focus(),50)}
 function closeSheet(){$('#sheet').classList.add('hidden');if(opener)opener.focus()}
@@ -40,15 +41,15 @@ function save(){
   if(!S.wallets.some(w=>w.id==F.w)){$('#err').textContent='Tambahkan atau pilih wallet dulu.';return}
   const dv=$('#date').value,d=dv?new Date(dv+'T00:00:00'):today,w=S.wallets.find(w=>w.id==F.w);
   const tr=F.t=='transfer';if(tr&&(!F.tw||F.tw==F.w)){$('#err').textContent='Pilih wallet tujuan yang berbeda dari wallet asal.';return}
-  const fee=tr?+($('#ffee').value.replace(/\D/g,'')||0):0,ex=EDIT&&EDIT.t=='transfer'?feeOf(EDIT):null;
-  if(fee>0&&!CATS.expense.includes('Langganan Aplikasi')){$('#err').textContent='Kategori "Langganan Aplikasi" tidak ditemukan. Tambahkan dulu di Pengaturan > Kategori.';return}
+  const fee=tr?+($('#ffee').value.replace(/\D/g,'')||0):0,ex=EDIT&&EDIT.t=='transfer'?feeOf(EDIT):null,fc=feeCat(ex);
+  if(fee>0&&!fc){$('#err').textContent='Buat minimal satu kategori pengeluaran di Pengaturan > Kategori untuk biaya admin.';return}
   const o={t:F.t,a,w:F.w,c:tr?'Transfer':F.c,tw:tr?F.tw:undefined,i:$('#item').value.trim(),d};
   if(EDIT){fx(EDIT,-1);Object.assign(EDIT,o)}else S.tx.unshift({id:crypto.randomUUID(),...o});
   const mt=EDIT||S.tx[0];fx(mt,1);API.tx(mt);S.flash=[mt.id];setTimeout(()=>{S.flash=null},2600);
   if(tr){const nm='Biaya admin transfer ke '+((S.wallets.find(v=>v.id==F.tw)||{}).n||'');
     if(ex&&fee>0){fx(ex,-1);Object.assign(ex,{a:fee,w:F.w,d,i:nm,ext:'fee:'+mt.id});fx(ex,1);API.tx(ex);S.flash.push(ex.id)}
     else if(ex){fx(ex,-1);S.tx=S.tx.filter(t=>t!==ex);API.txDel(ex.id)}
-    else if(fee>0){const f={id:crypto.randomUUID(),t:'expense',a:fee,w:F.w,c:'Langganan Aplikasi',i:nm,d,ext:'fee:'+mt.id};S.tx.unshift(f);fx(f,1);API.tx(f);S.flash.push(f.id)}}
+    else if(fee>0){const f={id:crypto.randomUUID(),t:'expense',a:fee,w:F.w,c:fc,i:nm,d,ext:'fee:'+mt.id};S.tx.unshift(f);fx(f,1);API.tx(f);S.flash.push(f.id)}}
   S.tab=tr?S.tab:F.t;syncTabs();renderHero();renderList();renderTx();renderDetail();renderStats();renderAg();renderTg();renderGd();closeSheet();toast(EDIT?(tr&&(ex||fee>0)?'Perubahan dan biaya admin tersimpan':'Perubahan tersimpan'):fee>0?'Transfer dan biaya admin tersimpan':'Transaksi tersimpan');
 }
 function syncTabs(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==S.tab))}
@@ -60,7 +61,7 @@ document.addEventListener('click',e=>{
   const n=e.target.closest('[data-nav]');if(n){const k=n.dataset.nav;if(k=='Home')location.hash='';else if(k=='Transaksi')location.hash='transaksi';else if(k=='Wallet')location.hash='wallet';else if(k=='Anggaran')location.hash='anggaran';else toast('Halaman '+k+' menyusul');return}
   const o=e.target.closest('#fab,#fab2');if(o){openSheet(o);return}
   if(e.target.closest('#close')||e.target.id=='scrim')closeSheet();
-  if(e.target.closest('#eye')){S.hide=!S.hide;renderHero()}
+  if(e.target.closest('#eye')){S.hide=!S.hide;renderAll()}
   if(e.target.closest('#save'))save();
 });
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#sheet').classList.contains('hidden'))closeSheet();if(e.key=='Enter'&&e.target.id=='amt')save()});
