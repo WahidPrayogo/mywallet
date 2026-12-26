@@ -1,10 +1,11 @@
 /* Pemilih bawaan (bottom sheet) pengganti <select> untuk wallet, kategori, dan opsi form. */
 let PK=null;
-const PTL={tfws:'Pilih Wallet',sfsel:'Pilih Wallet',fw:'Pilih Wallet',ftw:'Pilih Wallet Tujuan',fc:'Pilih Kategori'};
-function pkBuild(sel){const W=['tfws','sfsel','fw','ftw'].includes(sel.id),C=sel.id=='fc';
+const PTL={tfws:'Pilih Wallet',sfsel:'Pilih Wallet',fw:'Pilih Wallet',ftw:'Pilih Wallet Tujuan',fc:'Pilih Kategori',ascat:'Pilih Kategori'};
+function pkBuild(sel){const W=['tfws','sfsel','fw','ftw'].includes(sel.id),C=sel.id=='fc'||sel.id=='ascat';
   const one=o=>{const v=o.value,t=o.textContent;
     if(W){if(v=='in')return{v,n:t,s:'Wallet yang masuk Total saldo',i:'wallet'};if(v=='out')return{v,n:t,s:'Wallet yang tidak masuk Total saldo',i:'star'};if(v=='all')return{v,n:t,s:'MyWallet dan Additional Wallet',i:'case'};
       const w=S.wallets.find(x=>x.id==v);if(w)return{v,n:w.n+(w.ar?' (arsip)':''),s:bal(w.b)+' \u00b7 '+(w.sh===false?'Additional Wallet':'MyWallet'),i:w.ic||WI[w.ty]}}
+    if(sel.id=='ascat'&&!v)return{v,n:t,s:'Gabungan seluruh kategori pengeluaran',i:'case'};
     if(C||sel.id.startsWith('gf-'))return{v,n:t,i:CI[t]||'wallet',d:o.disabled};
     return{v,n:t,d:o.disabled}};
   const gs=[];[...sel.children].forEach(k=>{if(k.tagName=='OPTGROUP')gs.push({g:k.label,it:[...k.children].map(one)});else{let l=gs[gs.length-1];if(!l||l.g!==null)gs.push(l={g:null,it:[]});l.it.push(one(k))}});return gs}
@@ -15,7 +16,7 @@ function pkRender(){const q=PK.q.trim().toLowerCase(),cur=PK.sel.value;let h='';
   $('#p-list').innerHTML=h||'<li class="px-3 py-8 text-center text-body text-muted">Tidak ditemukan.</li>'}
 function openPicker(sel,btn){PK={sel,btn,q:''};const lb=document.querySelector('label[for="'+sel.id+'-pk"]');
   $('#p-title').textContent=PTL[sel.id]||('Pilih '+(lb?lb.textContent.trim():''));
-  const n=sel.options.length;$('#p-sw').classList.toggle('hidden',n<7);$('#p-q').value='';$('#p-q').placeholder=sel.id=='fc'||sel.id.startsWith('gf-')?'Cari kategori':'Cari wallet';
+  const n=sel.options.length;$('#p-sw').classList.toggle('hidden',n<7);$('#p-q').value='';$('#p-q').placeholder=sel.id=='fc'||sel.id=='ascat'||sel.id.startsWith('gf-')?'Cari kategori':'Cari wallet';
   pkRender();$('#psheet').classList.remove('hidden');
   const a=$('#p-list [aria-selected=true]');if(a)a.scrollIntoView({block:'center'});
   if(matchMedia('(min-width:1024px)').matches&&n>=7)$('#p-q').focus()}
@@ -26,12 +27,13 @@ function enh(sel){if(!sel||sel._pk)return;const b=document.createElement('button
   document.querySelectorAll('label[for="'+sel.id+'"]').forEach(l=>l.setAttribute('for',b.id));
   const WL=['tfws','sfsel','fw','ftw'].includes(sel.id),tb=sel.className.includes('bg-surface')?'bg-chip':'bg-surface';
   const sy=()=>{const o=sel.selectedOptions[0],t=o?o.textContent:'';
-    if(WL&&o&&o.value&&!o.disabled){const v=o.value,w=S.wallets.find(x=>x.id==v),ik=v=='in'?'wallet':v=='out'?'star':v=='all'?'case':(w?(w.ic||WI[w.ty]):'wallet');b.innerHTML=`<span class="flex min-w-0 items-center gap-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg ${tb} text-ink">${ic(ik,18)}</span><span class="truncate">${esc(t)}</span></span>`}else b.textContent=t;
+    const AC=sel.id=='ascat';
+    if((WL&&o&&o.value||AC&&o)&&!o.disabled){const v=o.value,w=S.wallets.find(x=>x.id==v),ik=AC?(v?CI[t]||'wallet':'case'):v=='in'?'wallet':v=='out'?'star':v=='all'?'case':(w?(w.ic||WI[w.ty]):'wallet');b.innerHTML=`<span class="flex min-w-0 items-center gap-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg ${tb} text-ink">${ic(ik,18)}</span><span class="truncate">${esc(t)}</span></span>`}else b.textContent=t;
     b.classList.toggle('hidden',sel.classList.contains('hidden'))};sy();
   new MutationObserver(sy).observe(sel,{childList:true,subtree:true,attributes:true,attributeFilter:['selected','disabled','class']});sel.addEventListener('change',sy);
   const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');Object.defineProperty(sel,'value',{get(){return d.get.call(this)},set(v){d.set.call(this,v);sy()}});
   b.addEventListener('click',()=>openPicker(sel,b))}
-['#tfws','#sfsel','#fw','#fc','#ftw'].forEach(q=>enh($(q)));
+['#tfws','#sfsel','#fw','#fc','#ftw','#ascat'].forEach(q=>enh($(q)));
 new MutationObserver(()=>document.querySelectorAll('#g-fields select').forEach(enh)).observe($('#g-fields'),{childList:true});
 $('#p-q').addEventListener('input',e=>{if(PK){PK.q=e.target.value;pkRender()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-pclose]')){closeP();return}const pv=e.target.closest('#psheet [data-pv]');if(pv&&PK){const sel=PK.sel;sel.value=pv.dataset.pv;sel.dispatchEvent(new Event('change',{bubbles:true}));closeP()}});
