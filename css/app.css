@@ -320,6 +320,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .imp-prev tbody tr:last-child td{border-bottom:0}
 .bg-danger-soft{background:var(--danger-soft)}
 
+/* Plan checklist checkbox */
+.pl-chk{display:grid;height:24px;width:24px;place-items:center;border-radius:9999px;border:2px solid rgb(var(--c-muted-soft));background:transparent;color:#1A262E;transition:background .15s,border-color .15s,transform .12s}
+.pl-chk:hover{border-color:var(--fg)}
+.pl-chk:active{transform:scale(.9)}
+.pl-chk.is-done{border-color:rgb(var(--c-accent));background:rgb(var(--c-accent));color:#1A262E}
+
 /* Dark mode overrides for new controls */
 [data-theme="dark"] .nact{background:rgba(0,0,0,.28);color:var(--fg)}
 [data-theme="dark"] .nact:hover{background:rgba(0,0,0,.45)}
@@ -327,7 +333,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 [data-theme="dark"] #notif-rules input[type=checkbox]{accent-color:rgb(var(--c-accent))}
 [data-theme="dark"] #auth-demo-go{background:rgb(var(--c-accent));color:#1A262E}
 [data-theme="dark"] .demobar-inner{border-color:rgba(216,241,121,.22)}
-[data-theme="dark"] #exp-sep{color:var(--fg)}
+.seg-sm button{height:30px;white-space:nowrap;border-radius:9999px;padding:0 11px;font-size:12px;font-weight:600;color:rgb(var(--c-muted));transition:background .15s,color .15s}
+.seg-sm button[aria-selected=true]{background:var(--seg-bg);color:var(--seg-fg)}
+[data-theme="dark"] .pl-chk{border-color:rgb(var(--c-muted))}
+[data-theme="dark"] .pl-chk.is-done{border-color:rgb(var(--c-accent));background:rgb(var(--c-accent));color:#1A262E}
+[data-theme="dark"] #pl-new{background:rgb(var(--c-accent));color:#1A262E}
 
 /* Reduced motion */
 @media (prefers-reduced-motion:reduce){

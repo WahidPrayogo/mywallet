@@ -192,6 +192,7 @@ function resetLocalDemo(){
     localStorage.removeItem('wl_notif_read');
     localStorage.removeItem('wl_notif_muted');
     localStorage.removeItem('rekapSeen');
+    localStorage.removeItem('wl_plan_items_demo');
   }catch(e){}
   return seed;
 }

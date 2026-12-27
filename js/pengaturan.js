@@ -253,13 +253,14 @@ function applyImport(D,mode){
   return res;
 }
 const wname=id=>{const w=S.wallets.find(x=>x.id==id);return w?w.n:''};
+let EXP_SEP=',';
 function expFilterState(){
   return {
     from:($('#exp-from')&&$('#exp-from').value)||'',
     to:($('#exp-to')&&$('#exp-to').value)||'',
     w:($('#exp-w')&&$('#exp-w').value)||'',
     type:($('#exp-type')&&$('#exp-type').value)||'',
-    sep:($('#exp-sep')&&$('#exp-sep').value)==';'?';':','
+    sep:EXP_SEP
   };
 }
 function filteredExportTx(){
@@ -285,6 +286,7 @@ function syncExportUI(){
     const n=filteredExportTx().length;
     c.textContent=n?`${n} transaksi siap diekspor`:'Tidak ada transaksi sesuai filter';
   }
+  document.querySelectorAll('[data-exp-sep]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.expSep===EXP_SEP)));
 }
 function buildExport(txList){
   const list=txList||S.tx;
@@ -457,10 +459,12 @@ document.addEventListener('change',e=>{
     toast('Preferensi notifikasi disimpan');
     return;
   }
-  if(['exp-from','exp-to','exp-w','exp-type','exp-sep'].includes(e.target.id))syncExportUI();
+  if(['exp-from','exp-to','exp-w','exp-type'].includes(e.target.id))syncExportUI();
 });
 
 document.addEventListener('click',async e=>{
+  const es=e.target.closest('[data-exp-sep]');
+  if(es){EXP_SEP=es.dataset.expSep===';'?';':',';syncExportUI();return}
   const tp=e.target.closest('[data-theme-pick]');
   if(tp){setTheme(tp.dataset.themePick);syncThemeUI();toast('Tampilan diperbarui');return}
   if(e.target.closest('#nreset')){

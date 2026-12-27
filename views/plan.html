@@ -1,0 +1,50 @@
+<div id="v-pl" class="hidden">
+  <header class="rounded-b-hero bg-ink px-6 pb-5 pt-[calc(16px+env(safe-area-inset-top))] text-white md:mt-6 md:rounded-hero md:pt-5">
+    <h1 class="sr-only">Plan</h1>
+    <div class="mt-3 flex items-center gap-2">
+      <button id="plprev" type="button" class="icon-btn on-ink shrink-0" aria-label="Bulan sebelumnya"><i data-i="back"></i></button>
+      <p id="plmonth" class="min-w-0 flex-1 text-center text-body font-semibold" aria-live="polite"></p>
+      <button id="plnext" type="button" class="icon-btn on-ink shrink-0" aria-label="Bulan berikutnya"><i data-i="next"></i></button>
+    </div>
+    <div class="mt-4 grid grid-cols-2 border-t border-white/10 pt-3">
+      <div>
+        <p class="text-caption text-muted-onink">Estimasi tersisa</p>
+        <p id="pl-rem" data-fit="22-10" class="kpi-h num text-accent"></p>
+      </div>
+      <div class="border-l border-white/10 pl-5">
+        <p class="text-caption text-muted-onink">Sudah terbeli</p>
+        <p id="pl-done-amt" data-fit="22-10" class="kpi-h num"></p>
+      </div>
+    </div>
+    <div class="mt-3 h-1.5 rounded-full bg-ink-soft"><div id="pl-bar" class="grow-x h-full rounded-full bg-accent" style="width:0"></div></div>
+    <p id="pl-sub" class="mt-2 text-caption text-muted-onink"></p>
+  </header>
+
+  <div class="mx-5 mt-4 space-y-4 md:mx-0 lg:mx-auto lg:max-w-3xl">
+    <section class="card" aria-labelledby="h-pl-add">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 id="h-pl-add" class="text-title">Checklist bulan ini</h2>
+          <p class="mt-0.5 text-caption text-muted">Catat barang yang perlu dibeli atau di-restock di luar target.</p>
+        </div>
+        <button id="pl-new" type="button" class="inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-ink px-3.5 text-caption font-semibold text-white"><i data-i="plus" data-s="16"></i>Detail</button>
+      </div>
+      <form id="pl-form" class="mt-3 flex gap-2" autocomplete="off">
+        <input id="pl-quick" type="text" maxlength="80" placeholder="Tambah barang cepat, mis. Sabun mandi..." aria-label="Nama barang" class="field min-w-0 flex-1">
+        <button type="submit" class="btn-dark shrink-0 px-4" aria-label="Tambah item">Tambah</button>
+      </form>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="seg flex min-w-[210px] flex-1 rounded-full bg-chip p-1 sm:flex-none" role="tablist" aria-label="Filter daftar plan">
+          <button type="button" role="tab" aria-selected="true" data-plf="all">Semua</button>
+          <button type="button" role="tab" aria-selected="false" data-plf="todo">Belum</button>
+          <button type="button" role="tab" aria-selected="false" data-plf="done">Selesai</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="pl-copy" type="button" class="inline-flex h-9 items-center rounded-full bg-chip px-3 text-caption font-medium text-ink">Salin bulan lalu</button>
+          <button id="pl-clear" type="button" hidden class="inline-flex h-9 items-center rounded-full bg-danger-soft px-3 text-caption font-medium text-danger">Hapus selesai</button>
+        </div>
+      </div>
+      <ul id="pl-list" class="mt-3"></ul>
+    </section>
+  </div>
+</div>

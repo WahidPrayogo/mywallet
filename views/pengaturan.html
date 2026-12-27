@@ -49,26 +49,29 @@
         <label class="block text-caption font-medium text-muted">Sampai tanggal
           <input id="exp-to" type="date" class="field mt-1 w-full">
         </label>
-        <label class="block text-caption font-medium text-muted">Wallet
+        <div>
+          <label for="exp-w" class="block text-caption font-medium text-muted">Wallet</label>
           <select id="exp-w" class="field sel mt-1 w-full"><option value="">Semua wallet</option></select>
-        </label>
-        <label class="block text-caption font-medium text-muted">Jenis transaksi
+        </div>
+        <div>
+          <label for="exp-type" class="block text-caption font-medium text-muted">Jenis transaksi</label>
           <select id="exp-type" class="field sel mt-1 w-full">
             <option value="">Semua jenis</option>
             <option value="income">Pemasukan</option>
             <option value="expense">Pengeluaran</option>
             <option value="transfer">Transfer</option>
           </select>
-        </label>
+        </div>
       </div>
       <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-chip px-3 py-2.5">
         <p id="exp-count" class="text-caption font-medium text-ink">0 transaksi siap diekspor</p>
-        <label class="flex items-center gap-2 text-micro text-muted">Pemisah CSV
-          <select id="exp-sep" class="rounded-lg bg-surface px-2 py-1 text-caption font-medium text-ink">
-            <option value=",">Koma (,)</option>
-            <option value=";">Titik koma (;)</option>
-          </select>
-        </label>
+        <div class="flex items-center gap-2 text-micro text-muted">
+          <span id="exp-sep-lbl">Pemisah CSV</span>
+          <div class="seg-sm flex rounded-full bg-surface p-0.5" role="tablist" aria-labelledby="exp-sep-lbl">
+            <button type="button" role="tab" aria-selected="true" data-exp-sep=",">Koma (,)</button>
+            <button type="button" role="tab" aria-selected="false" data-exp-sep=";">Titik koma (;)</button>
+          </div>
+        </div>
       </div>
       <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
         <button id="exp-json" type="button" class="btn-dark">Unduh JSON</button>

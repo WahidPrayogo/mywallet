@@ -54,8 +54,37 @@ function renderAg(){
   HEALTH.renderCard(S.tx.filter(cnt),$('#ag-health'),m);
 }
 function editBudget(c,btn){
-  const m=agm(),k=bkey(m,c),cur=BG[k]||0;
-  openG({title:'Anggaran '+c,sub:dl(m,{month:'long',year:'numeric'}),fields:[{k:'a',l:'Anggaran bulan ini',t:'money',v:cur}],ok:'Simpan anggaran',del:cur?'Hapus anggaran':null,
+  const m=agm(),m2=new Date(m.getFullYear(),m.getMonth()+1,0,23,59,59),k=bkey(m,c),cur=BG[k]||0;
+  const inc=S.tx.filter(x=>x.t=='income'&&!x.g&&x.d>=m&&x.d<=m2&&cnt(x)).reduce((s,x)=>s+x.a,0);
+  const otherBud=CATS.expense.reduce((s,cat)=>cat===c?s:s+(BG[bkey(m,cat)]||0),0);
+  const avail=Math.max(0,inc-otherBud);
+  const updateHint=v=>{
+    const box=$('#gf-a-hint');if(!box)return;
+    const val=Math.max(0,v.a||0),tot=otherBud+val,left=inc-tot;
+    if(!inc){
+      box.innerHTML=`<div class="rounded-xl bg-chip px-3.5 py-3 text-caption text-muted"><p class="font-medium text-ink">Belum ada pemasukan tercatat di bulan ini</p><p class="mt-0.5 num">${S.hide?'Total anggaran akan diperbarui.':`Total anggaran bulan ini menjadi ${rp(tot)}.`}</p></div>`;
+      return;
+    }
+    const pct=Math.round(tot/inc*100),over=left<0,exact=left===0;
+    const tone=over?'bg-danger-soft text-danger':exact?'bg-accent-tint text-success':'bg-chip text-ink';
+    const barColor=over?'rgb(var(--c-danger))':exact?'rgb(var(--c-success))':'var(--seg-bg)';
+    const title=over?'Melebihi pemasukan':exact?'Pas teralokasi':'Belum dianggarkan';
+    const valTxt=S.hide?MASK:(over?rp(-left):exact?rp(0):rp(left));
+    const fillBtn=!over&&!S.hide&&avail>0&&val!==avail?`<button type="button" data-agfill="${avail}" class="shrink-0 rounded-full bg-surface px-2.5 py-1 text-micro font-semibold text-ink shadow-sm hover:brightness-95">Isi sisa</button>`:'';
+    box.innerHTML=`<div class="rounded-xl px-3.5 py-3 ${tone}">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-micro font-medium opacity-80">${title}</p>
+          <p class="num text-body font-semibold">${valTxt}</p>
+        </div>
+        ${fillBtn}
+      </div>
+      <div class="mt-2 h-1.5 rounded-full bg-track/80"><div class="h-full rounded-full transition-[width] duration-150" style="width:${Math.min(100,pct)}%;background:${barColor}"></div></div>
+      <p class="num mt-1.5 text-micro opacity-80">${S.hide?`${pct}% dari pemasukan sudah dianggarkan`:`Total anggaran ${rp(tot)} dari pemasukan ${rp(inc)} (${pct}%)`}</p>
+    </div>`;
+  };
+  openG({title:'Anggaran '+c,sub:dl(m,{month:'long',year:'numeric'}),fields:[{k:'a',l:'Anggaran bulan ini',t:'money',v:cur,hint:true}],ok:'Simpan anggaran',del:cur?'Hapus anggaran':null,
+    onInput:updateHint,
     save:v=>{if(v.a<=0)return 'Isi nominal lebih dari 0.';BG[k]=v.a;API.budget(m,c,v.a);renderAg();toast('Anggaran disimpan')},remove:()=>{delete BG[k];API.budget(m,c,0);renderAg();toast('Anggaran dihapus')}},btn);
 }
 function copyBudget(){
@@ -63,4 +92,13 @@ function copyBudget(){
   CATS.expense.forEach(c=>{const v=BG[bkey(pm,c)];if(v&&!BG[bkey(m,c)]){BG[bkey(m,c)]=v;API.budget(m,c,v);n++}});
   renderAg();toast(n?`${n} anggaran disalin dari bulan lalu`:'Tidak ada anggaran baru untuk disalin');
 }
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-agfill]');
+  if(!f)return;
+  const inp=$('#gf-a');if(!inp)return;
+  const amt=+f.dataset.agfill||0;
+  inp.value=amt?amt.toLocaleString('id-ID'):'';
+  inp.dispatchEvent(new Event('input',{bubbles:true}));
+  inp.focus();
+});
 document.addEventListener('change',e=>{if(e.target.id=='ascat'){AG.cat=e.target.value;AG._ak=null;renderAgStat()}});

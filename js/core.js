@@ -38,7 +38,7 @@ const AG={off:0,tab:'kat'},BG={},bkey=(d,c)=>d.getFullYear()+'-'+(d.getMonth()+1
 const GL=[];
 const gs=g=>S.tx.filter(x=>x.g===g.id).reduce((s,x)=>s+(x.t=='expense'?x.a:-x.a),0);
 const hsw=items=>`<div class="hsw mt-4 flex" role="navigation" aria-label="Bagian">${items.map(([h,l])=>`<a href="#${h}" data-h="${h}">${l}</a>`).join('')}</div>`;
-[['#v-tx',[['transaksi','Transaksi'],['statistik','Statistik']]],['#v-st',[['transaksi','Transaksi'],['statistik','Statistik']]],['#v-ag',[['anggaran','Anggaran'],['target','Target']]],['#v-tg',[['anggaran','Anggaran'],['target','Target']]]].forEach(([s,i])=>$(s+' header').children[0].insertAdjacentHTML('afterend',hsw(i)));
+[['#v-tx',[['transaksi','Transaksi'],['statistik','Statistik']]],['#v-st',[['transaksi','Transaksi'],['statistik','Statistik']]],['#v-ag',[['anggaran','Anggaran'],['target','Target'],['plan','Plan']]],['#v-tg',[['anggaran','Anggaran'],['target','Target'],['plan','Plan']]],['#v-pl',[['anggaran','Anggaran'],['target','Target'],['plan','Plan']]]].forEach(([s,i])=>$(s+' header').children[0].insertAdjacentHTML('afterend',hsw(i)));
 const pdate=v=>v?new Date(v+'T00:00:00'):null,ymd2=d=>d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';
 const CH=new Set();
 const vis=t=>CATS[t].filter(n=>!CH.has(t+'|'+n));
