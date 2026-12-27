@@ -106,7 +106,7 @@ const HEALTH=(()=>{
     const gap=d.inc*M.s/100-d.sv;
     gap>0?add(S.hide?`Tabungan belum mencapai target ${M.s}%.`:`Tabungan baru ${rp(d.sv)}. Kurang ${rp(gap)} lagi untuk target ${M.s}%.`,'warn'):add(S.hide?`Tabungan dan investasi sudah melewati target ${M.s}%.`:`Tabungan dan investasi sudah ${rp(d.sv)}, melewati target ${M.s}%.`);
     const rest=d.inc-d.nd-d.wt-d.sv;
-    if(rest>0)add(S.hide?'Masih ada pemasukan yang belum dialokasikan.':`Masih ada ${rp(rest)} yang belum dialokasikan.`);
+    if(rest>0)add(S.hide?'Masih ada pemasukan yang belum terpakai.':`Masih ada ${rp(rest)} dari pemasukan yang belum terpakai.`);
     else if(rest<0)add(S.hide?'Bulan ini terpakai lebih besar dari pemasukan.':`Bulan ini terpakai ${rp(-rest)} lebih besar dari pemasukan.`,'bad');
     if(d.db>0)add(`Cicilan ${pc(d.db/d.inc*100)} dari pemasukan, batas sehatnya ${DEBT_MAX}%.`,d.db/d.inc*100>DEBT_MAX?'bad':'good');
     return out;
@@ -161,7 +161,7 @@ const HEALTH=(()=>{
     const seg=(v,c)=>v>0?`<span class="grow-x rounded-[3px]" style="flex:${v};background:${c}"></span>`:'';
     el.innerHTML=head
       +`<div class="mt-5 flex h-3.5 gap-1" role="img" aria-label="Kebutuhan ${pc(d.nd/d.inc*100)}, keinginan ${pc(d.wt/d.inc*100)}, tabungan ${pc(d.sv/d.inc*100)} dari pemasukan bulan ini">${seg(d.nd,SER[0])}${seg(d.wt,SER[1])}${seg(d.sv,SER[4])}${rest>0?'<span class="rounded-[3px] bg-track" style="flex:'+rest+'"></span>':''}</div>`
-      +(rest>0?`<p class="mt-2 text-micro text-muted">Sisa belum dialokasikan: ${pc(rest/d.inc*100)} dari pemasukan</p>`:'')
+      +(rest>0?`<p class="mt-2 text-micro text-muted">Sisa belum terpakai: ${pc(rest/d.inc*100)} dari pemasukan</p>`:'')
       +`<ul class="mt-3">${row(SER[0],'Kebutuhan',d.nd,d.inc,M.n,false)}${row(SER[1],'Keinginan',d.wt,d.inc,M.w,false)}${row(SER[4],'Tabungan & investasi',d.sv,d.inc,M.s,true)}</ul>`
       +(d.db>0?`<p class="mt-3 text-caption text-muted">Cicilan: <span class="num font-medium ${d.db/d.inc*100>DEBT_MAX?'text-danger':'text-ink'}">${pc(d.db/d.inc*100)}</span> dari pemasukan (batas sehat ${DEBT_MAX}%)</p>`:'')
       +(m?'':emergency(all,el.id))
