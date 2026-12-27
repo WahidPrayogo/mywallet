@@ -124,6 +124,7 @@ function draw(){
   $('#lp-next').disabled=range()[1]>=today;
   const c=collect(),count=S.tx.filter(x=>x.d>=c.a&&x.d<=c.b&&(c.ids.has(x.w)||c.ids.has(x.tw))).length;
   $('#lp-in').textContent=rupiah(c.inc);$('#lp-out').textContent=rupiah(c.out);
+  requestAnimationFrame(fitAll);
   $('#lp-info').textContent=count?`${count} transaksi dari ${c.per.length} wallet`:'Belum ada transaksi di periode ini';
   document.querySelectorAll('.lp-scope [data-lw]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lw==R.w));
   const w=one()&&S.wallets.find(x=>x.id==R.w);

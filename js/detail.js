@@ -3,11 +3,12 @@ function renderDetail(){
   const x=S.tx.find(t=>t.id===DID);if(!x)return false;
   const w=S.wallets.find(w=>w.id==x.w),tw=S.wallets.find(v=>v.id==x.tw),tr=x.t=='transfer',inc=x.t=='income',jenis=tr?'Transfer':inc?'Pemasukan':'Pengeluaran';
   $('#dicon').innerHTML=ic(CI[x.c]||'wallet',26);$('#dname').textContent=x.i||x.c;
-  $('#damt').textContent=S.hide?MASK:(tr?'':inc?'+':'−')+rp(x.a);$('#damt').className='mt-1 text-display num'+(inc?' text-accent':'');
+  $('#damt').textContent=S.hide?MASK:(tr?'':inc?'+':'−')+rp(x.a);$('#damt').className='mt-1 w-full whitespace-nowrap text-display num'+(inc?' text-accent':'');
   $('#dtype').textContent=jenis;
   const wn=esc(w?w.n:'?'),fe=tr?feeOf(x):null;
-  const row=(k,v)=>`<div class="flex items-start justify-between gap-4 py-3"><dt class="text-body text-muted">${k}</dt><dd class="text-right text-body font-medium">${v}</dd></div>`;
+  const row=(k,v)=>`<div class="flex items-start justify-between gap-4 py-3"><dt class="shrink-0 text-body text-muted">${k}</dt><dd class="min-w-0 break-words text-right text-body font-medium">${v}</dd></div>`;
   $('#dlist').innerHTML=row('Jenis',jenis)+(tr?row('Dari wallet',wn)+row('Ke wallet',esc(tw?tw.n:'-')):row('Kategori',esc(x.c))+row('Wallet',wn))+(fe?row('Biaya admin',mrp(fe.a)):'')+row('Tanggal',x.d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+row('Kode','TRX-'+String(x.id).slice(0,8).toUpperCase());
+  requestAnimationFrame(fitAll);
   return true;
 }
 $('#dback').addEventListener('click',()=>{if(moved)history.back();else location.hash='transaksi'});

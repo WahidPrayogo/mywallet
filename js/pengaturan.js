@@ -444,10 +444,145 @@ function renderResetCard(){
     desc.textContent='Kamu sedang memakai Mode Demo lokal. Semua perubahan hanya tersimpan di browser ini.';
     actBox.innerHTML='<button id="rs-demo" type="button" class="btn bg-chip text-ink">Reset data demo</button><button id="rs-exit-demo" type="button" class="btn bg-danger-soft text-danger">Keluar Mode Demo</button>';
   }else{
-    desc.textContent='Hapus seluruh wallet, transaksi, anggaran, dan target lalu mulai dari nol dengan satu wallet Tunai. Kategori tetap disimpan.';
+    desc.textContent='Hapus seluruh wallet, transaksi, anggaran, dan target lalu mulai dari nol dengan satu wallet Tunai. Kategori tetap disimpan. Memerlukan konfirmasi kata sandi akun.';
     actBox.innerHTML='<button id="rs-all" type="button" class="btn bg-danger-soft text-danger sm:col-span-2">Reset semua data</button>';
   }
 }
+
+/* Sheet verifikasi kata sandi akun sebelum reset semua data (Supabase Auth). */
+let RS=null;
+const maskEmail=em=>{
+  const s=String(em||'').trim(),at=s.indexOf('@');
+  if(at<1)return s;
+  const local=s.slice(0,at),dom=s.slice(at+1);
+  const keep=local.length<=2?local.slice(0,1):local.slice(0,2);
+  return keep+'***@'+dom;
+};
+const rsErrText=err=>{
+  const msg=String((err&&err.message)||err||'');
+  if(/invalid login|invalid.*credentials|email or password/i.test(msg))return 'Kata sandi salah. Silakan coba lagi.';
+  if(/rate limit|too many/i.test(msg))return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+  if(/network|fetch|load failed|timeout/i.test(msg))return 'Gagal terhubung. Periksa koneksi internetmu.';
+  return msg||'Terjadi kesalahan. Silakan coba lagi.';
+};
+const rsSetErr=t=>{const el=document.getElementById('rs-err');if(el)el.textContent=t||''};
+function rsSyncVerifyBtn(){
+  const inp=document.getElementById('rs-pass'),vb=document.getElementById('rs-verify');
+  if(!inp||!vb||!RS)return;
+  vb.disabled=RS.busy||!inp.value;
+}
+function rsClose(){
+  const inp=document.getElementById('rs-pass');
+  if(inp)inp.value='';
+  const d=document.getElementById('rsheet');
+  if(d)d.remove();
+  const b=RS&&RS.btn;
+  RS=null;
+  if(b&&document.contains(b))b.focus();
+}
+async function rsOpen(btn){
+  if(!db||typeof isLocalDemo==='function'&&isLocalDemo()){toast('Sesi akun tidak tersedia');return}
+  let user=null;
+  try{
+    const r=await db.auth.getUser();
+    if(r.error)throw r.error;
+    user=r.data&&r.data.user;
+  }catch(err){
+    toast('Gagal memeriksa akun: '+rsErrText(err));
+    return;
+  }
+  if(!user||!user.email||!UID||user.id!==UID){
+    toast('Sesi akun tidak valid. Silakan masuk ulang.');
+    return;
+  }
+  rsClose();
+  RS={email:user.email,uid:user.id,busy:false,btn};
+  const masked=esc(maskEmail(RS.email));
+  const d=document.createElement('div');
+  d.id='rsheet';
+  d.className='fixed inset-0 z-50';
+  d.setAttribute('role','dialog');
+  d.setAttribute('aria-modal','true');
+  d.setAttribute('aria-labelledby','rs-title');
+  d.innerHTML=`<div class="absolute inset-0 bg-ink/50" data-rsclose></div>
+    <div class="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-hero bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] lg:inset-auto lg:left-1/2 lg:top-1/2 lg:w-[480px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-hero">
+      <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-track lg:hidden"></div>
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="rs-title" class="text-title">Verifikasi reset data</h2>
+        <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted" aria-label="Tutup" data-rsclose>${ic('x')}</button>
+      </div>
+      <p class="mt-2 text-caption text-muted">Semua wallet, transaksi, anggaran, dan target akan dihapus permanen lalu dibuat ulang 1 wallet Tunai (saldo Rp 0). Sebaiknya unduh JSON dulu sebagai cadangan.</p>
+      <div class="mt-4 rounded-xl bg-chip px-4 py-3">
+        <p class="text-micro text-muted">Konfirmasi akun aktif</p>
+        <p class="mt-0.5 break-all text-body font-semibold text-ink">${masked}</p>
+      </div>
+      <div class="mt-4">
+        <label for="rs-pass" class="block text-caption font-medium text-muted">Kata sandi akun</label>
+        <div class="relative mt-1.5">
+          <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-soft" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="rs-pass" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi akun" class="field pl-11 pr-12 w-full">
+          <button id="rs-eye" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false" class="absolute right-0 top-0 grid h-12 w-12 place-items-center rounded-full text-muted">
+            <svg id="rs-eye-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="rs-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden"><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="rs-err" class="mt-2 min-h-4 text-caption text-danger" role="alert"></p>
+      <button id="rs-verify" type="button" class="btn mt-2 w-full bg-danger text-white hover:brightness-95 disabled:opacity-50" disabled>Verifikasi &amp; reset semua data</button>
+      <button id="rs-cancel" type="button" class="btn mt-2 w-full bg-chip text-ink" data-rsclose>Batal</button>
+    </div>`;
+  document.body.appendChild(d);
+  setTimeout(()=>{const inp=document.getElementById('rs-pass');if(inp)inp.focus()},50);
+}
+async function rsVerify(){
+  if(!RS||RS.busy)return;
+  const inp=document.getElementById('rs-pass');
+  const password=inp?inp.value:'';
+  if(!password){rsSetErr('Masukkan kata sandi akun.');return}
+  RS.busy=true;
+  rsSetErr('');
+  const vb=document.getElementById('rs-verify'),cb=document.getElementById('rs-cancel'),eb=document.getElementById('rs-eye');
+  if(inp)inp.disabled=true;
+  if(vb){vb.disabled=true;vb.textContent='Memverifikasi...'}
+  if(cb)cb.disabled=true;
+  if(eb)eb.disabled=true;
+  try{
+    const r=await db.auth.signInWithPassword({email:RS.email,password});
+    if(r.error)throw r.error;
+    const verifiedUser=r.data&&r.data.user;
+    if(!verifiedUser||verifiedUser.id!==RS.uid||verifiedUser.id!==UID){
+      throw new Error('Verifikasi tidak cocok dengan akun yang sedang aktif.');
+    }
+    if(inp)inp.value='';
+    try{if(typeof LOGIN_KEY!=='undefined')localStorage.setItem(LOGIN_KEY,String(Date.now()))}catch(e){}
+    if(vb)vb.textContent='Mereset data...';
+    await resetAllData();
+    renderAll();
+    rsClose();
+    toast('Semua data berhasil direset');
+  }catch(err){
+    if(!RS)return;
+    RS.busy=false;
+    if(inp)inp.disabled=false;
+    if(cb)cb.disabled=false;
+    if(eb)eb.disabled=false;
+    if(vb)vb.textContent='Verifikasi & reset semua data';
+    rsSyncVerifyBtn();
+    rsSetErr(rsErrText(err));
+    if(inp){inp.focus();inp.select()}
+  }
+}
+document.addEventListener('input',e=>{
+  if(e.target.id!=='rs-pass'||!RS)return;
+  rsSetErr('');
+  rsSyncVerifyBtn();
+});
+document.addEventListener('keydown',e=>{
+  if(!RS)return;
+  if(e.key==='Escape'&&!RS.busy)rsClose();
+  if(e.key==='Enter'&&e.target.id==='rs-pass')rsVerify();
+});
+window.addEventListener('hashchange',rsClose);
 
 document.addEventListener('change',e=>{
   const nr=e.target.closest('[data-nrule]');
@@ -484,13 +619,25 @@ document.addEventListener('click',async e=>{
     if(typeof leaveLocalDemo==='function')leaveLocalDemo();
     return;
   }
-  const ra=e.target.closest('#rs-all');
-  if(ra){
-    openG({title:'Reset semua data?',sub:'Semua wallet, transaksi, anggaran, dan target akan dihapus permanen lalu dibuat ulang 1 wallet Tunai (saldo Rp 0). Sebaiknya unduh JSON dulu sebagai cadangan.',ok:'Ya, reset semua',fields:[],save:async()=>{
-      try{await resetAllData();renderAll();toast('Semua data berhasil direset')}catch(err){console.error(err);toast('Gagal mereset data: '+(err.message||err))}
-    }},ra);
-    return;
+  if(RS){
+    if(e.target.closest('[data-rsclose]')&&!RS.busy){rsClose();return}
+    if(e.target.closest('#rs-eye')){
+      const p=document.getElementById('rs-pass'),b=document.getElementById('rs-eye');
+      if(p&&b){
+        const show=p.type==='password';
+        p.type=show?'text':'password';
+        document.getElementById('rs-eye-on').classList.toggle('hidden',show);
+        document.getElementById('rs-eye-off').classList.toggle('hidden',!show);
+        b.setAttribute('aria-pressed',String(show));
+        b.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');
+        p.focus();
+      }
+      return;
+    }
+    if(e.target.closest('#rs-verify')){rsVerify();return}
   }
+  const ra=e.target.closest('#rs-all');
+  if(ra){rsOpen(ra);return}
   const pb=e.target.closest('#pwa-install');
   if(!pb)return;
   if(deferredPrompt){

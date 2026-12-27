@@ -23,7 +23,7 @@ function renderTx(){
   $('#derr').textContent=bad?'Tanggal awal harus sebelum tanggal akhir.':'';
   let rows=bad?[]:S.tx.filter(x=>(!a||x.d>=a)&&(!b||x.d<=b)&&wm(x)&&(!R.c||x.c==R.c)&&qm(x));
   const sum=t=>rows.filter(x=>x.t==t).reduce((s,x)=>s+x.a,0),inc=sum('income'),out=sum('expense');
-  $('#rin').textContent=mrp(inc);$('#rout').textContent=mrp(out);
+  $('#rin').textContent=mrp(inc);$('#rout').textContent=mrp(out);requestAnimationFrame(fitAll);
   $('#rnet').textContent=`Selisih ${S.hide?MASK:sgn(inc-out)} dari ${rows.filter(x=>x.t!='transfer').length} transaksi${R.w=='in'?'':R.w=='all'?' · Semua wallet':R.w=='out'?' · Additional Wallet':' · '+((S.wallets.find(x=>x.id==R.w)||{}).n||'')}${R.c?' · '+R.c:''}${R.q.trim()?' · \u201c'+R.q.trim()+'\u201d':''}`;
   {const n=(R.type!='all')+(R.w!='in')+(R.g=='custom')+(!!R.c),b=$('#tfbadge');b.textContent=n;b.classList.toggle('hidden',!n);b.classList.toggle('grid',!!n)}
   renderFilterChips(a,b);
@@ -31,7 +31,7 @@ function renderTx(){
   if(R.type!='all')rows=rows.filter(x=>x.t==R.type);
   rows.sort((x,y)=>y.d-x.d);
   const g=new Map();rows.forEach(x=>{const k=+x.d;if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
-  $('#tlist').innerHTML=rows.length?[...g].map(([k,l])=>`<section class="card"><div class="flex items-baseline justify-between"><h3 class="text-body font-semibold">${dayHead(new Date(k))}</h3><p class="num text-caption text-muted">${l.some(x=>x.t!='transfer')?(S.hide?MASK:sgn(l.reduce((s,x)=>s+(x.t=='income'?x.a:x.t=='expense'?-x.a:0),0))):''}</p></div>${dayBar(l)}<ul class="mt-1">${l.map(rowHtml).join('')}</ul></section>`).join(''):`<div class="card py-10 text-center"><p class="text-body font-medium">Tidak ada transaksi</p><p class="mt-1 text-caption text-muted">${R.q.trim()?'Tidak ada yang cocok dengan pencarian. Coba kata lain.':'Ubah rentang tanggal atau jenis transaksi.'}</p></div>`;
+  $('#tlist').innerHTML=rows.length?[...g].map(([k,l])=>`<section class="card"><div class="flex items-baseline justify-between gap-3"><h3 class="min-w-0 truncate text-body font-semibold">${dayHead(new Date(k))}</h3><p class="num shrink-0 whitespace-nowrap text-caption text-muted">${l.some(x=>x.t!='transfer')?(S.hide?MASK:sgn(l.reduce((s,x)=>s+(x.t=='income'?x.a:x.t=='expense'?-x.a:0),0))):''}</p></div>${dayBar(l)}<ul class="mt-1">${l.map(rowHtml).join('')}</ul></section>`).join(''):`<div class="card py-10 text-center"><p class="text-body font-medium">Tidak ada transaksi</p><p class="mt-1 text-caption text-muted">${R.q.trim()?'Tidak ada yang cocok dengan pencarian. Coba kata lain.':'Ubah rentang tanggal atau jenis transaksi.'}</p></div>`;
 }
 function renderFilterChips(a,b){
   const el=$('#tfchips');if(!el)return;

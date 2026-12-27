@@ -12,7 +12,7 @@ ICONS.push(...Object.keys(IKX));
 const curWI=()=>WIC||WI[WTY];
 function renderWP(){const ib=+($('#wbal').value.replace(/\D/g,'')||0),n=$('#wname').value.trim();
   $('#wp-ic').innerHTML=ic(curWI(),24);$('#wp-pick').innerHTML=ic(curWI(),26);
-  $('#wp-name').textContent=(n||'Wallet baru')+' \u00b7 '+WT[WTY];$('#wp-bal').textContent=rp(WE?WE.b+ib-WE.ib:ib)}
+  $('#wp-name').textContent=(n||'Wallet baru')+' \u00b7 '+WT[WTY];$('#wp-bal').textContent=rp(WE?WE.b+ib-WE.ib:ib);requestAnimationFrame(fitAll)}
 const renderWI=()=>{$('#wicons').innerHTML=ikRow(ikSaran($('#wname').value,curWI(),[WI[WTY],'wallet','piggy-bank','coins','credit-card']),curWI());renderWP()};
 const setWI=n=>{WIC=n;renderWI()};
 document.addEventListener('click',e=>{
@@ -57,9 +57,9 @@ let WF='all',WTAB='my',WDD=false;
 const WTINT={cash:'#E8F6B5',bank:'#DCD8F2',ewallet:'#F0E4CF',investment:'#DDE3CC',other:'#E3E6EA'};
 const WOPEN={};
 const wrow=(w,showType)=>{const t=WT[w.ty]||'',same=w.n.trim().toLowerCase()==t.toLowerCase(),sub=[showType&&!same?t:'',w.nt||''].filter(Boolean).join(' \u00b7 ');
-  return `<li><button type="button" data-wmenu="${w.id}" aria-haspopup="dialog" aria-label="${esc(w.n)}, saldo ${S.hide?'disembunyikan':bal(w.b)}. Buka menu wallet" class="flex min-h-[64px] w-full items-center gap-3 px-1 py-3 text-left transition-colors hover:bg-chip/60${w.ar||w.sh===false?' opacity-75':''}"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink" style="background:${WTINT[w.ty]||WTINT.other}">${ic(w.ic||WI[w.ty],20)}</span><span class="min-w-0 flex-1"><span class="block truncate text-body font-semibold">${esc(w.n)}</span>${sub?`<span class="block truncate text-caption text-muted">${esc(sub)}</span>`:''}</span><span class="num shrink-0 text-body font-semibold">${mbal(w.b)}</span></button></li>`};
+  return `<li><button type="button" data-wmenu="${w.id}" aria-haspopup="dialog" aria-label="${esc(w.n)}, saldo ${S.hide?'disembunyikan':bal(w.b)}. Buka menu wallet" class="flex min-h-[64px] w-full items-center gap-3 px-1 py-3 text-left transition-colors hover:bg-chip/60${w.ar||w.sh===false?' opacity-75':''}"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ink" style="background:${WTINT[w.ty]||WTINT.other}">${ic(w.ic||WI[w.ty],20)}</span><span class="min-w-0 flex-1"><span class="block truncate text-body font-semibold">${esc(w.n)}</span>${sub?`<span class="block truncate text-caption text-muted">${esc(sub)}</span>`:''}</span><span class="num shrink-0 whitespace-nowrap text-body font-semibold">${mbal(w.b)}</span></button></li>`};
 const wlist=(l,showType)=>`<ul class="divide-y divide-line">${l.map(w=>wrow(w,showType)).join('')}</ul>`;
-const wgroup=(k,l)=>`<section class="mt-3"><div class="flex items-baseline justify-between rounded-lg bg-canvas px-3 py-1.5"><h3 class="text-caption font-medium text-muted">${WT[k]} \u00b7 ${l.length}</h3><p class="num text-caption font-semibold">${mbal(l.reduce((s,w)=>s+w.b,0))}</p></div>${wlist(l,false)}</section>`;
+const wgroup=(k,l)=>`<section class="mt-3"><div class="flex items-baseline justify-between gap-3 rounded-lg bg-canvas px-3 py-1.5"><h3 class="min-w-0 truncate text-caption font-medium text-muted">${WT[k]} \u00b7 ${l.length}</h3><p class="num shrink-0 whitespace-nowrap text-caption font-semibold">${mbal(l.reduce((s,w)=>s+w.b,0))}</p></div>${wlist(l,false)}</section>`;
 const wfold=(key,t,l)=>`<details data-wsec="${key}" class="group mt-3 border-t border-line pt-1"${WOPEN[key]?' open':''}><summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-xl px-3 text-caption font-medium text-muted [&::-webkit-details-marker]:hidden"><span>${t} \u00b7 ${l.length}</span><span class="transition-transform group-open:rotate-90">${ic('next',16)}</span></summary>${wlist(l,true)}</details>`;
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wsec)WOPEN[d.dataset.wsec]=d.open},true);
 function renderWallets(){
@@ -70,7 +70,7 @@ function renderWallets(){
   // komposisi saldo per tipe (hanya wallet yang dihitung di total)
   const by={};tot.forEach(w=>{if(w.b>0)by[w.ty]=(by[w.ty]||0)+w.b});
   const ks=WORDER.filter(k=>by[k]),sum=ks.reduce((s,k)=>s+by[k],0);
-  $('#wbar').innerHTML=sum?`<div class="mt-4 flex h-2 gap-1" aria-hidden="true">${ks.map(k=>`<span style="flex:${by[k]};background:${WCOL[k]};border-radius:3px"></span>`).join('')}</div><ul class="mt-3 grid grid-cols-2 gap-2">${ks.map(k=>`<li class="min-w-0 rounded-xl bg-ink-soft px-3 py-2"><p class="flex items-center gap-1.5 text-micro text-muted-onink"><i class="h-2 w-2 rounded-full" style="background:${WCOL[k]}"></i>${WT[k]} <span class="num">${Math.round(by[k]/sum*100)}%</span></p><p class="num truncate text-body font-semibold">${mbal(by[k])}</p></li>`).join('')}</ul>`:'';
+  $('#wbar').innerHTML=sum?`<div class="mt-4 flex h-2 gap-1" aria-hidden="true">${ks.map(k=>`<span style="flex:${by[k]};background:${WCOL[k]};border-radius:3px"></span>`).join('')}</div><ul class="mt-3 grid grid-cols-2 gap-2">${ks.map(k=>`<li class="min-w-0 rounded-xl bg-ink-soft px-3 py-2"><p class="flex items-center gap-1.5 truncate text-micro text-muted-onink"><i class="h-2 w-2 shrink-0 rounded-full" style="background:${WCOL[k]}"></i><span class="truncate">${WT[k]}</span> <span class="num shrink-0">${Math.round(by[k]/sum*100)}%</span></p><p data-fit="14-10" class="num whitespace-nowrap text-body font-semibold">${mbal(by[k])}</p></li>`).join('')}</ul>`:'';
   // satu kartu: filter tipe, tab MyWallet / Additional Wallet, lalu grup per tipe
   const present=WORDER.filter(k=>ws.some(w=>w.ty===k));if(WF!=='all'&&!present.includes(WF))WF='all';
   const vis=ws.filter(w=>WF=='all'||w.ty==WF),list=vis.filter(w=>!w.ar&&(WTAB=='my')==(w.sh!==false)),ar=vis.filter(w=>w.ar);
@@ -138,7 +138,7 @@ function openWM(w,b){
   const nt=$('#wm-note');nt.textContent=w.nt||'';nt.classList.toggle('hidden',!w.nt);
   $('#wm-expense').classList.toggle('hidden',!!w.ar);
   $('#wm-transfer').classList.toggle('hidden',!!w.ar);
-  $('#wmsheet').classList.remove('hidden');
+  $('#wmsheet').classList.remove('hidden');requestAnimationFrame(fitAll);
   const f=w.ar?$('#wm-detail'):$('#wm-expense');setTimeout(()=>f.focus(),50);
 }
 function closeWM(back){$('#wmsheet').classList.add('hidden');if(back!==false&&WMB&&document.contains(WMB))WMB.focus()}

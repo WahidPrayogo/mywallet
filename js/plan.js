@@ -62,18 +62,44 @@ function renderPlan(){
     ?`${doneCnt} dari ${totCnt} barang sudah dibeli (${pct}%)`
     :'Belum ada catatan barang bulan ini.';
 
-  const clearBtn=$('#pl-clear');
-  if(clearBtn)clearBtn.hidden=!done.length;
-  document.querySelectorAll('[data-plf]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.plf==PL.f)));
+  const pm=new Date(m.getFullYear(),m.getMonth()-1,1),pym=plYm(pm);
+  const prevCnt=all.filter(x=>x.m===pym).length;
+
+  const seg=$('#pl-seg');
+  if(seg){
+    const wasHidden=seg.hidden;
+    seg.hidden=!totCnt;
+    seg.querySelectorAll('[data-plf]').forEach(b=>{
+      const f=b.dataset.plf;
+      const cnt=f=='all'?totCnt:f=='todo'?todo.length:doneCnt;
+      const lbl=f=='all'?'Semua':f=='todo'?'Belum':'Selesai';
+      b.textContent=totCnt?`${lbl} (${cnt})`:lbl;
+      b.setAttribute('aria-selected',String(f==PL.f));
+    });
+    if(!totCnt&&PL.f!='all')PL.f='all';
+    if(wasHidden&&!seg.hidden&&typeof slideAll==='function')requestAnimationFrame(slideAll);
+  }
+
+  const mc=$('#pl-menu-copy'),mcl=$('#pl-menu-copy-lbl');
+  if(mc){mc.hidden=!prevCnt;if(mcl)mcl.textContent=`Salin bulan lalu (${prevCnt})`}
+  const mx=$('#pl-menu-clear'),mxl=$('#pl-menu-clear-lbl');
+  if(mx){mx.hidden=!doneCnt;if(mxl)mxl.textContent=`Hapus selesai (${doneCnt})`}
 
   const shown=(PL.f=='todo'?todo:PL.f=='done'?done:[...todo.sort((a,b)=>(a.at||0)-(b.at||0)),...done.sort((a,b)=>(a.at||0)-(b.at||0))]);
-  const ul=$('#pl-list');if(!ul)return;
+  const ul=$('#pl-list'),foot=$('#pl-foot');if(!ul)return;
+
+  if(foot){
+    const showFoot=PL.f=='done'&&doneCnt>0;
+    foot.classList.toggle('hidden',!showFoot);
+    foot.innerHTML=showFoot?`<button type="button" data-plclear class="inline-flex h-9 items-center rounded-full px-3 text-caption font-medium text-danger hover:bg-danger-soft/60">Hapus ${doneCnt} barang selesai</button>`:'';
+  }
 
   if(!shown.length){
     const msg=PL.f=='done'?'Belum ada barang yang selesai dibeli.'
       :PL.f=='todo'&&totCnt?'Semua barang bulan ini sudah terbeli!'
       :'Tambahkan barang yang mau dibeli atau di-restock bulan ini.';
-    ul.innerHTML=`<li class="py-8 text-center"><p class="text-body font-medium text-muted">${msg}</p></li>`;
+    const cta=!totCnt&&prevCnt?`<button type="button" data-plcopy class="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-chip px-3.5 text-caption font-semibold text-ink hover:brightness-95">${ic('swap',14)}Salin ${prevCnt} barang dari bulan lalu</button>`:'';
+    ul.innerHTML=`<li class="py-7 text-center"><p class="text-body font-medium text-muted">${msg}</p>${cta}</li>`;
     requestAnimationFrame(fitAll);
     return;
   }
@@ -86,12 +112,17 @@ function renderPlan(){
         <p class="text-body font-medium leading-snug${it.done?' line-through text-muted':''}">${esc(it.n)}</p>
         ${meta?`<p class="mt-0.5 truncate text-micro text-muted">${esc(meta)}</p>`:''}
       </button>
-      <div class="flex shrink-0 items-center gap-1.5">
-        <button type="button" data-pltx="${esc(it.id)}" class="inline-flex h-8 items-center rounded-full bg-chip px-2.5 text-micro font-semibold text-ink hover:brightness-95" title="Catat sebagai transaksi pengeluaran">Catat</button>
-      </div>
+      <button type="button" data-pltx="${esc(it.id)}" class="inline-flex h-8 shrink-0 items-center rounded-full bg-chip px-2.5 text-micro font-semibold text-ink hover:brightness-95" title="Catat sebagai transaksi pengeluaran">Catat</button>
     </li>`;
   }).join('');
   requestAnimationFrame(fitAll);
+}
+
+function plMenuShow(open){
+  const m=$('#pl-menu'),b=$('#pl-more');
+  if(!m||!b)return;
+  m.hidden=!open;
+  b.setAttribute('aria-expanded',String(open));
 }
 
 function planForm(existing,btn){
@@ -161,18 +192,22 @@ document.addEventListener('submit',e=>{
 
 document.addEventListener('click',e=>{
   const T=s=>e.target.closest(s);
+  const more=T('#pl-more');
+  if(more){const m=$('#pl-menu');plMenuShow(m?m.hidden:false);return}
+  if(!T('#pl-menu'))plMenuShow(false);
   if(T('#plprev')){PL.off--;renderPlan();return}
   if(T('#plnext')){PL.off++;renderPlan();return}
-  const pf=T('[data-plf]');if(pf){PL.f=pf.dataset.plf;renderPlan();return}
-  if(T('#pl-new')){planForm(null,T('#pl-new'));return}
-  if(T('#pl-copy')){copyPlanPrev();return}
-  const cl=T('#pl-clear');
+  const pf=T('[data-plf]');if(pf){PL.f=pf.dataset.plf;renderPlan();if(typeof slideAll==='function')requestAnimationFrame(slideAll);return}
+  const nw=T('[data-plnew]');if(nw){plMenuShow(false);planForm(null,$('#pl-more')||nw);return}
+  if(T('[data-plcopy]')){plMenuShow(false);copyPlanPrev();return}
+  const cl=T('[data-plclear]');
   if(cl){
+    plMenuShow(false);
     const ym=plYm(plMonth());
     openG({title:'Hapus barang yang selesai?',sub:'Semua item yang sudah dicentang pada bulan ini akan dihapus dari daftar.',ok:'Ya, hapus selesai',fields:[],save:()=>{
       const items=loadPlan().filter(x=>!(x.m===ym&&x.done));
       savePlan(items);renderPlan();toast('Barang selesai dihapus');
-    }},cl);
+    }},$('#pl-more')||cl);
     return;
   }
   const tg=T('[data-pltog]');
@@ -195,3 +230,5 @@ document.addEventListener('click',e=>{
     }
   }
 });
+document.addEventListener('keydown',e=>{if(e.key==='Escape')plMenuShow(false)});
+window.addEventListener('hashchange',()=>plMenuShow(false));

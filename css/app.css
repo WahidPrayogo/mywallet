@@ -337,7 +337,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .seg-sm button[aria-selected=true]{background:var(--seg-bg);color:var(--seg-fg)}
 [data-theme="dark"] .pl-chk{border-color:rgb(var(--c-muted))}
 [data-theme="dark"] .pl-chk.is-done{border-color:rgb(var(--c-accent));background:rgb(var(--c-accent));color:#1A262E}
-[data-theme="dark"] #pl-new{background:rgb(var(--c-accent));color:#1A262E}
+[data-theme="dark"] #pl-add{background:rgb(var(--c-accent));color:#1A262E}
 
 /* Reduced motion */
 @media (prefers-reduced-motion:reduce){

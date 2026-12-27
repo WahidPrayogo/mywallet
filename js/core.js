@@ -16,7 +16,7 @@ const CATS={expense:['Makanan','Transportasi','Belanja','Tagihan','Hiburan','Rum
 const S={hide:false,tab:'expense',wallets:[],tx:[]};
 const F={t:'expense',w:null,c:'Makanan'};
 let NID=100,DID=null,EDIT=null,moved=false;
-function fit1(el){if(!el.clientWidth)return;const[mx,mn]=el.dataset.fit.split('-').map(Number);let z=mx;el.style.fontSize=z+'px';while(el.scrollWidth>el.clientWidth+1&&z>mn){z--;el.style.fontSize=z+'px'}}
+function fit1(el){if(!el.clientWidth)return;const[mx,mn]=el.dataset.fit.split('-').map(Number);let z=mx;el.style.fontSize=z+'px';while(el.scrollWidth>el.clientWidth+1&&z>mn){z=Math.max(mn,z-.5);el.style.fontSize=z+'px'}}
 function fitAll(){document.querySelectorAll('[data-fit]').forEach(fit1)}
 function slideAll(){document.querySelectorAll('.seg,.seg-d,#tabs,#side').forEach(c=>{const b=c.querySelector('[aria-selected=true],[aria-current=page]');if(!b||!c.offsetWidth)return;const r=b.getBoundingClientRect(),q=c.getBoundingClientRect();c.style.setProperty('--sx',(r.left-q.left-c.clientLeft)+'px');c.style.setProperty('--sy',(r.top-q.top-c.clientTop)+'px');c.style.setProperty('--sw',r.width+'px');c.style.setProperty('--sh',r.height+'px');if(!c.classList.contains('ready'))requestAnimationFrame(()=>c.classList.add('ready'))})}
 new MutationObserver(()=>requestAnimationFrame(slideAll)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-selected','aria-current']});
@@ -27,7 +27,7 @@ function cu(el){const t=el.textContent;if(el._w===t)return;const m=/\d[\d.]*/.ex
   if(RM.matches||from===to){el._cur=to;return}
   if(el.dataset.fit)fit1(el);
   const pre=t.slice(0,m.index),post=t.slice(m.index+m[0].length),t0=performance.now(),D=550;
-  const step=now=>{const k=Math.min(1,(now-t0)/D),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el._cur=v;const x=k<1?pre+v.toLocaleString('id-ID')+post:t;el._w=x;el.textContent=x;if(k<1)el._r=requestAnimationFrame(step)};
+  const step=now=>{const k=Math.min(1,(now-t0)/D),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el._cur=v;const x=k<1?pre+v.toLocaleString('id-ID')+post:t;el._w=x;el.textContent=x;if(k<1)el._r=requestAnimationFrame(step);else if(el.dataset.fit)fit1(el)};
   step(t0)}
 const mo=new MutationObserver(rs=>rs.forEach(r=>{const el=r.target.nodeType==1?r.target:r.target.parentElement;if(el&&el._num)cu(el)}));
 ['#total','#wtotal','#wdbal','#kin','#kout','#rin','#rout','#sin','#sout','#wdin','#wdout','#dnet'].forEach(q=>{const el=document.querySelector(q);if(el){el._num=1;mo.observe(el,{childList:true,characterData:true,subtree:true})}})}
@@ -55,7 +55,7 @@ function period(g,off){
 const sumR=(rows,t,a,b)=>rows.filter(x=>x.t==t&&x.d>=a&&x.d<=b).reduce((s,x)=>s+x.a,0);
 const plabel=(a,b)=>ST.g=='week'?`${dl(a,{day:'numeric',month:'short'})} \u2013 ${dl(b,{day:'numeric',month:'short',year:'numeric'})}`:ST.g=='month'?dl(a,{month:'long',year:'numeric'}):String(a.getFullYear());
 const bal=n=>(n<0?'−':'')+rp(n),mbal=n=>S.hide?MASK:bal(n);
-const grp=rows=>{const g=new Map();rows.forEach(x=>{const k=+x.d;if(!g.has(k))g.set(k,[]);g.get(k).push(x)});return [...g].map(([k,l])=>`<section class="card"><div class="flex items-baseline justify-between"><h3 class="text-body font-semibold">${dayHead(new Date(k))}</h3><p class="num text-caption text-muted">${l.some(x=>x.t!='transfer')?(S.hide?MASK:sgn(l.reduce((s,x)=>s+(x.t=='income'?x.a:x.t=='expense'?-x.a:0),0))):''}</p></div><ul class="mt-1">${l.map(rowHtml).join('')}</ul></section>`).join('')};
+const grp=rows=>{const g=new Map();rows.forEach(x=>{const k=+x.d;if(!g.has(k))g.set(k,[]);g.get(k).push(x)});return [...g].map(([k,l])=>`<section class="card"><div class="flex items-baseline justify-between gap-3"><h3 class="min-w-0 truncate text-body font-semibold">${dayHead(new Date(k))}</h3><p class="num shrink-0 whitespace-nowrap text-caption text-muted">${l.some(x=>x.t!='transfer')?(S.hide?MASK:sgn(l.reduce((s,x)=>s+(x.t=='income'?x.a:x.t=='expense'?-x.a:0),0))):''}</p></div><ul class="mt-1">${l.map(rowHtml).join('')}</ul></section>`).join('')};
 const fx=(x,s)=>{const w=S.wallets.find(w=>w.id==x.w);if(!w)return;if(x.t=='transfer'){w.b-=s*x.a;const t=S.wallets.find(v=>v.id==x.tw);if(t)t.b+=s*x.a}else w.b+=s*(x.t=='income'?x.a:-x.a)};
 function toast(m,u){const t=$('#toast');toast.u=u||null;t.innerHTML=`<span class="${u?'pointer-events-auto ':''}inline-flex h-11 items-center gap-2 rounded-full bg-ink px-4 text-body text-white shadow-lg"><span class="text-accent">${ic('check')}</span>${m}${u?'<button type="button" data-undo class="-mr-2 ml-1 h-9 rounded-full px-3 text-body font-semibold text-accent hover:bg-ink-soft">Urungkan</button>':''}</span>`;t.classList.remove('hidden');t.classList.add('flex');clearTimeout(toast.k);toast.k=setTimeout(()=>{t.classList.add('hidden');t.classList.remove('flex');toast.u=null},u?5000:2400)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-undo]')){const f=toast.u;toast.u=null;const t=$('#toast');t.classList.add('hidden');t.classList.remove('flex');clearTimeout(toast.k);if(f)f()}})

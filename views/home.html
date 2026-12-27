@@ -54,8 +54,8 @@
     <ul id="wallets" class="noscroll -mx-6 mt-4 flex gap-3 overflow-x-auto px-6" aria-label="Saldo per wallet"></ul>
 
     <div class="mt-6 grid grid-cols-2 border-t border-white/10 pt-5">
-      <div><p class="text-caption text-muted-onink">Pemasukan</p><p id="kin" data-fit="22-10" class="kpi-h num text-accent"></p><p class="text-micro text-muted-onink">Bulan ini</p></div>
-      <div class="border-l border-white/10 pl-5"><p class="text-caption text-muted-onink">Pengeluaran</p><p id="kout" data-fit="22-10" class="kpi-h num"></p><p class="text-micro text-muted-onink">Bulan ini</p></div>
+      <div class="min-w-0 pr-3"><p class="text-caption text-muted-onink">Pemasukan</p><p id="kin" data-fit="22-10" class="kpi-h num whitespace-nowrap text-accent"></p><p class="text-micro text-muted-onink">Bulan ini</p></div>
+      <div class="min-w-0 border-l border-white/10 pl-4"><p class="text-caption text-muted-onink">Pengeluaran</p><p id="kout" data-fit="22-10" class="kpi-h num whitespace-nowrap"></p><p class="text-micro text-muted-onink">Bulan ini</p></div>
     </div>
   </header>
 
@@ -76,8 +76,8 @@
       <a href="#anggaran" aria-label="Buka anggaran" title="Anggaran" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip text-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-4"/><path d="M13 17V7"/><path d="M18 17v-8"/></svg></a>
     </div>
     <div class="mt-4 grid grid-cols-2">
-      <div class="min-w-0"><p class="text-caption text-muted">Sisa anggaran</p><p id="cond-left" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p></div>
-      <div class="min-w-0 border-l border-line pl-4"><p class="text-caption text-muted">Sisa hari ini</p><p id="cond-day" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p><p id="cond-daysub" class="num text-micro text-muted"></p></div>
+      <div class="min-w-0 pr-3"><p class="text-caption text-muted">Sisa anggaran</p><p id="cond-left" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p></div>
+      <div class="min-w-0 border-l border-line pl-4"><p class="text-caption text-muted">Sisa hari ini</p><p id="cond-day" data-fit="24-10" class="kpi-h num whitespace-nowrap"></p><p id="cond-daysub" class="num truncate text-micro text-muted"></p></div>
     </div>
     <div class="mt-4 h-1.5 rounded-full bg-track" role="img" id="cond-barwrap" style="position:relative"><div id="cond-bar" class="h-full w-0 rounded-full bg-ink transition-[width] duration-500 ease-out motion-reduce:transition-none"></div><span id="cond-now" aria-hidden="true" hidden style="position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:#737C83"></span></div>
     <p id="cond-bartxt" class="mt-2 text-caption text-muted"></p>
@@ -115,7 +115,7 @@
       <button role="tab" id="tab-income" aria-selected="false" aria-controls="list" data-t="income">Pemasukan</button>
     </div>
     <p id="sumlabel" class="mt-4 text-caption text-muted"></p>
-    <p id="sum" class="text-kpi num"></p>
+    <p id="sum" data-fit="28-14" class="whitespace-nowrap text-kpi num"></p>
     <ul id="list" role="tabpanel" aria-labelledby="tab-expense" class="mt-2"></ul>
   </section>
 </div>
