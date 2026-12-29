@@ -8,7 +8,7 @@ function renderAgStat(){
 const cats=AG.cat?[AG.cat]:CATS.expense;
 $('#ascat').innerHTML='<option value="">Semua kategori</option>'+CATS.expense.map(c=>`<option value="${esc(c)}"${AG.cat==c?' selected':''}>${esc(c)}</option>`).join('');
   const rows=[];for(let i=5;i>=0;i--){const m=new Date(base.getFullYear(),base.getMonth()-i,1),m2=new Date(m.getFullYear(),m.getMonth()+1,0),sp={};
-    S.tx.forEach(x=>{if(x.t=='expense'&&x.d>=m&&x.d<=m2&&cnt(x))sp[x.c]=(sp[x.c]||0)+x.a});
+    effTx().forEach(x=>{if(x.t=='expense'&&x.d>=m&&x.d<=m2&&cnt(x))sp[x.c]=(sp[x.c]||0)+x.a});
   let tb=0,ts=0;cats.forEach(c=>{const b=BG[bkey(m,c)]||0;if(b){tb+=b;ts+=sp[c]||0}});rows.push({m,tb,ts,o:tb>0&&ts>tb})}
  $('#as-sub').textContent=(AG.cat||'Semua kategori')+' · anggaran dan realisasi 6 bulan hingga '+dl(base,{month:'long',year:'numeric'});
   if(!rows.some(r=>r.tb>0)){$('#as-chart').innerHTML='<p class="py-8 text-center text-body text-muted">Belum ada anggaran'+(AG.cat?' untuk '+esc(AG.cat):'')+' pada 6 bulan ini.</p>';$('#as-list').innerHTML='';$('#as-sum').textContent='';return}
@@ -36,7 +36,7 @@ const agBar=(q,o)=>{const v=q<1?Math.min(99,Math.round(q*100)):Math.round(q*100)
   return `<div class="num mt-2 rounded-full bg-track text-micro font-semibold" role="img" aria-label="Terpakai ${v}%" style="position:relative;height:18px;overflow:hidden"><span class="text-ink" aria-hidden="true" style="${t}">${v}%</span><span aria-hidden="true" style="${t};color:${o?'#FFFFFF':'var(--seg-fg)'};background:${o?'rgb(var(--c-danger))':'var(--seg-bg)'};clip-path:inset(0 ${100-w}% 0 0 round 9999px)">${v}%</span></div>`};
 function renderAg(){
   renderAgStat();
-  const m=agm(),m2=new Date(m.getFullYear(),m.getMonth()+1,0),ex=S.tx.filter(x=>x.t=='expense'&&x.d>=m&&x.d<=m2&&cnt(x)),sp={};ex.forEach(x=>sp[x.c]=(sp[x.c]||0)+x.a);
+  const m=agm(),m2=new Date(m.getFullYear(),m.getMonth()+1,0),ex=effTx().filter(x=>x.t=='expense'&&x.d>=m&&x.d<=m2&&cnt(x)),sp={};ex.forEach(x=>sp[x.c]=(sp[x.c]||0)+x.a);
   const rows=CATS.expense.filter(c=>!CH.has('expense|'+c)||BG[bkey(m,c)]||sp[c]).map(c=>({c,b:BG[bkey(m,c)]||0,s:sp[c]||0})),tb=rows.reduce((s,r)=>s+r.b,0),ts=rows.filter(r=>r.b).reduce((s,r)=>s+r.s,0),extra=rows.filter(r=>!r.b).reduce((s,r)=>s+r.s,0);
   const over=tb&&ts>tb,pc=tb?Math.round(ts/tb*100):0;
   $('#amonth').textContent=dl(m,{month:'long',year:'numeric'});$('#anext').disabled=AG.off>=1;
@@ -51,11 +51,11 @@ function renderAg(){
     return `<li style="padding-top:16px"><div style="${hs};border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px"><h3 class="text-body font-semibold">${n}</h3><p class="num whitespace-nowrap text-caption">${S.hide?MASK:(gb?rp(gu)+' dari '+rp(gb):gsp?'Terpakai '+rp(gsp):'Belum diatur')}</p></div><ul>${g.map(agRow).join('')}</ul></li>`}).join('');
   $('#anote').textContent=S.wallets.some(w=>w.sh===false)?'Wallet yang tidak ditampilkan di Total saldo tidak dihitung di anggaran.':'';
   $('#aextra').textContent=extra&&tb?(S.hide?'Ada pengeluaran tanpa anggaran.':`Pengeluaran tanpa anggaran: ${rp(extra)}`):'';
-  HEALTH.renderCard(S.tx.filter(cnt),$('#ag-health'),m);
+  HEALTH.renderCard(effTx().filter(cnt),$('#ag-health'),m);
 }
 function editBudget(c,btn){
   const m=agm(),m2=new Date(m.getFullYear(),m.getMonth()+1,0,23,59,59),k=bkey(m,c),cur=BG[k]||0;
-  const inc=S.tx.filter(x=>x.t=='income'&&!x.g&&x.d>=m&&x.d<=m2&&cnt(x)).reduce((s,x)=>s+x.a,0);
+  const inc=effTx().filter(x=>x.t=='income'&&!x.g&&x.d>=m&&x.d<=m2&&cnt(x)).reduce((s,x)=>s+x.a,0);
   const otherBud=CATS.expense.reduce((s,cat)=>cat===c?s:s+(BG[bkey(m,cat)]||0),0);
   const avail=Math.max(0,inc-otherBud);
   const updateHint=v=>{

@@ -27,7 +27,7 @@ const HEALTH=(()=>{
     const o=e.target.closest('[data-efs-open]');if(o){openSheet(o.id);return}
     if(e.target.closest('[data-efs-close]')){closeSheet();return}
     const p=e.target.closest('[data-efs-pick]');if(!p)return;
-    loadStatus(p.dataset.efsPick);api('emergency',ST);renderCard(S.tx.filter(cnt));closeSheet();
+    loadStatus(p.dataset.efsPick);api('emergency',ST);renderCard(effTx().filter(cnt));closeSheet();
     if(typeof toast=='function')toast('Status disimpan');
   });
   document.addEventListener('keydown',e=>{if(e.key=='Escape')closeSheet()});
@@ -186,7 +186,7 @@ const HEALTH=(()=>{
 
   document.addEventListener('change',e=>{
     if(e.target.id!='hmodel')return;
-    M0=MODELS[e.target.value]?e.target.value:M0;api('model',M0);const l=S.tx.filter(cnt),ag=$('#ag-health');renderCard(l);if(ag)renderCard(l,ag,agm());
+    M0=MODELS[e.target.value]?e.target.value:M0;api('model',M0);const l=effTx().filter(cnt),ag=$('#ag-health');renderCard(l);if(ag)renderCard(l,ag,agm());
     if(typeof toast=='function')toast('Model disimpan');
   });
 

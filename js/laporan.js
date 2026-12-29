@@ -21,7 +21,7 @@ const eff=(x,id)=>x.t=='income'?(x.w==id?x.a:0):(x.w==id?-x.a:0)+(x.t=='transfer
 function collect(){
   const [a,b]=range(),ws=wallets(),ids=new Set(ws.map(w=>w.id));
   // S.tx urut terbaru dulu, jadi dibalik agar mutasi urut dari yang terlama
-  const tx=[...S.tx].reverse().sort((p,q)=>p.d-q.d);
+  const tx=effTx().reverse().sort((p,q)=>p.d-q.d);
   const per=ws.map(w=>{
     let open=w.ib;const rows=[];
     tx.forEach(x=>{const v=eff(x,w.id);if(!v)return;if(x.d<a)open+=v;else if(x.d<=b)rows.push({x,v})});
@@ -122,7 +122,7 @@ function draw(){
   document.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-selected',x.dataset.lt==R.type));
   $('#lp-label').textContent=label();
   $('#lp-next').disabled=range()[1]>=today;
-  const c=collect(),count=S.tx.filter(x=>x.d>=c.a&&x.d<=c.b&&(c.ids.has(x.w)||c.ids.has(x.tw))).length;
+  const c=collect(),count=effTx().filter(x=>x.d>=c.a&&x.d<=c.b&&(c.ids.has(x.w)||c.ids.has(x.tw))).length;
   $('#lp-in').textContent=rupiah(c.inc);$('#lp-out').textContent=rupiah(c.out);
   requestAnimationFrame(fitAll);
   $('#lp-info').textContent=count?`${count} transaksi dari ${c.per.length} wallet`:'Belum ada transaksi di periode ini';

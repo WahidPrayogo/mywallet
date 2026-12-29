@@ -3,7 +3,7 @@ function kindGroups(bc){return ['expense','bill','debt','saving','investment'].m
 document.addEventListener('click',e=>{const sb=e.target.closest('[data-sb]');if(sb){ST.by=sb.dataset.sb;renderStats()}});
 function renderStats(){
   if(!['in','out','all'].includes(ST.w)&&!S.wallets.some(w=>w.id==ST.w))ST.w='in';
-  const [a,b]=period(ST.g,ST.off),[pa,pb]=period(ST.g,ST.off-1),all=S.tx.filter(x=>wmx(ST.w,x)),lab=plabel(a,b);
+  const [a,b]=period(ST.g,ST.off),[pa,pb]=period(ST.g,ST.off-1),all=effTx().filter(x=>wmx(ST.w,x)),lab=plabel(a,b);
   const inc=sumR(all,'income',a,b),out=sumR(all,'expense',a,b),pi=sumR(all,'income',pa,pb),po=sumR(all,'expense',pa,pb);
   $('#sg').value=ST.g;
   $('#slabel').textContent=lab;$('#snext').disabled=ST.off>=0;
@@ -84,7 +84,7 @@ periodMenu($('#sg'));
 /* Rekap bulanan */
 function renderRekap(){
   if($('#srk').classList.contains('hidden'))return;
-  const [a,b]=period('month',ST.off),[pa,pb]=period('month',ST.off-1),all=S.tx.filter(x=>wmx(ST.w,x));
+  const [a,b]=period('month',ST.off),[pa,pb]=period('month',ST.off-1),all=effTx().filter(x=>wmx(ST.w,x));
   const now=ST.off==0;
   // bulan berjalan dibandingkan dengan rentang hari yang sama di bulan lalu
   let pe=pb;
@@ -108,13 +108,13 @@ function renderRekap(){
   const top=Object.entries(bc).filter(([n,v])=>v>0).sort((x,y)=>y[1]-x[1]).slice(0,3);
   $('#srk-top').innerHTML=top.length?top.map(([n,v],i)=>`<li><div class="flex justify-between gap-3 text-body"><span class="min-w-0 truncate">${i+1}. ${esc(n)}</span><span class="num shrink-0 whitespace-nowrap font-semibold">${mrp(v)}</span></div><div class="mt-1 h-1.5 rounded-full bg-track"><div class="h-full rounded-full" style="width:${v/top[0][1]*100}%;background:${['#293A42','#8E85C6','#B2BAC5'][i]}"></div></div></li>`).join(''):'<li class="text-body text-muted">Belum ada pengeluaran.</li>';
   // Anggaran: aturan sama dengan halaman Anggaran (hanya wallet yang masuk total saldo)
-  const sp={};S.tx.filter(x=>x.t=='expense'&&x.d>=a&&x.d<=b&&cnt(x)).forEach(x=>sp[x.c]=(sp[x.c]||0)+x.a);
+  const sp={};effTx().filter(x=>x.t=='expense'&&x.d>=a&&x.d<=b&&cnt(x)).forEach(x=>sp[x.c]=(sp[x.c]||0)+x.a);
   let tb=0,ts=0;const lewat=[];
   CATS.expense.forEach(c=>{const g=BG[bkey(a,c)]||0;if(!g)return;const v=sp[c]||0;tb+=g;ts+=v;if(v>g)lewat.push(c)});
   const over=tb&&ts>tb;
   $('#srk-bud').innerHTML=tb?`<div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-body"><span class="text-muted">Terpakai ${Math.round(ts/tb*100)}%</span><span class="num whitespace-nowrap font-semibold">${S.hide?MASK:`${rp(ts)} / ${rp(tb)}`}</span></div><div class="mt-2 h-1.5 rounded-full bg-track"><div class="h-full rounded-full ${over?'bg-danger':'bg-ink'}" style="width:${Math.min(100,ts/tb*100)}%"></div></div><p class="mt-2 text-caption ${lewat.length?'text-danger':'text-muted'}">${lewat.length?'Melebihi anggaran: '+esc(lewat.join(', ')):'Tidak ada kategori yang melebihi anggaran.'}</p>`:'<p class="text-body text-muted">Belum ada anggaran pada bulan ini.</p>';
   // Target: setoran bulan ini, progres adalah total sampai sekarang
-  const masuk={};S.tx.filter(x=>x.g&&x.d>=a&&x.d<=b).forEach(x=>masuk[x.g]=(masuk[x.g]||0)+(x.t=='income'?-x.a:x.a));
+  const masuk={};effTx().filter(x=>x.g&&x.d>=a&&x.d<=b).forEach(x=>masuk[x.g]=(masuk[x.g]||0)+(x.t=='income'?-x.a:x.a));
   const total=Object.values(masuk).reduce((s,v)=>s+v,0);
   $('#srk-saved').textContent=GL.length?`Setoran bersih bulan ini ${S.hide?MASK:sgn(total)}. Progres di bawah adalah posisi saat ini.`:'Belum ada target.';
   $('#srk-goals').innerHTML=[...GL].sort((p,q)=>(masuk[q.id]||0)-(masuk[p.id]||0)).slice(0,3).map(g=>{const p=Math.max(0,Math.min(100,Math.floor(gs(g)/g.t*100)));return `<li><div class="flex justify-between gap-3 text-body"><span class="min-w-0 truncate">${esc(g.n)}</span><span class="num shrink-0 font-semibold">${p}%</span></div><div class="mt-1 h-1.5 rounded-full bg-white/60"><div class="h-full rounded-full bg-ink" style="width:${p}%"></div></div></li>`}).join('');

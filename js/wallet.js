@@ -121,7 +121,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-wclose]'))closeWS();
   if(e.target.closest('#wsave'))saveW();
 });
-$('#wdef').addEventListener('click',()=>{const w=S.wallets.find(x=>x.id===WID);if(!w)return;w.ef=!w.ef;API.walletEf(w);renderHero();HEALTH.renderCard(S.tx.filter(cnt));renderWD();toast(w.ef?'Dipakai sebagai dana darurat':'Tidak lagi dipakai sebagai dana darurat')});
+$('#wdef').addEventListener('click',()=>{const w=S.wallets.find(x=>x.id===WID);if(!w)return;w.ef=!w.ef;API.walletEf(w);renderHero();HEALTH.renderCard(effTx().filter(cnt));renderWD();toast(w.ef?'Dipakai sebagai dana darurat':'Tidak lagi dipakai sebagai dana darurat')});
 $('#wback').addEventListener('click',()=>{if(moved)history.back();else location.hash='wallet'});
 $('#wdedit').addEventListener('click',e=>openWS(S.wallets.find(w=>w.id===WID),e.currentTarget));
 $('#wbal').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,12);e.target.value=v?(+v).toLocaleString('id-ID'):''});

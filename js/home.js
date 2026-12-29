@@ -6,7 +6,7 @@ const mask='Rp ••••••';
 function walletTrend(){
   const base=ago(7),o={};
   S.wallets.forEach(w=>{if(!w.ar)o[w.id]={e:w.b,d:Array(8).fill(0)}});
-  S.tx.forEach(x=>{const k=Math.round((x.d-base)/864e5);
+  effTx().forEach(x=>{const k=Math.round((x.d-base)/864e5);
     [[x.w,x.t=='income'?x.a:-x.a],[x.tw,x.t=='transfer'?x.a:0]].forEach(([id,v])=>{const w=o[id];if(!w||!v)return;if(k>7)w.e-=v;else if(k>0)w.d[k]+=v})});
   const r={};
   Object.keys(o).forEach(id=>{const p=Array(8);p[7]=o[id].e;for(let k=7;k>0;k--)p[k-1]=p[k]-o[id].d[k];r[id]={p,d:Math.round(p[7]-p[0])}});
@@ -15,7 +15,7 @@ const sparkSvg=(p,up)=>{const mn=Math.min(...p),mx=Math.max(...p),rg=mx-mn,y=v=>
   return `<svg viewBox="0 0 120 28" preserveAspectRatio="none" class="mt-2 block h-7 w-full" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'#D8F179':'#A9B6BE'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
 function renderHero(){renderDash();
   const h=S.hide,tot=inTot().reduce((s,w)=>s+w.b,0),from=new Date(today.getFullYear(),today.getMonth(),1);
-  const sum=t=>S.tx.filter(x=>x.t==t&&x.d>=from&&cnt(x)).reduce((s,x)=>s+x.a,0);
+  const sum=t=>effTx().filter(x=>x.t==t&&x.d>=from&&cnt(x)).reduce((s,x)=>s+x.a,0);
   requestAnimationFrame(fitAll);$('#total').textContent=h?mask:rp(tot);
   $('#count').textContent=inTot().length<act().length?`${inTot().length} dari ${act().length} wallet digabung`:`${act().length} wallet digabung`;
   $('#kin').textContent=h?mask:rp(sum('income'));$('#kout').textContent=h?mask:rp(sum('expense'));
@@ -23,7 +23,7 @@ function renderHero(){renderDash();
   $('#eye').innerHTML=ic(h?'eyeoff':'eye');$('#eye').setAttribute('aria-pressed',h);$('#eye').setAttribute('aria-label',h?'Tampilkan saldo':'Sembunyikan saldo');
 }
 function renderList(){
-  const t=S.tab,all=S.tx.filter(x=>x.t==t).sort((a,b)=>b.d-a.d),td=all.filter(x=>+x.d==+today),fb=!td.length&&all.length>0,rows=fb?all.slice(0,5):td,lbl=t=='expense'?'pengeluaran':'pemasukan';
+  const t=S.tab,all=effTx().filter(x=>x.t==t).sort((a,b)=>b.d-a.d),td=all.filter(x=>+x.d==+today),fb=!td.length&&all.length>0,rows=fb?all.slice(0,5):td,lbl=t=='expense'?'pengeluaran':'pemasukan';
   $('#h-tx').textContent=fb?'Transaksi terbaru':'Transaksi hari ini';
   $('#sumlabel').textContent=fb?`Belum ada ${lbl} hari ini. Menampilkan ${rows.length} terakhir.`:`Total ${lbl} hari ini`;
   $('#sum').hidden=fb;$('#sum').textContent=mrp(td.reduce((s,x)=>s+x.a,0));
@@ -48,7 +48,7 @@ function notifs(){
   const pm=new Date(y,mo-1,1),pm2=new Date(y,mo,0,23,59,59),pym=`${pm.getFullYear()}-${pm.getMonth()+1}`;
   const sp={},psp={};
   let hasPrevTx=false;
-  S.tx.forEach(x=>{
+  effTx().forEach(x=>{
     if(x.d>=pm&&x.d<=pm2)hasPrevTx=true;
     if(x.t!='expense'||!cnt(x))return;
     if(x.d>=m&&x.d<=m2)sp[x.c]=(sp[x.c]||0)+x.a;
@@ -209,7 +209,7 @@ function renderRekapCard(){
   const el=$('#rkcard');if(!el)return;
   const a=new Date(today.getFullYear(),today.getMonth()-1,1),b=new Date(today.getFullYear(),today.getMonth(),0,23,59,59),key=a.getFullYear()+'-'+(a.getMonth()+1);
   let seen='';try{seen=localStorage.getItem('rekapSeen')||''}catch(e){}
-  el.hidden=today.getDate()>REKAP_HARI||seen==key||!S.tx.some(x=>x.d>=a&&x.d<=b);
+  el.hidden=today.getDate()>REKAP_HARI||seen==key||!effTx().some(x=>x.d>=a&&x.d<=b);
   el.dataset.key=key;
   $('#rkcard-t').textContent='Rekap '+dl(a,{month:'long'})+' sudah siap';
 }
@@ -225,7 +225,7 @@ function renderGoalCard(){
   el.hidden=false;
 }
 function renderDash(){renderNotif();
-  const y=today.getFullYear(),m=today.getMonth(),all=S.tx.filter(cnt);
+  const y=today.getFullYear(),m=today.getMonth(),all=effTx().filter(cnt);
   const d=[...Array(6)].map((_,i)=>{const a=new Date(y,m-5+i,1),b=new Date(y,m-5+i+1,0);return{i:sumR(all,'income',a,b),o:sumR(all,'expense',a,b),l:MON[a.getMonth()]}});
   const dk=JSON.stringify(d),dr=dk!==renderDash.k;renderDash.k=dk;const mx=nice(Math.max(1,...d.flatMap(x=>[x.i,x.o]))),W=320,H=120,L=42,T=10,B=22,ih=H-T-B,X=i=>(L+(W-L-8)*i/5).toFixed(1),Y=v=>(T+ih*(1-v/mx)).toFixed(1),pts=k=>d.map((x,i)=>`${X(i)},${Y(x[k])}`).join(' '),pr=(k,s,e)=>d.slice(s,e).map((x,j)=>`${X(s+j)},${Y(x[k])}`).join(' ');
   let s='<svg viewBox="0 0 '+W+' '+H+'" class="w-full" role="img" aria-label="Pemasukan dan pengeluaran 6 bulan terakhir">';

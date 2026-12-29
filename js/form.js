@@ -17,15 +17,16 @@ function renderForm(){
 }
 const MASC={worry:'img/worry-face.webp',calm:'img/calm-face.webp',smile:'img/smile-face.webp',angry:'img/angry-face.webp'};
 function renderBubble(){
+  const dv=$('#date')&&$('#date').value,fut=!!(dv&&dv>ymd2(today));
   const t=F.t,ed=!!EDIT,k={expense:['PENGELUARAN','text-danger','bg-[#FBEDEB]','worry','Jangan boros-boros ya...'],income:['PEMASUKAN','text-success','bg-accent-tint','calm','Horeee caiir!'],transfer:['TRANSFER','text-info','bg-info-soft','smile',''],}[t],dn=(S.wallets.find(w=>w.id==F.tw)||{}).n;
-  $('#bubble').className='mt-4 flex items-center gap-3 rounded-card p-3 '+k[2];
-  $('#btag').className='text-micro font-semibold tracking-wide '+k[1];
-  $('#btag').textContent=(ed?'UBAH ':'')+k[0];
-  $('#btxt').textContent=ed?'Cek lagi sebelum disimpan ya!':t=='transfer'?(dn?'Mau pindahin ke '+dn+' nih?':'Mau pindahin ke mana nih?'):k[4];
+  $('#bubble').className='mt-4 flex items-center gap-3 rounded-card p-3 '+(fut?'bg-info-soft':k[2]);
+  $('#btag').className='text-micro font-semibold tracking-wide '+(fut?'text-info':k[1]);
+  $('#btag').textContent=(ed?'UBAH ':'')+(fut?'TERJADWAL · ':'')+k[0];
+  $('#btxt').textContent=fut?'Tanggal mendatang — belum dihitung sampai harinya tiba.':ed?'Cek lagi sebelum disimpan ya!':t=='transfer'?(dn?'Mau pindahin ke '+dn+' nih?':'Mau pindahin ke mana nih?'):k[4];
   const m=$('#mimg'),src=MASC[ed?'angry':k[3]];
   if(m.getAttribute('src')!==src){m.src=src;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&m.animate)m.animate([{transform:'scale(.8)',opacity:.3},{transform:'scale(1)',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}
 }
-function onFormChange(e){const t=e.target;if(t.id=='fw'){F.w=t.value;renderForm()}else if(t.id=='fc')F.c=t.value;else if(t.id=='ftw'){F.tw=t.value;renderBubble()}}
+function onFormChange(e){const t=e.target;if(t.id=='fw'){F.w=t.value;renderForm()}else if(t.id=='fc')F.c=t.value;else if(t.id=='ftw'){F.tw=t.value;renderBubble()}else if(t.id=='date')renderBubble()}
 document.addEventListener('change',onFormChange);
 let opener=null;
 function feeCat(ex){if(ex&&ex.c)return ex.c;const prefs=['Langganan Aplikasi','Biaya Admin','Administrasi','Tagihan','Lainnya'];for(const p of prefs){const f=CATS.expense.find(c=>c.toLowerCase()==p.toLowerCase());if(f)return f}return vis('expense')[0]||CATS.expense[0]||null}
@@ -50,7 +51,8 @@ function save(){
     if(ex&&fee>0){fx(ex,-1);Object.assign(ex,{a:fee,w:F.w,d,i:nm,ext:'fee:'+mt.id});fx(ex,1);API.tx(ex);S.flash.push(ex.id)}
     else if(ex){fx(ex,-1);S.tx=S.tx.filter(t=>t!==ex);API.txDel(ex.id)}
     else if(fee>0){const f={id:crypto.randomUUID(),t:'expense',a:fee,w:F.w,c:fc,i:nm,d,ext:'fee:'+mt.id};S.tx.unshift(f);fx(f,1);API.tx(f);S.flash.push(f.id)}}
-  S.tab=tr?S.tab:F.t;syncTabs();renderHero();renderList();renderTx();renderDetail();renderStats();renderAg();renderTg();renderGd();closeSheet();toast(EDIT?(tr&&(ex||fee>0)?'Perubahan dan biaya admin tersimpan':'Perubahan tersimpan'):fee>0?'Transfer dan biaya admin tersimpan':'Transaksi tersimpan');
+  const fut=isFuture(mt);
+  S.tab=tr?S.tab:F.t;syncTabs();renderHero();renderList();renderTx();renderDetail();renderStats();renderAg();renderTg();renderGd();closeSheet();toast(fut?(EDIT?'Perubahan jadwal tersimpan (belum dihitung)':'Transaksi terjadwal tersimpan (belum dihitung)'):EDIT?(tr&&(ex||fee>0)?'Perubahan dan biaya admin tersimpan':'Perubahan tersimpan'):fee>0?'Transfer dan biaya admin tersimpan':'Transaksi tersimpan');
 }
 function syncTabs(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==S.tab))}
 document.addEventListener('click',e=>{

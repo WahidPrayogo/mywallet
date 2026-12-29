@@ -36,10 +36,13 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
 const act=()=>S.wallets.filter(w=>!w.ar),stripWallets=()=>{const r=w=>w.n.trim().toLowerCase()=='tunai'?0:w.sh!==false?1:2,base=act().map((w,i)=>[w,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0]);if(!base.some(w=>w.so>=100))return base;const k=w=>w.so>=100?w.so:1e9;return base.map((w,i)=>[w,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0])},inTot=()=>act().filter(w=>w.sh!==false),cnt=x=>{const w=S.wallets.find(v=>v.id==x.w);return !w||w.sh!==false},inT=id=>{const w=S.wallets.find(v=>v.id==id);return !w||w.sh!==false},wmx=(k,x)=>k=='all'||(k=='in'?(inT(x.w)||(x.tw&&inT(x.tw))):k=='out'?(!inT(x.w)||(x.tw&&!inT(x.tw))):(x.w==k||x.tw==k)),wm=x=>wmx(R.w,x),qm=x=>{const q=R.q.toLowerCase().trim();if(!q)return true;const w=S.wallets.find(v=>v.id==x.w),tw=S.wallets.find(v=>v.id==x.tw),h=((x.i||'')+' '+x.c+' '+(w?w.n:'')+' '+(tw?tw.n:'')+' '+(x.t=='income'?'pemasukan':x.t=='expense'?'pengeluaran':'transfer')).toLowerCase();return q.split(/\s+/).every(t=>h.includes(t)||(/^\d[\d.]*$/.test(t)&&String(x.a).includes(t.replace(/\./g,''))))};
 const AG={off:0,tab:'kat'},BG={},bkey=(d,c)=>d.getFullYear()+'-'+(d.getMonth()+1)+'|'+c,agm=()=>new Date(today.getFullYear(),today.getMonth()+AG.off,1);
 const GL=[];
-const gs=g=>S.tx.filter(x=>x.g===g.id).reduce((s,x)=>s+(x.t=='expense'?x.a:-x.a),0);
+const gs=g=>S.tx.filter(x=>x.g===g.id&&isEff(x)).reduce((s,x)=>s+(x.t=='expense'?x.a:-x.a),0);
 const hsw=items=>`<div class="hsw mt-4 flex" role="navigation" aria-label="Bagian">${items.map(([h,l])=>`<a href="#${h}" data-h="${h}">${l}</a>`).join('')}</div>`;
 [['#v-tx',[['transaksi','Transaksi'],['statistik','Statistik']]],['#v-st',[['transaksi','Transaksi'],['statistik','Statistik']]],['#v-ag',[['anggaran','Anggaran'],['target','Target'],['plan','Plan']]],['#v-tg',[['anggaran','Anggaran'],['target','Target'],['plan','Plan']]],['#v-pl',[['anggaran','Anggaran'],['target','Target'],['plan','Plan']]]].forEach(([s,i])=>$(s+' header').children[0].insertAdjacentHTML('afterend',hsw(i)));
 const pdate=v=>v?new Date(v+'T00:00:00'):null,ymd2=d=>d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';
+const isFuture=x=>!!(x&&x.d&&ymd2(x.d)>ymd2(today));
+const isEff=x=>!isFuture(x);
+const effTx=()=>S.tx.filter(isEff);
 const CH=new Set();
 const vis=t=>CATS[t].filter(n=>!CH.has(t+'|'+n));
 const CK={Tagihan:'bill',Tabungan:'saving'};
@@ -56,7 +59,7 @@ const sumR=(rows,t,a,b)=>rows.filter(x=>x.t==t&&x.d>=a&&x.d<=b).reduce((s,x)=>s+
 const plabel=(a,b)=>ST.g=='week'?`${dl(a,{day:'numeric',month:'short'})} \u2013 ${dl(b,{day:'numeric',month:'short',year:'numeric'})}`:ST.g=='month'?dl(a,{month:'long',year:'numeric'}):String(a.getFullYear());
 const bal=n=>(n<0?'−':'')+rp(n),mbal=n=>S.hide?MASK:bal(n);
 const grp=rows=>{const g=new Map();rows.forEach(x=>{const k=+x.d;if(!g.has(k))g.set(k,[]);g.get(k).push(x)});return [...g].map(([k,l])=>`<section class="card"><div class="flex items-baseline justify-between gap-3"><h3 class="min-w-0 truncate text-body font-semibold">${dayHead(new Date(k))}</h3><p class="num shrink-0 whitespace-nowrap text-caption text-muted">${l.some(x=>x.t!='transfer')?(S.hide?MASK:sgn(l.reduce((s,x)=>s+(x.t=='income'?x.a:x.t=='expense'?-x.a:0),0))):''}</p></div><ul class="mt-1">${l.map(rowHtml).join('')}</ul></section>`).join('')};
-const fx=(x,s)=>{const w=S.wallets.find(w=>w.id==x.w);if(!w)return;if(x.t=='transfer'){w.b-=s*x.a;const t=S.wallets.find(v=>v.id==x.tw);if(t)t.b+=s*x.a}else w.b+=s*(x.t=='income'?x.a:-x.a)};
+const fx=(x,s)=>{if(!x||isFuture(x))return;const w=S.wallets.find(w=>w.id==x.w);if(!w)return;if(x.t=='transfer'){w.b-=s*x.a;const t=S.wallets.find(v=>v.id==x.tw);if(t)t.b+=s*x.a}else w.b+=s*(x.t=='income'?x.a:-x.a)};
 function toast(m,u){const t=$('#toast');toast.u=u||null;t.innerHTML=`<span class="${u?'pointer-events-auto ':''}inline-flex h-11 items-center gap-2 rounded-full bg-ink px-4 text-body text-white shadow-lg"><span class="text-accent">${ic('check')}</span>${m}${u?'<button type="button" data-undo class="-mr-2 ml-1 h-9 rounded-full px-3 text-body font-semibold text-accent hover:bg-ink-soft">Urungkan</button>':''}</span>`;t.classList.remove('hidden');t.classList.add('flex');clearTimeout(toast.k);toast.k=setTimeout(()=>{t.classList.add('hidden');t.classList.remove('flex');toast.u=null},u?5000:2400)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-undo]')){const f=toast.u;toast.u=null;const t=$('#toast');t.classList.add('hidden');t.classList.remove('flex');clearTimeout(toast.k);if(f)f()}})
 

@@ -1,5 +1,5 @@
 /* Service worker untuk myWallet: cache aset statis agar ringan & tetap bisa dibuka offline. */
-const CACHE = 'mywallet-v11';
+const CACHE = 'mywallet-v12';
 const PRECACHE = [
   '/',
   '/index.html',
