@@ -27,13 +27,13 @@
 
   registerSW();
 
-  loadScript('build/partials.js').then(function(){
+  loadScript('build/partials.js?v=15').then(function(){
     var p=window.__PARTIALS__;
     if(!p)throw new Error('Data tampilan tidak tersedia');
     document.body.insertAdjacentHTML('afterbegin',p.auth);
     document.querySelector('#views-root').innerHTML=p.views;
     document.querySelector('nav').insertAdjacentHTML('afterend',p.overlays);
-    return loadScript('build/app.bundle.js');
+    return loadScript('build/app.bundle.js?v=15');
   }).catch(function(e){
     console.error(e);
     document.body.classList.remove('booting');

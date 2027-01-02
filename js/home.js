@@ -144,40 +144,50 @@ function renderCond(a,b,tb,ts,cs,all){
   /* Per kategori yang punya anggaran: b = anggaran, v = terpakai bulan ini */
   const cat=CATS.expense.map(c=>({c,b:BG[bkey(a,c)]||0,v:0,t:0})).filter(x=>x.b);
   all.forEach(x=>{if(x.t!='expense'||x.d<a||x.d>b)return;const k=cat.find(k=>k.c==x.c);if(!k)return;k.v+=x.a;if(+x.d==+today)k.t+=x.a});
-  /* Jatah hari ini dihitung dari sisa anggaran sebelum transaksi hari ini */
-  const td=cat.reduce((s,k)=>s+k.t,0),quota=Math.max(0,Math.floor((left+td)/days)),rest=over?0:quota-td;
+  /* Pisahkan kategori harian (expense) dari tagihan, cicilan, tabungan, dan investasi */
+  const daily=cat.filter(x=>(CK[x.c]||'expense')==='expense');
+  const dBud=daily.reduce((s,k)=>s+k.b,0),dSpent=daily.reduce((s,k)=>s+k.v,0),dTd=daily.reduce((s,k)=>s+k.t,0),dLeft=dBud-dSpent;
+  const hasDaily=daily.length>0,hasFixed=daily.length<cat.length,dOver=hasDaily&&dLeft<0;
+  const quota=hasDaily&&dLeft>0?Math.floor(dLeft/days):0;
   $('#cond-sub').textContent=a.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   const L=$('#cond-left');
   L.textContent=tb?(S.hide?MASK:(over?'\u2212'+rp(-left):rp(left))):'Belum diatur';L.classList.toggle('text-danger',over);
   const D=$('#cond-day');
-  D.textContent=tb?(S.hide?MASK:(rest<0?'\u2212'+rp(-rest):rp(rest))):'\u2014';D.classList.toggle('text-danger',rest<0);
-  $('#cond-daysub').textContent=!tb?'':over?'Anggaran sudah habis':S.hide?'Batas harian':rest<0?`Lewat dari jatah ${rp(quota)}`:`dari ${rp(quota)}`;
-  /* Warna sama dengan notifikasi: di atas 50% kuning, di atas 90% merah */
-  const bar=$('#cond-bar');bar.style.width=Math.min(100,r*100)+'%';bar.style.backgroundColor=r>.9?'rgb(var(--c-danger))':r>.5?'#D9A21B':'var(--seg-bg)';
-  const now=$('#cond-now');now.hidden=!tb;now.style.left=(time*100)+'%';
-  $('#cond-bartxt').textContent=!tb?'Atur anggaran agar batas harian terhitung.':over?(S.hide?`Melebihi anggaran (${pct}%)`:`Melebihi anggaran ${rp(-left)} (${pct}%)`):`${pct}% terpakai \u00b7 ${days} hari lagi \u00b7 garis = hari ini`;
-  $('#cond-barwrap').setAttribute('aria-label',tb?`Anggaran terpakai ${pct} persen, bulan sudah berjalan ${Math.round(time*100)} persen`:'Anggaran belum diatur');
+  D.textContent=!tb||!hasDaily?'\u2014':S.hide?MASK:rp(quota);D.classList.toggle('text-danger',dOver);
+  $('#cond-daysub').textContent=!tb?'':!hasDaily?'Hanya anggaran tetap':dOver?'Anggaran harian habis':S.hide?(hasFixed?'Non-tagihan & tabungan':'Hari ini berjalan'):dTd>0?`Hari ini ${rp(dTd)}${hasFixed?' · non-tagihan':''}`:hasFixed?'Non-tagihan & tabungan':'Belum terpakai hari ini';
+  /* Bar laju, warna, garis hari ini, dan ekspresi karakter memakai anggaran harian jika tersedia */
+  const pr=hasDaily?(dBud?dSpent/dBud:0):r,pPct=Math.round(pr*100),pOver=hasDaily?dOver:over,pLeft=hasDaily?dLeft:left,dlbl=hasFixed?' harian':'';
+  const bar=$('#cond-bar');bar.style.width=Math.min(100,pr*100)+'%';bar.style.backgroundColor=pr>.9?'rgb(var(--c-danger))':pr>.5?'#D9A21B':'var(--seg-bg)';
+  const now=$('#cond-now');now.hidden=!tb||!hasDaily;now.style.left=(time*100)+'%';
+  $('#cond-bartxt').textContent=!tb?'Atur anggaran agar batas harian terhitung.':!hasDaily?(pOver?(S.hide?`Melebihi anggaran (${pPct}%)`:`Melebihi anggaran ${rp(-pLeft)} (${pPct}%)`):`${pPct}% anggaran tetap terpakai`):pOver?(S.hide?`Melebihi anggaran${dlbl} (${pPct}%)`:`Melebihi anggaran${dlbl} ${rp(-pLeft)} (${pPct}%)`):`${pPct}%${dlbl} terpakai \u00b7 ${days} hari lagi \u00b7 garis = hari ini`;
+  $('#cond-barwrap').setAttribute('aria-label',!tb?'Anggaran belum diatur':hasDaily?`Anggaran${dlbl} terpakai ${pPct} persen, bulan sudah berjalan ${Math.round(time*100)} persen`:`Anggaran tetap terpakai ${pPct} persen`);
   /* Daftar pesan bubble: [judul, isi] */
   const msg=[],j=`bulan baru jalan ${Math.round(time*100)}%`;
   if(!tb){msg.push(['Belum ada anggaran.','Atur anggaran bulan ini supaya batas harian bisa dihitung.'],['Mulai dari yang rutin.','Isi dulu anggaran makan dan transportasi.'])}
   else{
-    const gap=r-time;
-    if(over)msg.push(['Anggaran terlampaui.','Tahan pengeluaran non-wajib sampai bulan depan.']);
-    else if(gap>.05)msg.push(['Terlalu cepat.',`Terpakai ${pct}%, padahal ${j}.`]);
-    else if(gap<-.05)msg.push(['Lebih hemat dari jadwal.',`Terpakai ${pct}%, sementara ${j}.`]);
-    else msg.push(['Sesuai jadwal.',`Terpakai ${pct}%, ${j}.`]);
+    if(!hasDaily){
+      msg.push(pOver?['Anggaran tetap terlampaui.','Total tagihan, cicilan, atau tabungan melewati anggaran bulan ini.']:['Anggaran tetap.',`Semua anggaran bulan ini berupa tagihan, cicilan, atau tabungan (${pPct}% terpakai).`]);
+    }else{
+      const gap=pr-time,pfx=hasFixed?'Harian terpakai':'Terpakai';
+      if(pOver)msg.push(['Anggaran harian terlampaui.','Tahan pengeluaran harian non-wajib sampai bulan depan.']);
+      else if(gap>.05)msg.push(['Terlalu cepat.',`${pfx} ${pPct}%, padahal ${j}.`]);
+      else if(gap<-.05)msg.push(['Lebih hemat dari jadwal.',`${pfx} ${pPct}%, sementara ${j}.`]);
+      else msg.push(['Sesuai jadwal.',`${pfx} ${pPct}%, ${j}.`]);
+    }
     /* Yang pas 100% dilewati (biasanya tagihan yang sudah lunas) */
     const w=cat.filter(k=>k.v!=k.b&&k.v/k.b>.5).sort((p,q)=>q.v/q.b-p.v/p.b||q.v-p.v)[0];
     if(w)msg.push(w.v>w.b?['Sudah lewat.',S.hide?`${w.c} melewati anggaran.`:`${w.c} lebih Rp ${cmp(w.v-w.b)} dari anggaran.`]:['Rem dulu.',S.hide?`${w.c} hampir habis.`:`${w.c} tinggal Rp ${cmp(w.b-w.v)}.`]);
     if(cs.length&&cs[0][0]!='Lainnya')msg.push(['Paling besar bulan ini.',S.hide?`${cs[0][0]}.`:`${cs[0][0]}, Rp ${cmp(cs[0][1])}.`]);
-    if(!over){
-      msg.push(!td?['Hari ini masih bersih.',S.hide?'Belum ada pengeluaran hari ini.':`Jatahmu Rp ${cmp(quota)}.`]:rest<0?['Jatah hari ini lewat.','Besok dikurangi jajannya, ya.']:['Hari ini aman.',S.hide?'Pengeluaran masih di bawah jatah.':`Terpakai Rp ${cmp(td)}, masih ada Rp ${cmp(rest)}.`]);
-      msg.push(S.hide?['Saldo disembunyikan.','Ketuk ikon mata untuk melihat angka.']:['Rata-rata sejauh ini.',`Rp ${cmp(Math.round(ts/today.getDate()))} per hari. Ke depan, batasnya Rp ${cmp(Math.floor(left/days))}.`]);
+    if(hasDaily&&dOver){
+      msg.push(['Anggaran harian habis.',S.hide?'Pengeluaran harian melewati anggaran.':`Pengeluaran harian lewat Rp ${cmp(-dLeft)} dari anggaran.`]);
+    }else if(hasDaily){
+      msg.push(!dTd?['Hari ini masih bersih.',S.hide?'Belum ada pengeluaran harian hari ini.':`Batas amanmu Rp ${cmp(quota)} per hari.`]:dTd>quota&&quota>0?['Hari ini di atas batas.',S.hide?'Pengeluaran harian hari ini di atas rata-rata.':`Terpakai Rp ${cmp(dTd)}, batasnya Rp ${cmp(quota)} per hari.`]:['Hari ini aman.',S.hide?'Pengeluaran harian masih di bawah batas.':`Terpakai Rp ${cmp(dTd)} hari ini, batasnya Rp ${cmp(quota)} per hari.`]);
+      msg.push(S.hide?['Saldo disembunyikan.','Ketuk ikon mata untuk melihat angka.']:['Rata-rata harian.',`Rp ${cmp(Math.round(dSpent/today.getDate()))} per hari. Sisa ${days} hari, batasnya Rp ${cmp(quota)}.`]);
     }
-    msg.push(r>.5?['Tips.','Sebelum beli, tanya: perlu sekarang atau bisa ditunda?']:['Tips.','Sisa yang aman bisa disisihkan ke target tabungan.']);
+    msg.push(pr>.5?['Tips.','Sebelum beli, tanya: perlu sekarang atau bisa ditunda?']:['Tips.','Sisa yang aman bisa disisihkan ke target tabungan.']);
   }
-  /* Ekspresi karakter: sedih kalau anggaran terpakai di atas 90% */
-  const pose=el.querySelector('.coach img'),src=r>.9?'img/full-sad.webp':'img/full-thumbsup.webp';
+  /* Ekspresi karakter: sedih kalau anggaran laju (harian bila ada) terpakai di atas 90% */
+  const pose=el.querySelector('.coach img'),src=pr>.9?'img/full-sad.webp':'img/full-thumbsup.webp';
   if(pose.getAttribute('src')!==src)pose.setAttribute('src',src);
   el.hidden=false;
   rotateCoach(msg);

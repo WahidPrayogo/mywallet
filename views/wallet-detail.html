@@ -12,7 +12,10 @@
       <p id="wdnote" class="mt-3 hidden max-w-[300px] text-body text-muted-onink"></p>
       <p class="mt-5 text-caption text-muted-onink">Saldo saat ini</p>
       <p id="wdbal" data-fit="40-16" class="w-full whitespace-nowrap text-display num"></p>
-      <button id="wdef" type="button" class="mt-4 hidden h-11 w-11 place-items-center rounded-full"></button>
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+        <button id="wdadj" type="button" class="inline-flex h-11 items-center gap-1.5 rounded-full bg-ink-soft px-4 text-caption font-medium text-white hover:brightness-110"><i data-i="edit" data-s="16"></i>Sesuaikan saldo</button>
+        <button id="wdef" type="button" class="hidden h-11 w-11 place-items-center rounded-full"></button>
+      </div>
     </div>
     <div class="mt-6 grid grid-cols-2 border-t border-white/10 pt-5">
       <div class="min-w-0 pr-3"><p class="text-caption text-muted-onink">Pemasukan</p><p id="wdin" data-fit="22-10" class="kpi-h num whitespace-nowrap text-accent"></p><p class="text-micro text-muted-onink">7 hari terakhir</p></div>
@@ -25,6 +28,13 @@
       <div class="mt-3 flex gap-4 text-caption text-muted"><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-ink"></i>Pemasukan</span><span class="flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-iris"></i>Pengeluaran</span></div>
       <div id="wdbars" class="mt-4 flex" role="img"></div>
     </section>
-    <div><h2 class="mb-3 text-title">Transaksi 7 hari terakhir</h2><div id="wdlist" class="space-y-5"></div></div>
+    <div>
+      <div class="mb-3 flex items-baseline justify-between gap-3">
+        <h2 class="text-title">Transaksi 7 hari terakhir</h2>
+        <button id="wdall" type="button" class="hidden shrink-0 text-caption font-semibold text-iris-deep hover:underline">Lihat semua</button>
+      </div>
+      <div id="wdlist" class="space-y-5"></div>
+      <button id="wdall-btn" type="button" class="btn mt-4 hidden w-full bg-chip text-ink hover:brightness-95">Lihat semua transaksi wallet ini</button>
+    </div>
   </div>
 </div>

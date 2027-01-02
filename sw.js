@@ -1,5 +1,5 @@
 /* Service worker untuk myWallet: cache aset statis agar ringan & tetap bisa dibuka offline. */
-const CACHE = 'mywallet-v12';
+const CACHE = 'mywallet-v15';
 const PRECACHE = [
   '/',
   '/index.html',
@@ -38,8 +38,8 @@ self.addEventListener('fetch', event => {
   // Jangan pernah cache API Supabase atau sw.js sendiri
   if (url.pathname === '/sw.js' || /\.supabase\.co$/.test(url.hostname)) return;
 
-  // Navigasi HTML dan config.js: network-first dengan fallback cache
-  if (req.mode === 'navigate' || url.pathname === '/config.js' || url.pathname === '/index.html') {
+  // Navigasi HTML, config.js, bundle build, JS, dan CSS: network-first dengan fallback cache
+  if (req.mode === 'navigate' || url.pathname === '/config.js' || url.pathname === '/index.html' || /^\/(build|js|css)\//.test(url.pathname)) {
     event.respondWith(
       fetch(req)
         .then(res => {
@@ -49,7 +49,7 @@ self.addEventListener('fetch', event => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then(m => m || caches.match('/index.html')))
+        .catch(() => caches.match(req).then(m => m || (req.mode === 'navigate' ? caches.match('/index.html') : undefined)))
     );
     return;
   }
